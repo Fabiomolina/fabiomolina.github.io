@@ -965,8 +965,27 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     ↑↓ moves through the fonts (this project, its source font and
     backups) and ←→ through the weights.
 
+38. ✓ **UFO packages (Build 22, from FontForge):** ribbon **UFO** and
+    File › Export UFO (.zip) write a UFO 3 package (`<family>.ufo.zip`):
+    `metainfo.plist`, `fontinfo.plist`, `layercontents.plist`, `lib.plist`,
+    `glyphs/contents.plist`, one `glyphs/<name>.glif` per glyph and
+    `kerning.plist`, all under `<family>.ufo/` in a stored zip. File ›
+    Open… reads a UFO zip (stored or deflate, UFO 1 to 3, root or `.ufo/`
+    folder) as the project: code points, outlines (cubic `curve` segments
+    become two quadratic segments) and kerning; glyphs without a Unicode
+    value and components are skipped and counted.
+
 ## 6. Export
 
+- **UFO package (Build 22, built):** `js/ufo.js` writes the plists and
+  GLIF format 2 files of UFO 3 and zips them stored (the folder at the root
+  of the zip); closed contours use `line`, `qcurve` and `offcurve` points and
+  no `move` point. Reading accepts stored and deflate zips (`js/zip.js`
+  `readZip` and `inflateRaw`, RFC 1951), UFO 1 to 3 and a `.ufo/` folder
+  around the files. A component or a glyph without a Unicode value is not
+  imported; a cubic GLIF segment is split at its middle into two quadratic
+  segments. Not built: layers, hinting, components, SFD, SVG, BDF, CFF and
+  Multiple Master export.
 - **`.ttf` (Build 3, built):** TrueType file written in the page. Tables:
   `head`, `hhea`, `maxp`, `OS/2`, `hmtx`, `cmap` (format 4 and/or format 12),
   `loca`, `glyf`, `name` (including designer and licence), `post`, and `kern`
@@ -1042,7 +1061,8 @@ glyphs are not in the font are skipped. No table when there are no pairs.
 | 18 | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it | A test collection (`.ttc`), broken and empty collections, dropped files and a source face pass the collection, category, feature and drop checks in the VM; the page still opens offline; 271 tests pass |
 | 19 | Typestash pairing and compare views (`jatinkrmalik/typestash`): heading and body font pairing with Suggest and Swap roles (`js/pairing.js`, `#pair-dialog`), compare Rows and Overlay views with metric bars (`js/compare.js`), and four more themes (GitHub Light, Tokyo Night, Catppuccin Mocha, Rosé Pine Dawn) | A pairing preview with your own text, the three compare views and the 12 themes pass the VM checks; 285 tests pass |
 | 20 | mtpFontManager app font, weights and text styles (`MostafaTaghipour/mtpFontManager`): View › App font… sets one font for the whole app, a font for each of the nine weights, a weight for each of the eleven text styles, and the twelve Dynamic Type content sizes (`js/appfont.js`, `#appfont-dialog`, `fontcraft.appfont.v1`) | The app font dialog passes the VM checks at 1280×800 and 600×900; 295 tests pass |
-| **21** (this build) | yunatype QuickLook (`yunatype/yunatype`): View › QuickLook… shows one font large, with sample text and presets, the weights of the family, the character set and details (`js/quicklook.js`, `#quicklook-dialog`) | The QuickLook dialog passes the VM checks at 1280×800 and 600×900; 306 tests pass |
+| 21 | yunatype QuickLook (`yunatype/yunatype`): View › QuickLook… shows one font large, with sample text and presets, the weights of the family, the character set and details (`js/quicklook.js`, `#quicklook-dialog`) | The QuickLook dialog passes the VM checks at 1280×800 and 600×900; 306 tests pass |
+| **22** (this build) | UFO (Unified Font Object) packages from FontForge (`fontforge/fontforge`, Edit Many Formats: UFO; UFO 3 specification): export as `.ufo.zip` with read-back check, import of stored and deflate UFO zips (UFO 1 to 3), cubic to quadratic curves, `Zip.readZip` and `Zip.inflateRaw` (`js/ufo.js`, `js/zip.js`) | The export, deflate import and round trip pass the VM checks at 1280×800 and 600×900 and offline; the page still opens offline; 319 tests pass |
 
 ## 9. Open questions
 

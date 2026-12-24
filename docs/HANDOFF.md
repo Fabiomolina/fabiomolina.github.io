@@ -1,6 +1,6 @@
 # FontCraft — handoff and project map
 
-Last update: December 24, 2026 (Build 21).
+Last update: December 24, 2026 (Build 22).
 
 This page is the short way into the project. It says where the work lives, what
 the app does now, how to check a change, how to ship it, and what comes next.
@@ -25,45 +25,89 @@ the app does now, how to check a change, how to ship it, and what comes next.
 | tuna-fonts (read) | <https://github.com/atunfrito/tuna-fonts> — tuna-fonts, a Windows font manager (Tauri 2, Rust, Svelte 5; MIT; site `atunfrito.es/tuna-fonts`). Model for the Build 18 tools: every face of a `.ttc` collection, the category of a font from PANOSE, sFamilyClass, code pages and name, the OpenType feature tags of GSUB, and dropping files on the window. No code copied; `js/collection.js`, `js/category.js`, `js/sfnt.js`, `js/fontinfo.js` and `js/app.js` are fresh JavaScript. |
 | mtpFontManager (read) | <https://github.com/MostafaTaghipour/mtpFontManager> — mtpFontManager, a font manager for iOS (Swift, MIT; CocoaPods). Model for the Build 20 tools: an app font (one font for the whole app), `AppFont` with the nine weight faces (Ultra Light to Black, the default font for every weight that has none), and Dynamic Types (the eleven text styles, Headline in Semibold and the rest in Regular, scaled with the content size). No code copied; `js/appfont.js` and `js/app.js` are fresh JavaScript. |
 | yunatype (read) | <https://github.com/yunatype/yunatype> — Yunatype, a font manager for Windows and macOS (closed source; the repo holds the README in 14 languages, images and the EULA). Model for the Build 21 tool: QuickLook — a large preview of one font at a time with the weights of the family, the character set and details, arrow up and down through the fonts, arrow left and right through the weights, and a "Sample text ▾" list. No code copied (there is none to copy); `js/quicklook.js` and `js/app.js` are fresh JavaScript. |
+| UFO format (spec) | <https://unifiedfontobject.org/> — the UFO 3 specification and GLIF format 2: the format of the Build 22 export and import |
 | Plugin vector code | PluginsCraft `include/craft-polyclip.js` (polygon-clipping 0.15.7, MIT), vendored as `js/vendor/craft-polyclip.js` |
 
 GitHub Pages serves the same folder that holds the code. There is no build
 output and no second copy to keep in step. A push to `main` changes the live
 site. `index.html` must stay at the repo root for Pages to find it.
 
-## State of the work (Build 21)
+## State of the work (Build 22)
 
-- `build.json`: app `fontcraft`, version 1, revision 22, build 21. The bottom
-  bar reads `Build <build>` (21); the badge reads `v1 · 22`. `#build-rev` has
-  a static fallback (` · 22`), so the revision also shows on `file://`.
-- Tests: 306, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
+- `build.json`: app `fontcraft`, version 1, revision 23, build 22. The bottom
+  bar reads `Build <build>` (22); the badge reads `v1 · 23`. `#build-rev` has
+  a static fallback (` · 23`), so the revision also shows on `file://`.
+- Tests: 319, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
   `ttf` 14, `vector` 8, `curve` 12, `trace` 7, `woff` 10, `spacing` 11,
-  `zip` 5, `starter` 5, `send` 6, `fontlib` 20, `clean` 23, `snap` 7,
+  `zip` 7, `starter` 5, `send` 6, `fontlib` 20, `clean` 23, `snap` 7,
   `langs` 5, `palette` 5, `specimen` 6, `style` 5, `classify` 8, `scripts` 8,
   `backup` 6, `preflight` 6, `sourcecopy` 6, `fontinfo` 8, `cmfind` 8,
   `organize` 8, `compare` 11, `category` 9, `collection` 7, `features` 4,
-  `pairing` 9, `appfont` 10, `quicklook` 11, `view` 7.
+  `pairing` 9, `appfont` 10, `quicklook` 11, `ufo` 11, `view` 7.
 - No build step, no backend, no API keys. Static HTML, CSS and classic JS.
   `AGENTS.md` at the repo root tells coding agents the layout, rules and ship
   steps.
 - The page still opens offline by double-click on `index.html` (classic
   scripts, no ES modules; no network calls on load). The first download of a
   Craft Fonts entry and the **Library…** dialog need a network link.
-- Module `?v=` marks: `css/fontcraft.css`, `js/quicklook.js`, `js/app.js` at
-  `?v=21`; `js/appfont.js` at `?v=20`; `js/compare.js`, `js/pairing.js` at
-  `?v=19`; `js/fontinfo.js`, `js/organize.js` at `?v=17`; `js/cmfind.js` at
-  `?v=16`; `js/category.js`, `js/collection.js` at `?v=18`;
-  `js/backup.js`, `js/preflight.js`, `js/sourcecopy.js` at `?v=15`;
-  `js/scripts.js` at `?v=14`; `js/classify.js` at `?v=13`; `js/palette.js`,
-  `js/specimen.js`, `js/style.js` at `?v=12`; `js/curve.js`, `js/snap.js`,
-  `js/langs.js` at `?v=11`; `js/clean.js` at `?v=10`; `js/fontlib.js` at
-  `?v=9`; `js/ttf.js`, `js/woff.js`, `js/spacing.js`,
-  `js/vendor/brotli-encode.js` at `?v=8`; `js/zip.js`, `js/starter.js`,
-  `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js`, `js/sfnt.js` at
-  `?v=5`; `js/view.js` at `?v=4`; the rest at `?v=3`. 37 classic scripts.
-- Build 21 check (real Chromium in the VM on the local server, 1280×800 and
-  600×900; `file://` offline; no page errors, no console errors): 75 checks
+- Module `?v=` marks: `js/ufo.js`, `js/zip.js`, `js/app.js` at `?v=22`;
+  `css/fontcraft.css`, `js/quicklook.js` at `?v=21`; `js/appfont.js` at
+  `?v=20`; `js/compare.js`, `js/pairing.js` at `?v=19`; `js/category.js`,
+  `js/collection.js` at `?v=18`; `js/fontinfo.js`, `js/organize.js` at
+  `?v=17`; `js/cmfind.js` at `?v=16`; `js/backup.js`, `js/preflight.js`,
+  `js/sourcecopy.js` at `?v=15`; `js/scripts.js` at `?v=14`;
+  `js/classify.js` at `?v=13`; `js/palette.js`, `js/specimen.js`,
+  `js/style.js` at `?v=12`; `js/curve.js`, `js/snap.js`, `js/langs.js` at
+  `?v=11`; `js/clean.js` at `?v=10`; `js/fontlib.js` at `?v=9`; `js/ttf.js`,
+  `js/woff.js`, `js/spacing.js`, `js/vendor/brotli-encode.js` at `?v=8`;
+  `js/starter.js`, `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js`,
+  `js/sfnt.js` at `?v=5`; `js/view.js` at `?v=4`; the rest at `?v=3`.
+  38 classic scripts.
+- Build 22 check (real Chromium in the VM on the local server, 1280×800 and
+  600×900; `file://` offline; no page errors, no console errors): 37 checks
   pass.
+  - Tests: 319 pass (`test/ufo.test.js` 11 new; `test/zip.test.js` 7, 2 new).
+  - Page: 38 scripts, 0 modules; `#build-rev` ` · 23`, `#status-build` and
+    `#about-build` `Build 22`; `js/ufo.js?v=22`, `js/zip.js?v=22`,
+    `js/app.js?v=22`, CSS `?v=21`; `FontCraftUFO` loaded on `file://`; the
+    ribbon Export group ends with TTF, WOFF, WOFF2, `UFO`, Send to Craft
+    Fonts….
+  - Project fixture `b22-demo.fontcraft.json` (B22 Demo Regular; 5 glyphs
+    notdef, space, A, B, O; a square in A, B and O; kerning A/O −40):
+    - Palette `Export UFO` (File › Export UFO (.zip)): download
+      `b22-demo.ufo.zip` (4,836 bytes); flash `Exported b22-demo.ufo.zip
+      · 4,836 bytes · 5 glyphs in .glif files and 6 plists under
+      b22-demo.ufo/ · Read-back check: pass. Open the zip with File › Open…
+      to import it.`; the palette closes.
+    - Zip (Python `zipfile`): 11 entries, all under `b22-demo.ufo/`, all
+      stored (method 0), CRCs pass; `metainfo.plist` formatVersion 3 and
+      creator `org.xoxide101.fontcraft`; `fontinfo.plist` B22 Demo,
+      Regular, unitsPerEm; `layercontents.plist`, `lib.plist`
+      (`public.glyphOrder`), `glyphs/contents.plist` (A → A.glif);
+      `glyphs/A.glif` with `<advance width="600"/>`, `<unicode
+      hex="0041"/>` and a contour of `type="line"` points, no `move` point;
+      `kerning.plist` A → O → −40; 5 `.glif` files and 6 plists.
+    - Palette `Save` → `b22-demo.fontcraft.json`.
+    - A stored zip that is not a UFO (`b22-bad.zip`): `Cannot open
+      b22-bad.zip: that zip file is not a UFO package (it has no
+      metainfo.plist).`
+    - The same package as a deflate zip (`b22-deflated.zip`, Python
+      `zipfile` ZIP_DEFLATED): Open → `Opened UFO b22-deflated.zip · 4
+      glyphs · 1 glyph without a Unicode value skipped.`; project B22 Demo
+      Regular, 5 glyphs, 1 kerning pair.
+    - Palette `New font` (Untitled font) → Open `b22-export.zip`: `Opened
+      UFO b22-export.zip · 4 glyphs · 1 glyph without a Unicode value
+      skipped.`; project B22 Demo Regular, 5 glyphs (notdef, space, A, B,
+      O), kerning kept, A with its 4 on-curve nodes.
+    - TTF export after the import: `Exported b22-demo.ttf · 1,000 bytes
+      · 12 tables · 4 glyphs, 1 kerning pair · Font check: pass.`
+    - Export UFO again: `A.glif` is the same as the first export; flash
+      `Read-back check: pass`.
+    - Screenshots at 1280×800 and 600×900: the Export group shows TTF,
+      WOFF, WOFF2, UFO, Send to Craft Fonts…; the flash fits on mobile.
+- Build 21 check (history, at Build 21; real Chromium in the VM on the local
+  server, 1280×800 and 600×900; `file://` offline; no page errors, no
+  console errors): 75 checks pass.
   - Tests: 306 pass (`test/quicklook.test.js` 11 new).
   - Page: 37 scripts, 0 modules; `#build-rev` ` · 22`, `#status-build` and
     `#about-build` `Build 21` (`FontCraft v1 · Build 21` in About);
@@ -1094,7 +1138,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
   - Noto Sans Arabic Regular (1,711 glyphs) imported, U+0628 opened
     (3 shapes, 51 points), exported 155,596 bytes, Font check pass.
 
-## What the app is (Build 21)
+## What the app is (Build 22)
 
 FontCraft is an offline font studio and creation tool. The full spec and the
 short plan are in [SPEC.md](SPEC.md); export/import notes are in
@@ -1272,6 +1316,24 @@ Built so far:
      fonts, watched folders, the Google Fonts catalog, collections,
      substitutions, desktop settings, its orthography data files and the
      Unicode name table.
+   - **UFO packages (Build 22):** from FontForge
+     (github.com/fontforge/fontforge, GPL-3.0; the feature list is read,
+     the format from the UFO 3 specification; no code copied). Ribbon `UFO`
+     (`#export-ufo-btn`), File › `Export UFO (.zip)` and the palette call
+     `exportUFO`: `UFO.toFiles(state.font, { folder: fileNameFor(font,
+     '.ufo') })` and `UFO.zipOf(...)` (stored zip) are saved as
+     `fileNameFor(font, '.ufo.zip')`; the zip is read back with `UFO.fromZip`
+     and the flash says `Read-back check: pass` when the glyph count matches.
+     `openAnyFile` sees a zip signature (`PK`) and calls `Zip.readZip`; a
+     zip without `metainfo.plist` (`UFO.looksLikeUFO`) flashes `that zip
+     file is not a UFO package`. `UFO.fromFiles` makes the font
+     (`createFont`/`cleanFont`: names by `glyphName(cp)` from the first
+     Unicode value, advance, contours, kerning by glyph name) and the
+     project is replaced like Open and saved at once. `js/zip.js` gained
+     `readZip` (central directory, stored and deflate entries, CRC check)
+     and `inflateRaw` (RFC 1951, after puff.c). Not from FontForge in Build
+     22: UFO layers, components on import, hinting, scripting, SFD, SVG,
+     BDF, CFF and Multiple Master export.
    - **yunatype QuickLook (Build 21):** from yunatype
      (github.com/yunatype/yunatype, closed source; README and i18n texts
      read, no code copied). View › `QuickLook…` (`#quicklook-dialog`)
@@ -1638,7 +1700,7 @@ saved in the project file.
     js/trace.js             Image Trace: mask, denoise, edge loops, presets, trace
     js/woff.js              writes .woff (zlib per table) and .woff2 (Brotli) from the TTF; unpacks .woff/.woff2 to sfnt
     js/spacing.js           spacing and kerning math: pairs, sample layout, auto-spacing (bearings, equal sides, source advances)
-    js/zip.js               small ZIP writer (stored entries) for the Craft Fonts package
+    js/zip.js               small ZIP writer (stored) and reader (readZip: stored and deflate entries; inflateRaw: RFC 1951)
     js/starter.js           starter sets for the start screen
     js/send.js              Craft Fonts store paths, fonts.css and README.txt for the package
     js/fontlib.js           FontLib library (RipperHybrid/FontCraft): parse, mirrors, custom source, download with cancel and checks
@@ -1660,6 +1722,7 @@ saved in the project file.
     js/pairing.js            pair a heading font with a body font (Typestash): other lanes, suggestion by contrast, swap, sizes
     js/appfont.js            app font, nine weights and eleven text styles (mtpFontManager): clean, resolve, used, scaledSize
     js/quicklook.js          QuickLook (yunatype): sample presets, step through fonts and weights, chars, details, status
+    js/ufo.js                UFO packages (FontForge): plists and GLIF read and write, contour points, cubic to quadratic, toFiles, fromFiles
     js/category.js           category of a font file (tuna-fonts): PANOSE, sFamilyClass, code pages, name, serif and sans subcategories
     js/collection.js         font collections (.ttc / .otc) (tuna-fonts): list faces, cut one out as a plain font
     js/vendor/craft-polyclip.js  polygon-clipping 0.15.7 (MIT), from PluginsCraft
@@ -1678,7 +1741,7 @@ saved in the project file.
     test/trace.test.js      7 tests for js/trace.js
     test/woff.test.js       10 tests for js/woff.js (WOFF/WOFF2 write and read)
     test/spacing.test.js    11 tests for js/spacing.js (kerning, auto-spacing)
-    test/zip.test.js        5 tests for js/zip.js
+    test/zip.test.js        7 tests for js/zip.js (stored and deflate entries, inflateRaw)
     test/starter.test.js    5 tests for js/starter.js
     test/send.test.js       6 tests for js/send.js
     test/fontlib.test.js    20 tests for js/fontlib.js (parse, mirrors, sources, download, cancel, stall)
@@ -1697,6 +1760,7 @@ saved in the project file.
     test/pairing.test.js    9 tests for js/pairing.js
     test/appfont.test.js    10 tests for js/appfont.js
     test/quicklook.test.js  11 tests for js/quicklook.js
+    test/ufo.test.js        11 tests for js/ufo.js (plist, contours, GLIF, cubic to quadratic, files, zip)
     test/category.test.js   9 tests for js/category.js
     test/collection.test.js 7 tests for js/collection.js
     test/features.test.js   4 tests for the GSUB feature tags and the extra OS/2 facts
@@ -1789,8 +1853,8 @@ sample text, the size) and its `FontCraftLook<N>` `FontFace`s in memory.
     cd apps/fontcraft
     open index.html                  # double-click works offline
     python3 -m http.server 8000      # or open http://localhost:8000/
-    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/compare.js js/pairing.js js/appfont.js js/quicklook.js js/app.js; do node --check "$f"; done
-    npm test                         # node --test: 306 tests
+    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/compare.js js/pairing.js js/appfont.js js/quicklook.js js/ufo.js js/app.js; do node --check "$f"; done
+    npm test                         # node --test: 319 tests
 
 Optional external check of an exported file (fontTools):
 
@@ -1802,7 +1866,7 @@ The live repo root is the app folder.
 
 1. Make the change in this folder. If a script or stylesheet changed, bump its
    `?v=` mark in `index.html` (see the marks list under State of the work
-   above; Build 21 is `?v=21` for CSS, `quicklook.js` and `app.js`). `AGENTS.md` has the same notes in short form.
+   above; Build 22 is `?v=22` for `ufo.js`, `zip.js` and `app.js`, CSS `?v=21`). `AGENTS.md` has the same notes in short form.
 2. Bump `"revision"` in `build.json`, add a line at the top of `VERSION`, and
    update `README.md` and `docs/SPEC.md` where the change is described.
 3. Run the checks above and `npm test`.
@@ -1861,6 +1925,8 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `8e9fd4f` | Build 20 row, the Build 20 checks and the docs for the app font, weights and text styles |
 | 21 | `4ce204f` | yunatype QuickLook from yunatype (`yunatype/yunatype`): View › QuickLook… shows one font large, with sample text and presets, the weights of the family, the character set and details; ↑↓ moves through the fonts and ←→ through the weights (`js/quicklook.js`, `#quicklook-dialog`) |
 | docs | `721f984` | Build 21 row, the Build 21 checks and the docs for QuickLook |
+| 22 | `PENDING` | UFO (Unified Font Object) packages from FontForge (`fontforge/fontforge`, Edit Many Formats: UFO; UFO 3 specification at unifiedfontobject.org): `js/ufo.js` writes and reads UFO packages (plists, GLIF format 2, kerning, cubic to quadratic), `js/zip.js` gains `readZip` (stored and deflate entries, CRC check) and `inflateRaw` (RFC 1951), the ribbon `UFO` button and File › Export UFO (.zip) export with a read-back check, and File › Open… reads a UFO zip through `openAnyFile`; `build.json` revision 23, build 22. Tests 319 |
+| docs | `PENDING` | Build 22 row, the Build 22 checks and the docs for UFO packages |
 
 ## Docs index
 

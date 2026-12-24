@@ -63,6 +63,8 @@
   const AppFont = window.FontCraftAppFont;
   // Build 21: QuickLook, a large preview of one font at a time (yunatype).
   const QuickLook = window.FontCraftQuickLook;
+  // Build 22: UFO (Unified Font Object) packages, written and read (FontForge Edit Many Formats: UFO).
+  const UFO = window.FontCraftUFO;
   // Build 18: font collections, the category of a font file and its GSUB features (tuna-fonts).
   const Collection = window.FontCraftCollection;
   const Category = window.FontCraftCategory;
@@ -410,7 +412,7 @@
         : need === 'outline' ? shapes < 1
         : false;
     });
-    ['export-ttf', 'export-woff', 'export-woff2', 'send'].forEach(function (cmd) {
+    ['export-ttf', 'export-woff', 'export-woff2', 'export-ufo', 'send'].forEach(function (cmd) {
       const item = document.querySelector('#menubar [data-cmd="' + cmd + '"]');
       if (item) item.disabled = state.busy;
     });
@@ -424,7 +426,7 @@
       items: [
         { label: 'Start screen…', cmd: 'start', hint: 'Start a blank font or a starter set, or open a file' },
         { label: 'New font', cmd: 'new', hint: 'Start a new blank font' },
-        { label: 'Open…', keys: 'Ctrl+O', cmd: 'open', hint: 'Open a .fontcraft.json project or a .ttf, .otf, .woff or .woff2 font file' },
+        { label: 'Open…', keys: 'Ctrl+O', cmd: 'open', hint: 'Open a .fontcraft.json project, a .ttf, .otf, .woff or .woff2 font file, or a UFO package (.ufo.zip)' },
         { label: 'Save', keys: 'Ctrl+S', cmd: 'save', hint: 'Save the project as a .fontcraft.json file' },
         { label: 'Backups\u2026', cmd: 'backups', hint: 'Save a copy of this project in this browser and restore it (FontWizard backup and restore)' },
         { sep: true },
@@ -437,6 +439,7 @@
         { label: 'Export TTF', cmd: 'export-ttf', hint: 'Write a TrueType (.ttf) font and check that the browser loads it' },
         { label: 'Export WOFF', cmd: 'export-woff', hint: 'Write a WOFF web font (.woff) and check that the browser loads it' },
         { label: 'Export WOFF2', cmd: 'export-woff2', hint: 'Write a WOFF2 web font (.woff2) and check that the browser loads it' },
+        { label: 'Export UFO (.zip)', cmd: 'export-ufo', hint: 'Write a UFO (Unified Font Object) package (.ufo.zip) for FontForge and other font editors' },
         { sep: true },
         { label: 'Send to Craft Fonts…', cmd: 'send', hint: 'Make a package for the Craft Fonts store or the craft-fonts repository' }
       ]
@@ -623,6 +626,7 @@
       case 'export-ttf': exportFont('ttf'); break;
       case 'export-woff': exportFont('woff'); break;
       case 'export-woff2': exportFont('woff2'); break;
+      case 'export-ufo': exportUFO(); break;
       case 'spacing': openSpacing(); break;
       case 'undo': undo(); break;
       case 'redo': redo(); break;
@@ -1010,6 +1014,46 @@
       );
       if (isFont) {
         await importFontBytes(new Uint8Array(buf), file.name);
+        return;
+      }
+      // Build 22: a zip file: a UFO (Unified Font Object) package (FontForge Edit Many Formats: UFO).
+      const isZip = len >= 4 && head[0] === 0x50 && head[1] === 0x4b &&
+        (head[2] === 3 || head[2] === 5 || head[2] === 7) && (head[3] === 4 || head[3] === 6 || head[3] === 8);
+      if (isZip) {
+        let got = null;
+        try {
+          const zip = Zip.readZip(new Uint8Array(buf));
+          if (!UFO.looksLikeUFO(zip.names)) {
+            flash('Cannot open ' + file.name + ': that zip file is not a UFO package (it has no metainfo.plist).', 10000);
+            return;
+          }
+          got = UFO.fromFiles(zip.files);
+        } catch (err) {
+          flash('Cannot open ' + file.name + ': ' + (err && err.message ? err.message : 'not a UFO package') + '.', 10000);
+          return;
+        }
+        state.source = null;
+        state.srcCps = null;
+        state.working = {};
+        state.guides = {};
+        state.tracePreview = null;
+        state.font = got.font;
+        state.zoom = 1;
+        pan = { x: 0, y: 0 };
+        past = [];
+        future = [];
+        clearEditState();
+        ensurePicked();
+        afterChange();
+        saveNow();
+        const st = got.stats || {};
+        const g = st.glyphs || 0;
+        const parts = [g.toLocaleString('en-US') + (g === 1 ? ' glyph' : ' glyphs')];
+        if (st.noUnicode) parts.push(st.noUnicode + (st.noUnicode === 1 ? ' glyph without a Unicode value skipped' : ' glyphs without a Unicode value skipped'));
+        if (st.components) parts.push(st.components + (st.components === 1 ? ' component not brought in' : ' components not brought in'));
+        if (st.unreadable) parts.push(st.unreadable + (st.unreadable === 1 ? ' unreadable .glif file skipped' : ' unreadable .glif files skipped'));
+        if (st.skipped) parts.push(st.skipped + (st.skipped === 1 ? ' glyph with a duplicate code point skipped' : ' glyphs with a duplicate code point skipped'));
+        flash('Opened UFO ' + file.name + ' · ' + parts.join(' · ') + '.', 10000);
         return;
       }
       const font = Model.parseFont(new TextDecoder().decode(buf));
@@ -1685,6 +1729,37 @@
     flash(short + ' For the Craft apps: the Craft Fonts store.', 12000);
     const line = $('status-left');
     if (line) line.title = short + ' For the Craft apps, put the file in the Craft Fonts store ("Craft Fonts" on macOS and Windows, "craft-fonts" under XDG_DATA_HOME on Linux).';
+  }
+
+  // ---- UFO export: a package for FontForge and other font editors (Build 22, FontForge Edit Many Formats: UFO) ----
+
+  function exportUFO() {
+    if (state.busy) return;
+    const folder = fileNameFor(state.font, '.ufo');
+    const name = fileNameFor(state.font, '.ufo.zip');
+    let files;
+    let bytes;
+    try {
+      files = UFO.toFiles(state.font, { folder: folder });
+      bytes = UFO.zipOf(state.font, { folder: folder });
+    } catch (err) {
+      flash('UFO export failed: ' + (err && err.message ? err.message : 'unknown error') + '.', 10000);
+      return;
+    }
+    downloadBlob(new Blob([bytes], { type: 'application/zip' }), name);
+    // Read the zip back to check that the package makes the same font.
+    let check = 'not checked';
+    try {
+      const got = UFO.fromZip(bytes);
+      const edges = Object.keys(got.font.glyphs).length;
+      const want = Object.keys(state.font.glyphs).length;
+      check = edges === want ? 'pass' : 'FAILED';
+    } catch (err) {
+      check = 'FAILED';
+    }
+    const glyphs = Object.keys(files).filter(function (k) { return /\.glif$/.test(k); }).length;
+    const plists = Object.keys(files).length - glyphs;
+    flash('Exported ' + name + ' · ' + bytes.length.toLocaleString('en-US') + ' bytes · ' + glyphs + (glyphs === 1 ? ' glyph' : ' glyphs') + ' in .glif files and ' + plists + ' plists under ' + folder + '/ · Read-back check: ' + check + '. Open the zip with File \u203a Open\u2026 to import it.', 12000);
   }
 
   // ---- outline tools (vector) ----
@@ -7045,6 +7120,7 @@
   $('export-ttf-btn').addEventListener('click', function () { exportFont('ttf'); });
   $('export-woff-btn').addEventListener('click', function () { exportFont('woff'); });
   $('export-woff2-btn').addEventListener('click', function () { exportFont('woff2'); });
+  $('export-ufo-btn').addEventListener('click', exportUFO);
   $('send-btn').addEventListener('click', openSend);
   $('start-open').addEventListener('click', function () { startFrom('open'); });
   $('start-craft').addEventListener('click', function () { startFrom('craft'); });

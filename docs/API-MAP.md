@@ -20,6 +20,7 @@ global; in Node `require('./js/…')` returns the same API.
 | `js/woff.js` | `window.FontCraftWOFF` | `require('./js/woff.js')` |
 | `js/spacing.js` | `window.FontCraftSpacing` | `require('./js/spacing.js')` |
 | `js/zip.js` | `window.FontCraftZip` | `require('./js/zip.js')` |
+| `js/ufo.js` | `window.FontCraftUFO` | `require('./js/ufo.js')` |
 | `js/starter.js` | `window.FontCraftStarter` | `require('./js/starter.js')` |
 | `js/send.js` | `window.FontCraftSend` | `require('./js/send.js')` |
 | `js/fontlib.js` | `window.FontCraftLibrary` | `require('./js/fontlib.js')` |
@@ -395,6 +396,16 @@ A small ZIP writer for the Craft Fonts package (Build 7).
   bit 11), sizes and CRCs sit in the local headers (no data descriptor), and
   the file ends with the central directory and the 22-byte end record. No
   Zip64, no extra fields, no archive comment.
+- `readZip(bytes)` → `{ names, files }` (Build 22): reads a zip through its
+  central directory. Stored (method 0) and deflate (method 8) entries are
+  read; folder entries are skipped; the CRC-32 of every entry is checked.
+  Throws an Error for a file that is not a zip, a Zip64 or encrypted
+  archive, another compression method, an entry over 64 MB, a bad size or a
+  bad CRC (the message names the entry).
+- `inflateRaw(bytes, limit)` → `Uint8Array` (Build 22): raw DEFLATE
+  decompression (RFC 1951: stored, fixed and dynamic Huffman blocks), after
+  the method of zlib's puff.c; throws when the stream is bad or the output
+  is more than `limit` bytes.
 
 ## `js/starter.js`
 
@@ -855,6 +866,45 @@ section). Browser global `window.FontCraftPairing`; Node
   are no lanes.
 - `clampTitleSize(value)` → 20–96 px, 40 for a non-number; `clampBodySize(value)`
   → 12–32 px, 18 for a non-number.
+
+## `js/ufo.js`
+
+UFO (Unified Font Object) packages (Build 22, from FontForge; the format is
+the UFO 3 specification at unifiedfontobject.org, GLIF format 2). Browser
+global `window.FontCraftUFO`; Node `require('./js/ufo.js')` (it takes
+`js/zip.js` and `js/model.js`).
+
+- `FORMAT_VERSION` 3, `CREATOR` `'org.xoxide101.fontcraft'`, `COORD` 16384.
+- `xmlEscape(text)`; `plist(value)` → XML plist text (dict keys sorted);
+  `parsePlist(text)` → the value (dict, array, string, integer, real,
+  true, false); throws for a bad plist.
+- `contourPoints(contour)` → GLIF points `{ x, y, type }` of a closed
+  contour: `line`, `qcurve` or `offcurve`, starting at an on-curve point (or
+  all `offcurve` when there is none); never `move`. `contourNodes(points)` →
+  model nodes from GLIF points (the reverse, with cubic `curve` converted).
+  `cubicNodes(p0, c1, c2, p3)` → two quadratic segments `[off, on, off, on]`
+  (split at the middle, control = (3 (c1 + c2) − p0 − p3) / 4).
+- `glif(glyph)` → GLIF format 2 text (advance, unicode hex, outline
+  contours). `parseGlif(text)` → `{ name, advance, unicodes, contours,
+  components }`; throws for text without a `<glyph>` element.
+- `fileName(name, used)` → safe `.glif` file name (`_2`, `_3` on a clash;
+  `used` holds lower-case names already taken and is updated).
+- `toFiles(font, { folder })` → `{ path: text }`: `metainfo.plist`,
+  `fontinfo.plist`, `layercontents.plist` (`public.default` → `glyphs`),
+  `lib.plist` (`public.glyphOrder`), `glyphs/contents.plist`,
+  `glyphs/<name>.glif`, and `kerning.plist` when the font has kerning pairs;
+  every path starts with `folder/` when `folder` is given.
+- `zipOf(font, options)` → `Uint8Array`, a stored zip of `toFiles`.
+- `fromFiles(files)` → `{ font, stats, formatVersion, creator }` from a UFO
+  file set (paths with or without a `.ufo/` folder; text or bytes). `font` is
+  a clean model font: glyph names by `Model.glyphName(cp)` from the first
+  Unicode value, advance from the GLIF, contours, and kerning pairs by glyph
+  name; `notdef` is always kept. `stats`: `files`, `glyphs`, `noUnicode`,
+  `components`, `unreadable`, `skipped`. Throws an Error with a reason when
+  there is no `metainfo.plist`, the format version is above 3, a plist is
+  bad, or no glyph has a Unicode value.
+- `fromZip(bytes)` → `fromFiles` of `FontCraftZip.readZip(bytes)`.
+- `looksLikeUFO(names)` → true when a zip file list has a `metainfo.plist`.
 
 ## `js/quicklook.js`
 
