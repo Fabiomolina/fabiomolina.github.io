@@ -50,7 +50,8 @@ site. `index.html` must stay at the repo root for Pages to find it.
 - The page still opens offline by double-click on `index.html` (classic
   scripts, no ES modules; no network calls on load). The first download of a
   Craft Fonts entry and the **Library…** dialog need a network link.
-- Module `?v=` marks: `js/ufo.js`, `js/zip.js`, `js/app.js` at `?v=22`;
+- Module `?v=` marks: `js/app.js` at `?v=23` (bumped by the Build 22 fixes);
+  `js/ufo.js`, `js/zip.js` at `?v=22`;
   `css/fontcraft.css`, `js/quicklook.js` at `?v=21`; `js/appfont.js` at
   `?v=20`; `js/compare.js`, `js/pairing.js` at `?v=19`; `js/category.js`,
   `js/collection.js` at `?v=18`; `js/fontinfo.js`, `js/organize.js` at
@@ -69,7 +70,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
   - Tests: 319 pass (`test/ufo.test.js` 11 new; `test/zip.test.js` 7, 2 new).
   - Page: 38 scripts, 0 modules; `#build-rev` ` · 23`, `#status-build` and
     `#about-build` `Build 22`; `js/ufo.js?v=22`, `js/zip.js?v=22`,
-    `js/app.js?v=22`, CSS `?v=21`; `FontCraftUFO` loaded on `file://`; the
+    `js/app.js?v=23`, CSS `?v=21`; `FontCraftUFO` loaded on `file://`; the
     ribbon Export group ends with TTF, WOFF, WOFF2, `UFO`, Send to Craft
     Fonts….
   - Project fixture `b22-demo.fontcraft.json` (B22 Demo Regular; 5 glyphs
@@ -1884,7 +1885,7 @@ The live repo root is the app folder.
 
 1. Make the change in this folder. If a script or stylesheet changed, bump its
    `?v=` mark in `index.html` (see the marks list under State of the work
-   above; Build 22 is `?v=22` for `ufo.js`, `zip.js` and `app.js`, CSS `?v=21`). `AGENTS.md` has the same notes in short form.
+   above; Build 22 is `?v=23` for `app.js` and `?v=22` for `ufo.js` and `zip.js`, CSS `?v=21`). `AGENTS.md` has the same notes in short form.
 2. Bump `"revision"` in `build.json`, add a line at the top of `VERSION`, and
    update `README.md` and `docs/SPEC.md` where the change is described.
 3. Run the checks above and `npm test`.
@@ -1947,6 +1948,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `e296ae2` | Build 22 row, the Build 22 checks and the docs for UFO packages |
 | fix | `1a27f82` | Build 22 fix: the UFO export of a source-backed project merges the source font's glyphs (`ufoFontForExport`, at most `UFO_MAX_SOURCE` 4096) and the read-back check also passes for a font with no Unicode glyph; 43 VM checks |
 | fix | `4b76310` | Build 22 fix: a source-backed project whose source bytes are not in this browser exports only the project glyphs and the flash says so; the read-back check passes through the file list |
+| fix | `PENDING` | Build 22 fix: `app.js` mark bumped to `?v=23` after the two fixes, so browsers load the fixed file |
 
 ## Docs index
 
