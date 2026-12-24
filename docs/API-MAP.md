@@ -816,6 +816,45 @@ Browser global `window.FontCraftCompare`; Node `require('./js/compare.js')`.
   `All 6 characters of the sample are in this font.`, `This font has 3 of 35
   characters of the sample (32 missing).` or `None of the 5 characters of
   the sample are in this font.` (singular for one character).
+- Build 19 (from Typestash's compare views and `metrics_of`): `VIEWS` (`'cols'`,
+  `'rows'`, `'overlay'`), `cleanView(view)` → a view id, `'cols'` for anything
+  else; `word(text)` → the first word of the sample, up to 16 characters,
+  `'Handgloves'` when there is none; `METRICS` (list of `{ id, name }`:
+  `xHeight`, `capHeight`, `ascender`, `descender`, `width`);
+  `metricsOf({ unitsPerEm, xHeight, capHeight, ascender, descender, meanWidth })`
+  → fractions of the em rounded to 3 decimals, descender positive (a unitsPerEm
+  that is not positive counts as 1000); `metricMax(items)` → the largest value
+  of each metric across `{ metrics }` items; `metricPct(value, max)` → bar
+  width 0–100 (at least 4 for a value above 0); `metricText(value)` → 3
+  decimals or `—`.
+
+## `js/pairing.js`
+
+Pair a heading font with a body font (Build 19, from Typestash's Pairing
+section). Browser global `window.FontCraftPairing`; Node
+`require('./js/pairing.js')`.
+
+- `MIN` 2; `MIN_TITLE_SIZE` 20, `MAX_TITLE_SIZE` 96, `TITLE_SIZE` 40;
+  `MIN_BODY_SIZE` 12, `MAX_BODY_SIZE` 32, `BODY_SIZE` 18; `TITLE`, `TEXT`
+  (the starting heading and two-paragraph body text).
+- `CONTRAST` — body categories that go with a heading category: `serif` →
+  `['sans']`; `sans` → `['serif', 'sans']`; `display`, `script`, `other` →
+  `['sans', 'serif']`; `mono` → `['sans']`.
+- `cleanCat(cat)` → a `CONTRAST` key in lower case, else `''`.
+- `others(lanes, headingId)` → the lanes except the heading lane, in order.
+- `pick(lanes, headingId, bodyId)` → `{ heading, body }` lanes; `null` when
+  one is missing or when both are the same lane.
+- `suggest(lanes, headingId, rand)` → id of a body lane: the other lanes whose
+  category is in `CONTRAST[heading.cat]` (or `['sans']` when the heading has no
+  known category); when that pool is empty, every other lane. `rand` is a
+  number source (Math.random by default). `''` when there is no other lane.
+- `swap(headingId, bodyId)` → `{ heading: bodyId, body: headingId }`.
+- `ensure(lanes, headingId, bodyId, rand)` → a usable `{ heading, body }`: a
+  heading that is not a lane falls back to the first lane; a body that is
+  missing, the heading or not a lane is suggested. `''` for both when there
+  are no lanes.
+- `clampTitleSize(value)` → 20–96 px, 40 for a non-number; `clampBodySize(value)`
+  → 12–32 px, 18 for a non-number.
 
 ## `js/category.js`
 
@@ -1002,4 +1041,6 @@ compare fonts (`FontCraftCompare<N>` `FontFace`s, deleted when the dialog
 closes or the lanes change) stay in memory. Build 18 adds no key: the
 collection bytes, face list and pick (`collection`) and the drop depth stay in
 memory; an imported face is stored as a source font under its own key in
-IndexedDB, like any imported font.
+IndexedDB, like any imported font. Build 19 adds no key: the pair state and
+its `FontCraftPair<N>` `FontFace`s, and the compare view and hidden overlay
+layers (`compare.view`, `compare.hidden`), stay in memory.

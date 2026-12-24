@@ -57,6 +57,8 @@
   const CharmapFind = window.FontCraftCharmapFind;
   const Organize = window.FontCraftOrganize;
   const Compare = window.FontCraftCompare;
+  // Build 19: pairing of a heading font with a body font (Typestash pairing).
+  const Pairing = window.FontCraftPairing;
   // Build 18: font collections, the category of a font file and its GSUB features (tuna-fonts).
   const Collection = window.FontCraftCollection;
   const Category = window.FontCraftCategory;
@@ -85,8 +87,14 @@
     { id: 'dracula', name: 'Dracula', note: 'Dracula' },
     { id: 'nord', name: 'Nord', note: 'Nord' },
     { id: 'gruvbox', name: 'Gruvbox', note: 'Gruvbox dark' },
-    { id: 'one-dark', name: 'One Dark', note: 'Atom One Dark' }
+    { id: 'one-dark', name: 'One Dark', note: 'Atom One Dark' },
+    // Build 19: four more of the twelve themes of Typestash.
+    { id: 'github', name: 'GitHub Light', note: 'GitHub' },
+    { id: 'tokyo', name: 'Tokyo Night', note: 'Tokyo Night' },
+    { id: 'catppuccin', name: 'Catppuccin Mocha', note: 'Catppuccin' },
+    { id: 'rose-pine', name: 'Rosé Pine Dawn', note: 'Rosé Pine' }
   ];
+  const DARK_THEMES = ['dark', 'dracula', 'nord', 'gruvbox', 'one-dark', 'tokyo', 'catppuccin'];
   const DB_NAME = 'fontcraft';
   const DB_STORE = 'sources';
   const TOOLS = ['select', 'pen', 'curve', 'add', 'convert', 'delete', 'shape', 'erase'];
@@ -129,7 +137,7 @@
     trace: { preset: 'default', threshold: 128, paths: 50, corners: 75, noise: 25, snap: false, preview: true },
     tracePreview: null, // { cp, contours } shown dashed until Trace or a setting change
     clipboard: null, // copied outlines for Paste outline (this session)
-    theme: 'system', // colour theme: system, light, dark, solarized, dracula, nord, gruvbox, one-dark
+    theme: 'system', // colour theme: system, light, dark, solarized, dracula, nord, gruvbox, one-dark, github, tokyo, catppuccin, rose-pine
     appearance: { accent: null, font: 'default' }, // Build 12: accent override and interface font (ZFontManager theme editor)
     build: null
   };
@@ -164,7 +172,7 @@
   };
   // Build 17: the organizer dialog state and the compare view (ZFontManager).
   const org = { query: '', tag: '', favorites: false };
-  const compare = { text: null, size: 40, picked: [], lanes: [], items: [], faces: [], key: '', counter: 0, token: 0, loading: false };
+  const compare = { text: null, size: 40, view: 'cols', hidden: [], picked: [], lanes: [], items: [], faces: [], key: '', counter: 0, token: 0, loading: false };
   const SP_SIZE = 180; // px per em in the spacing strip
   const SP_HINT = 'Drag a gap handle. Arrow keys move it by 10 units (Shift: 1).';
   const spacing = {
@@ -473,6 +481,7 @@
         { label: 'Character map…', cmd: 'charmap', hint: 'Every character in this font, drawn in the font; click to copy (ZFontManager Character map)' },
         { label: 'Font properties…', cmd: 'properties', hint: 'Metadata of this font and its source font, with the automatic categories (Font Manager Properties)' },
         { label: 'Compare fonts…', cmd: 'compare', hint: 'Two to four fonts side by side with the same sample text: this project, its source font and backups (ZFontManager Compare)' },
+        { label: 'Pair fonts…', cmd: 'pair', hint: 'A heading font with a body font, in the same place, with your own text: this project, its source font and backups, Suggest for contrast, and Swap roles (Typestash pairing)' },
         { label: 'Organize…', cmd: 'organize', hint: 'Tags, favorite star and notes for each font family in this browser, with Export and Import data (ZFontManager tags, favorites and notes)' },
         { sep: true },
         { label: 'Zoom in', keys: 'Ctrl++', cmd: 'zoom-in' },
@@ -481,7 +490,7 @@
         { sep: true },
         { label: 'Preview…', cmd: 'preview', hint: 'Tester, Waterfall and Compare with the font from this project' },
         { label: 'Languages…', cmd: 'languages', hint: 'Language coverage: the characters each language needs, what is missing, and Generate (Shift Languages)' },
-        { label: 'Appearance…', cmd: 'appearance', hint: 'Colour theme, accent colour and interface font: System, Light, Dark, Solarized Light, Dracula, Nord, Gruvbox or One Dark' },
+        { label: 'Appearance…', cmd: 'appearance', hint: 'Colour theme, accent colour and interface font: System, Light, Dark, Solarized Light, Dracula, Nord, Gruvbox, One Dark, GitHub Light, Tokyo Night, Catppuccin Mocha or Rosé Pine Dawn' },
         { sep: true },
         { label: 'Characters tab', cmd: 'tab-characters' },
         { label: 'Craft Fonts tab', cmd: 'tab-craft' },
@@ -630,6 +639,7 @@
       case 'charmap': openCharmap(); break;
       case 'properties': openProperties(); break;
       case 'compare': openCompare(); break;
+      case 'pair': openPair(); break;
       case 'organize': openOrganize(); break;
       case 'languages': openLanguages(); break;
       case 'appearance': openAppearance(); break;
@@ -4830,6 +4840,72 @@
     return lanes.map(function (l) { return l.id; }).join('|') + '#' + Model.serializeFont(state.font) + '#' + (state.source ? state.source.key : '') + '#' + backups.map(function (b) { return b.id; }).join(',');
   }
 
+  /* Build 19: the metrics bars of a lane, from the raw values that the lane
+   * draws with. The average width is the mean advance of a to z, else of all
+   * glyphs (Typestash metrics_of). */
+  function meanAdvance(font, src) {
+    const g = font && font.glyphs ? font.glyphs : {};
+    let sum = 0;
+    let n = 0;
+    for (let cp = 97; cp <= 122; cp++) {
+      const gl = g[String.fromCharCode(cp)];
+      if (gl && Number.isFinite(Number(gl.advance))) { sum += Number(gl.advance); n++; }
+      else if (src && src.hasCp && src.hasCp(cp)) { sum += src.advance(src.gidForCp(cp)); n++; }
+    }
+    if (!n) {
+      Object.keys(g).forEach(function (k) {
+        const gl = g[k];
+        if (gl && Number.isFinite(Number(gl.advance))) { sum += Number(gl.advance); n++; }
+      });
+    }
+    return n ? sum / n : 0;
+  }
+
+  function modelMetrics(font, src) {
+    return Compare.metricsOf({ unitsPerEm: font.unitsPerEm, xHeight: font.xHeight, capHeight: font.capHeight, ascender: font.ascender, descender: font.descender, meanWidth: meanAdvance(font, src) });
+  }
+
+  function sourceMetrics(src) {
+    let sum = 0;
+    let n = 0;
+    for (let cp = 97; cp <= 122; cp++) {
+      if (src.hasCp(cp)) { sum += src.advance(src.gidForCp(cp)); n++; }
+    }
+    return Compare.metricsOf({ unitsPerEm: src.unitsPerEm, xHeight: src.xHeight, capHeight: src.capHeight, ascender: src.ascender, descender: src.descender, meanWidth: n ? sum / n : 0 });
+  }
+
+  /* The bytes, codepoints and metrics of one lane: this project, its source
+   * font or a backup. Shared by Compare and Pair (Build 19). */
+  async function laneBytes(lane) {
+    let bytes;
+    let cps;
+    let metrics;
+    if (lane.kind === 'project') {
+      bytes = TTF.buildTTF(state.font, { source: state.source || undefined });
+      cps = fontCodepoints();
+      metrics = modelMetrics(state.font, state.source);
+    } else if (lane.kind === 'source') {
+      const srcKey = state.font.source && state.font.source.key;
+      const data = srcKey ? await sourceGet(srcKey) : null;
+      if (!data) throw new Error('the source font bytes are not in this browser; import the file again');
+      bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+      cps = new Set(state.source.codepoints());
+      metrics = sourceMetrics(state.source);
+    } else {
+      const parsed = Model.parseFont(lane.entry.text);
+      if (!parsed) throw new Error('the backup ' + Backup.label(lane.entry) + ' could not be read');
+      const set = new Set();
+      Object.keys(parsed.glyphs).forEach(function (n) {
+        const g = parsed.glyphs[n];
+        if (g && Number.isInteger(g.cp)) set.add(g.cp);
+      });
+      bytes = TTF.buildTTF(parsed);
+      cps = set;
+      metrics = modelMetrics(parsed, state.source);
+    }
+    return { bytes: bytes, cps: cps, metrics: metrics };
+  }
+
   function releaseCompareFaces() {
     compare.faces.forEach(function (face) { try { document.fonts.delete(face); } catch (err) { /* old face */ } });
     compare.faces = [];
@@ -4878,6 +4954,7 @@
     compare.items = [];
     renderComparePicks();
     $('cmp-status').textContent = '';
+    renderCompareViews();
     openDialog('compare-dialog');
     renderCompare();
   }
@@ -4894,6 +4971,7 @@
       compare.key = '';
       compare.items = [];
       grid.textContent = '';
+      grid.className = 'cmp-grid';
       const hint = document.createElement('p');
       hint.className = 'hint cmp-empty';
       hint.textContent = 'Pick at least ' + Compare.MIN + ' fonts to compare (up to ' + Compare.MAX + ').';
@@ -4913,29 +4991,8 @@
         if (typeof FontFace === 'undefined' || !document.fonts) throw new Error('this browser has no FontFace');
         for (let i = 0; i < lanes.length; i++) {
           const lane = lanes[i];
-          let bytes;
-          let cps;
-          if (lane.kind === 'project') {
-            bytes = TTF.buildTTF(state.font, { source: state.source || undefined });
-            cps = fontCodepoints();
-          } else if (lane.kind === 'source') {
-            const srcKey = state.font.source && state.font.source.key;
-            const data = srcKey ? await sourceGet(srcKey) : null;
-            if (!data) throw new Error('the source font bytes are not in this browser; import the file again');
-            bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
-            cps = new Set(state.source.codepoints());
-          } else {
-            const parsed = Model.parseFont(lane.entry.text);
-            if (!parsed) throw new Error('the backup ' + Backup.label(lane.entry) + ' could not be read');
-            const set = new Set();
-            Object.keys(parsed.glyphs).forEach(function (n) {
-              const g = parsed.glyphs[n];
-              if (g && Number.isInteger(g.cp)) set.add(g.cp);
-            });
-            bytes = TTF.buildTTF(parsed);
-            cps = set;
-          }
-          items.push({ lane: lane, bytes: bytes, cps: cps, family: '' });
+          const part = await laneBytes(lane);
+          items.push({ lane: lane, bytes: part.bytes, cps: part.cps, family: '', metrics: part.metrics });
         }
         for (let j = 0; j < items.length; j++) {
           compare.counter += 1;
@@ -4965,6 +5022,13 @@
       compare.key = key;
     }
     grid.textContent = '';
+    const view = Compare.cleanView(compare.view);
+    grid.className = 'cmp-grid cmp-view-' + view;
+    if (view === 'overlay') {
+      renderCompareOverlay(grid, text, size);
+      return;
+    }
+    const max = view === 'cols' ? Compare.metricMax(compare.items) : null;
     compare.items.forEach(function (item) {
       const st = Scripts.textStats(item.cps, text);
       const laneEl = document.createElement('div');
@@ -4983,13 +5047,260 @@
       body.style.fontSize = size + 'px';
       body.textContent = text;
       laneEl.appendChild(body);
+      if (max) laneEl.appendChild(metricsBlock(item, max));
       const foot = document.createElement('div');
       foot.className = 'cmp-note';
       foot.textContent = Compare.coverageNote(st.have, st.total);
       laneEl.appendChild(foot);
       grid.appendChild(laneEl);
     });
-    $('cmp-status').textContent = 'Comparing ' + countWords(compare.items.length, 'font', 'fonts') + ' at ' + size + ' px.';
+    $('cmp-status').textContent = 'Comparing ' + countWords(compare.items.length, 'font', 'fonts') + (view === 'rows' ? ' in rows at ' : ' at ') + size + ' px.';
+  }
+
+  /* Build 19: the metric bars of one lane (Typestash compare metrics). */
+  function metricsBlock(item, max) {
+    const dl = document.createElement('dl');
+    dl.className = 'cmp-metrics';
+    Compare.METRICS.forEach(function (m) {
+      const v = item.metrics ? item.metrics[m.id] : 0;
+      const row = document.createElement('div');
+      row.className = 'cmp-metric';
+      row.dataset.metric = m.id;
+      const dt = document.createElement('dt');
+      dt.textContent = m.name;
+      const dd = document.createElement('dd');
+      const bar = document.createElement('span');
+      bar.className = 'cmp-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('i');
+      fill.style.width = Compare.metricPct(v, max[m.id]) + '%';
+      bar.appendChild(fill);
+      const num = document.createElement('code');
+      num.textContent = Compare.metricText(v);
+      dd.appendChild(bar);
+      dd.appendChild(num);
+      row.appendChild(dt);
+      row.appendChild(dd);
+      dl.appendChild(row);
+    });
+    return dl;
+  }
+
+  /* Build 19: the overlay view: every font on one baseline, the first word of
+   * the sample, in the lane colour. A name in the legend shows or hides its
+   * font (Typestash compare overlay). */
+  function renderCompareOverlay(grid, text, size) {
+    const legend = document.createElement('div');
+    legend.className = 'cmp-legend';
+    legend.setAttribute('role', 'group');
+    legend.setAttribute('aria-label', 'Fonts in the overlay; click a name to show or hide it');
+    const stage = document.createElement('div');
+    stage.className = 'cmp-stage';
+    const stack = document.createElement('div');
+    stack.className = 'cmp-stack';
+    stack.style.fontSize = size + 'px';
+    const rule = document.createElement('span');
+    rule.className = 'cmp-baseline';
+    rule.setAttribute('aria-hidden', 'true');
+    stack.appendChild(rule);
+    const w = Compare.word(text);
+    compare.items.forEach(function (item, i) {
+      const k = i % 4;
+      const off = compare.hidden.indexOf(item.lane.id) >= 0;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'cmp-chip cmp-k' + k + (off ? ' off' : '');
+      chip.dataset.id = item.lane.id;
+      chip.setAttribute('aria-pressed', off ? 'false' : 'true');
+      chip.title = (off ? 'Show ' : 'Hide ') + item.lane.label;
+      const dot = document.createElement('span');
+      dot.className = 'cmp-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const lab = document.createElement('span');
+      lab.className = 'cmp-chip-name';
+      lab.textContent = item.lane.label;
+      chip.appendChild(dot);
+      chip.appendChild(lab);
+      chip.addEventListener('click', function () {
+        const at = compare.hidden.indexOf(item.lane.id);
+        if (at >= 0) compare.hidden.splice(at, 1);
+        else compare.hidden.push(item.lane.id);
+        renderCompare();
+      });
+      legend.appendChild(chip);
+      if (off) return;
+      const layer = document.createElement('span');
+      layer.className = 'cmp-layer cmp-k' + k;
+      layer.dataset.id = item.lane.id;
+      layer.style.fontFamily = '"' + item.family + '", serif';
+      layer.textContent = w;
+      stack.appendChild(layer);
+    });
+    stage.appendChild(stack);
+    grid.appendChild(legend);
+    grid.appendChild(stage);
+    $('cmp-status').textContent = 'Comparing ' + countWords(compare.items.length, 'font', 'fonts') + ' overlaid at ' + size + ' px. Click a name to show or hide it.';
+  }
+
+  function renderCompareViews() {
+    const host = $('cmp-view');
+    if (!host) return;
+    const view = Compare.cleanView(compare.view);
+    Array.prototype.forEach.call(host.querySelectorAll('.cmp-view-btn'), function (btn) {
+      btn.setAttribute('aria-pressed', btn.dataset.view === view ? 'true' : 'false');
+    });
+  }
+
+  // ---- pair a heading font with a body font (Build 19, Typestash pairing) ----
+
+  const pair = { lanes: [], heading: '', body: '', headingText: null, bodyText: null, titleSize: 40, bodySize: 18, faces: [], families: [], key: '', counter: 0, token: 0 };
+
+  function pairLanes() {
+    const font = state.font;
+    const src = state.source;
+    const srcCat = src ? Category.classify({ family: src.family, panose: src.panose, familyClass: src.familyClass, codepages: src.codepages, unicode: src.unicode }).id : '';
+    const same = function (family) { return !!(src && family && src.family && family === src.family); };
+    const lanes = [{
+      id: 'project', kind: 'project', cat: same(font.family) ? srcCat : '',
+      label: (font.family || 'Untitled font') + ' \u00b7 ' + (font.style || 'Regular') + ' \u00b7 this project',
+      short: (font.family || 'Untitled font') + ' ' + (font.style || 'Regular')
+    }];
+    if (src) {
+      lanes.push({
+        id: 'source', kind: 'source', cat: srcCat,
+        label: (src.family || font.family || 'Untitled font') + ' \u00b7 ' + (src.style || 'Regular') + ' \u00b7 source font',
+        short: (src.family || font.family || 'Untitled font') + ' ' + (src.style || 'Regular')
+      });
+    }
+    backups.slice(0, 3).forEach(function (b) {
+      lanes.push({ id: 'backup:' + b.id, kind: 'backup', entry: b, cat: '', label: Backup.label(b) + ' \u00b7 backup ' + backupWhen(b.at), short: Backup.label(b).split(' \u00b7 ').join(' ') });
+    });
+    return lanes;
+  }
+
+  function releasePairFaces() {
+    pair.faces.forEach(function (face) { try { document.fonts.delete(face); } catch (err) { /* old face */ } });
+    pair.faces = [];
+  }
+
+  function renderPairChoices() {
+    const sel = $('pair-with');
+    if (!sel) return;
+    const heading = pair.lanes.filter(function (l) { return l.id === pair.heading; })[0];
+    const rest = Pairing.others(pair.lanes, pair.heading);
+    sel.textContent = '';
+    rest.forEach(function (l) {
+      const opt = document.createElement('option');
+      opt.value = l.id;
+      opt.textContent = l.label;
+      sel.appendChild(opt);
+    });
+    sel.value = pair.body;
+    sel.disabled = !rest.length;
+    $('pair-suggest').disabled = !rest.length;
+    $('pair-swap').disabled = !rest.length || !pair.body;
+    $('pair-role').textContent = heading ? heading.label + ' as heading, with' : 'No heading font';
+  }
+
+  function applyPairSizes() {
+    $('pair-title-size').value = String(pair.titleSize);
+    $('pair-title-size-out').textContent = pair.titleSize + ' px';
+    $('pair-body-size').value = String(pair.bodySize);
+    $('pair-body-size-out').textContent = pair.bodySize + ' px';
+    $('pair-heading-sample').style.fontSize = pair.titleSize + 'px';
+    $('pair-para-sample').style.fontSize = pair.bodySize + 'px';
+  }
+
+  function openPair() {
+    pair.lanes = pairLanes();
+    if (pair.headingText === null) pair.headingText = Pairing.TITLE;
+    if (pair.bodyText === null) pair.bodyText = Pairing.TEXT;
+    const norm = Pairing.ensure(pair.lanes, pair.heading, pair.body);
+    pair.heading = norm.heading;
+    pair.body = norm.body;
+    pair.titleSize = Pairing.clampTitleSize(pair.titleSize);
+    pair.bodySize = Pairing.clampBodySize(pair.bodySize);
+    $('pair-heading-text').value = pair.headingText;
+    $('pair-body-text').value = pair.bodyText;
+    applyPairSizes();
+    pair.key = '';
+    $('pair-status').textContent = '';
+    renderPairChoices();
+    openDialog('pair-dialog');
+    renderPair();
+  }
+
+  function pairKey() {
+    return pair.heading + '|' + pair.body + '#' + Model.serializeFont(state.font) + '#' + (state.source ? state.source.key : '') + '#' + backups.map(function (b) { return b.id; }).join(',');
+  }
+
+  async function renderPair() {
+    const preview = $('pair-preview');
+    if (!preview) return;
+    const token = ++pair.token;
+    const headingSample = $('pair-heading-sample');
+    const paraSample = $('pair-para-sample');
+    headingSample.textContent = pair.headingText || Pairing.TITLE;
+    paraSample.textContent = pair.bodyText || Pairing.TEXT;
+    const got = Pairing.pick(pair.lanes, pair.heading, pair.body);
+    if (!got) {
+      releasePairFaces();
+      pair.key = '';
+      pair.families = [];
+      $('pair-kicker').textContent = '';
+      headingSample.textContent = '';
+      paraSample.textContent = '';
+      $('pair-role').textContent = 'Pairing needs a second font';
+      $('pair-status').textContent = 'Pairing needs a second font. Import a .ttf or .otf font, or make a backup in File \u203a Backups\u2026, then pair again.';
+      return;
+    }
+    if (typeof FontFace === 'undefined' || !document.fonts) {
+      $('pair-status').textContent = 'The pairing could not be made: this browser has no FontFace.';
+      return;
+    }
+    const key = pairKey();
+    if (key !== pair.key) {
+      pair.key = '';
+      $('pair-status').textContent = 'Pairing 2 fonts\u2026';
+      const faces = [];
+      const families = [];
+      try {
+        for (let i = 0; i < 2; i++) {
+          const part = await laneBytes(i === 0 ? got.heading : got.body);
+          pair.counter += 1;
+          const family = 'FontCraftPair' + pair.counter;
+          const raw = part.bytes;
+          const copy = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+          const face = new FontFace(family, copy);
+          await face.load();
+          document.fonts.add(face);
+          faces.push(face);
+          families.push(family);
+        }
+      } catch (err) {
+        faces.forEach(function (face) { try { document.fonts.delete(face); } catch (e) { /* old face */ } });
+        if (token === pair.token) {
+          $('pair-status').textContent = 'The pairing could not be made: ' + (err && err.message ? err.message : 'unknown error') + '.';
+        }
+        return;
+      }
+      if (token !== pair.token) {
+        faces.forEach(function (face) { try { document.fonts.delete(face); } catch (e) { /* stale */ } });
+        return;
+      }
+      releasePairFaces();
+      pair.faces = faces;
+      pair.families = families;
+      pair.key = key;
+    }
+    if (pair.families[0]) headingSample.style.fontFamily = '"' + pair.families[0] + '", serif';
+    if (pair.families[1]) {
+      paraSample.style.fontFamily = '"' + pair.families[1] + '", serif';
+      $('pair-kicker').style.fontFamily = '"' + pair.families[1] + '", serif';
+    }
+    $('pair-kicker').textContent = (got.heading.short || got.heading.label) + ' + ' + (got.body.short || got.body.label);
+    applyPairSizes();
+    $('pair-status').textContent = 'Paired ' + (got.heading.short || got.heading.label) + ' as heading, with ' + (got.body.short || got.body.label) + ' as body.';
   }
 
   // ---- appearance: colour themes (Shift's Settings › Appearance) ----
@@ -5017,7 +5328,7 @@
   function applyAppearance(active) {
     const root = document.documentElement.style;
     const accent = Style.cleanHex(state.appearance.accent);
-    const dark = active !== 'light' && active !== 'solarized';
+    const dark = DARK_THEMES.indexOf(active) >= 0;
     if (accent) {
       root.setProperty('--accent', accent);
       root.setProperty('--accent-ink', Style.contrastInk(accent));
@@ -6036,12 +6347,65 @@
     $('cmp-size-out').textContent = compare.size + ' px';
     renderCompare();
   });
+  $('cmp-view').addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('.cmp-view-btn') : null;
+    if (!btn || !btn.dataset.view) return;
+    compare.view = Compare.cleanView(btn.dataset.view);
+    renderCompareViews();
+    renderCompare();
+  });
   $('cmp-close').addEventListener('click', function () { $('compare-dialog').close(); });
   $('compare-dialog').addEventListener('close', function () {
     compare.token += 1;
     compare.key = '';
     compare.items = [];
+    compare.hidden = [];
     releaseCompareFaces();
+  });
+
+  // Build 19: pairing controls (Typestash pairing).
+  $('pair-with').addEventListener('change', function () {
+    const pick = $('pair-with').value;
+    if (Pairing.pick(pair.lanes, pair.heading, pick)) pair.body = pick;
+    renderPairChoices();
+    renderPair();
+  });
+  $('pair-suggest').addEventListener('click', function () {
+    const id = Pairing.suggest(pair.lanes, pair.heading, Math.random);
+    if (id) pair.body = id;
+    renderPairChoices();
+    renderPair();
+  });
+  $('pair-swap').addEventListener('click', function () {
+    if (!Pairing.pick(pair.lanes, pair.body, pair.heading)) return;
+    const swapped = Pairing.swap(pair.heading, pair.body);
+    pair.heading = swapped.heading;
+    pair.body = swapped.body;
+    renderPairChoices();
+    renderPair();
+  });
+  $('pair-heading-text').addEventListener('input', function () {
+    pair.headingText = $('pair-heading-text').value;
+    $('pair-heading-sample').textContent = pair.headingText || Pairing.TITLE;
+  });
+  $('pair-body-text').addEventListener('input', function () {
+    pair.bodyText = $('pair-body-text').value;
+    $('pair-para-sample').textContent = pair.bodyText || Pairing.TEXT;
+  });
+  $('pair-title-size').addEventListener('input', function () {
+    pair.titleSize = Pairing.clampTitleSize($('pair-title-size').value);
+    applyPairSizes();
+  });
+  $('pair-body-size').addEventListener('input', function () {
+    pair.bodySize = Pairing.clampBodySize($('pair-body-size').value);
+    applyPairSizes();
+  });
+  $('pair-close').addEventListener('click', function () { $('pair-dialog').close(); });
+  $('pair-dialog').addEventListener('close', function () {
+    pair.token += 1;
+    pair.key = '';
+    pair.families = [];
+    releasePairFaces();
   });
 
   // Build 18: font collection dialog (tuna-fonts reads every face of a .ttc).

@@ -78,3 +78,69 @@ test('coverageNote: one character of the sample reads in the singular', function
   assert.equal(C.coverageNote(1, 1), 'All 1 character of the sample is in this font.');
   assert.equal(C.coverageNote(0, 1), 'None of the 1 character of the sample is in this font.');
 });
+
+/* Build 19: the compare views and the metric bars (Typestash). */
+
+test('views: side by side, rows and overlay; anything else is side by side', function () {
+  assert.deepEqual(C.VIEWS, ['cols', 'rows', 'overlay']);
+  assert.equal(C.cleanView('cols'), 'cols');
+  assert.equal(C.cleanView('rows'), 'rows');
+  assert.equal(C.cleanView('overlay'), 'overlay');
+  assert.equal(C.cleanView('overlay '), 'cols');
+  assert.equal(C.cleanView('grid'), 'cols');
+  assert.equal(C.cleanView(''), 'cols');
+  assert.equal(C.cleanView(null), 'cols');
+  assert.equal(C.cleanView(1), 'cols');
+});
+
+test('word: the first word of the sample for the overlay, up to 16 characters', function () {
+  assert.equal(C.word('Handgloves & quirky jive'), 'Handgloves');
+  assert.equal(C.word('  Handgloves  '), 'Handgloves');
+  assert.equal(C.word('The quick brown fox'), 'The');
+  assert.equal(C.word('abcdefghijklmnopqrstuvwxyz'), 'abcdefghijklmnop');
+  assert.equal(C.word(''), 'Handgloves');
+  assert.equal(C.word('   '), 'Handgloves');
+  assert.equal(C.word(null), 'Handgloves');
+  assert.equal(C.word(undefined), 'Handgloves');
+  assert.equal(C.word('A\nB'), 'A');
+});
+
+test('metricsOf: fractions of the em, 3 decimals, positive descender', function () {
+  assert.deepEqual(C.metricsOf({ unitsPerEm: 1000, xHeight: 500, capHeight: 700, ascender: 800, descender: -200, meanWidth: 540 }),
+    { xHeight: 0.5, capHeight: 0.7, ascender: 0.8, descender: 0.2, width: 0.54 });
+  assert.deepEqual(C.metricsOf({ unitsPerEm: 2048, xHeight: 1082, capHeight: 1493, ascender: 1900, descender: -500, meanWidth: 1100 }),
+    { xHeight: 0.528, capHeight: 0.729, ascender: 0.928, descender: 0.244, width: 0.537 });
+  // Without a usable em, 1000 counts; bad values count as 0.
+  assert.deepEqual(C.metricsOf({ xHeight: 500, capHeight: 'x', descender: 200 }),
+    { xHeight: 0.5, capHeight: 0, ascender: 0, descender: 0.2, width: 0 });
+  assert.deepEqual(C.metricsOf(null), { xHeight: 0, capHeight: 0, ascender: 0, descender: 0, width: 0 });
+});
+
+test('metricMax: the largest value of each metric across the lanes', function () {
+  const items = [
+    { metrics: { xHeight: 0.5, capHeight: 0.7, ascender: 0.8, descender: 0.2, width: 0.54 } },
+    { metrics: { xHeight: 0.48, capHeight: 0.72, ascender: 0.75, descender: 0.24, width: 0.5 } },
+    { metrics: null },
+    { metrics: { xHeight: 0.52, capHeight: 0.66, ascender: 0.9, descender: 0.18, width: 0.6 } }
+  ];
+  assert.deepEqual(C.metricMax(items), { xHeight: 0.52, capHeight: 0.72, ascender: 0.9, descender: 0.24, width: 0.6 });
+  assert.deepEqual(C.metricMax([]), { xHeight: 0, capHeight: 0, ascender: 0, descender: 0, width: 0 });
+  assert.deepEqual(C.metricMax(null), { xHeight: 0, capHeight: 0, ascender: 0, descender: 0, width: 0 });
+});
+
+test('metricPct and metricText: the bar width and the value text', function () {
+  assert.equal(C.metricPct(0.5, 0.5), 100);
+  assert.equal(C.metricPct(0.25, 0.5), 50);
+  assert.equal(C.metricPct(0.52, 0.9), 58);
+  // A value above 0 shows at least 4 %.
+  assert.equal(C.metricPct(0.01, 0.9), 4);
+  assert.equal(C.metricPct(0, 0.9), 0);
+  assert.equal(C.metricPct(0.5, 0), 0);
+  assert.equal(C.metricPct('x', 0.5), 0);
+  assert.equal(C.metricPct(0.7, 0.5), 100);
+  assert.equal(C.metricText(0.54), '0.540');
+  assert.equal(C.metricText(0.7), '0.700');
+  assert.equal(C.metricText(0), '—');
+  assert.equal(C.metricText(null), '—');
+  assert.equal(C.metricText(undefined), '—');
+});

@@ -7,7 +7,7 @@
 <meta name="description" content="FontCraft is an offline font studio in the browser: import TTF and OTF fonts, edit vector outlines, and export real TrueType fonts.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c2185b'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23fff'%3EA%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/fontcraft.css?v=18">
+<link rel="stylesheet" href="css/fontcraft.css?v=19">
 </head>
 <body>
 <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true"><div class="drop-box">Drop a font or a FontCraft project to open it</div></div>
@@ -24,7 +24,7 @@
     <div class="top-actions">
       <button class="btn top-cmd" type="button" id="palette-btn" title="Command palette (Ctrl+K): type to find and run any command or theme">Commands <kbd>Ctrl K</kbd></button>
       <span class="pill" title="The project stays in this browser">Offline</span>
-      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 19</span></span>
+      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 20</span></span>
     </div>
   </header>
 
@@ -219,7 +219,7 @@
       <button class="zbtn" type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
       <button class="zbtn zfit" type="button" id="zoom-fit" title="Fit the glyph box on screen (F)" aria-label="Fit the glyph box on screen">Fit</button>
     </div>
-    <span id="status-build">Build 18</span>
+    <span id="status-build">Build 19</span>
   </footer>
 </div>
 
@@ -260,7 +260,7 @@
   <form method="dialog">
     <h2 id="about-title">FontCraft</h2>
     <p class="hint">An offline font studio and creation tool. Import <code>.ttf</code>, <code>.otf</code>, <code>.ttc</code> and <code>.otc</code> collections, <code>.woff</code> and <code>.woff2</code> fonts, draw outlines with the Pen, Curve and point tools, trace a picture into outlines, set spacing and kerning by eye (with auto-spacing help), preview the font in words and at sizes, export <code>.ttf</code>, <code>.woff</code> and <code>.woff2</code> fonts with OpenType <code>GPOS</code> kerning, and send it to the Craft Fonts store. Like ZFontManager, it has a command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>), a specimen sheet PNG export, a character map, and an accent colour and interface font for the chosen theme; it also keeps <b>tags</b>, a <b>favorite</b> star and <b>notes</b> on each font family with Export and Import of that data, compares two to four fonts side by side, and copies a font name from Font properties. Like Font Manager, it sorts this font into <b>Categories</b> (Weight, Width, Slant, Spacing), lists its metadata in <b>Font properties</b>, names the <b>licence type</b>, shows the extra facts of an imported font (copyright, description, vendor, URLs, embedding, family kind), and filters and searches the character map by language, character, code point or glyph name. Like Typestash, it has <b>preview presets</b> with script samples, a <b>Scripts</b> coverage list, and glyph details in the character map. Like FontWizard, it keeps <b>Backups</b> of the project, runs preflight <b>Checks</b> before export, and copies characters from the source font into the project. The <b>Library…</b> dialog lists the fonts and emoji packs of the FontLib library (used by the FontCraft app for Android) with previews and downloads; a font opens for editing. The project stays in this browser.</p>
-    <p class="about-build" id="about-build">Build 18</p>
+    <p class="about-build" id="about-build">Build 19</p>
     <p class="hint">Fonts for the Craft apps live in <code>xoxide101/craft-fonts</code>. The plan is in <code>docs/SPEC.md</code>.</p>
     <menu><button class="btn" value="close">Close</button></menu>
   </form>
@@ -593,7 +593,12 @@
 
 <dialog class="dialog dialog-wide" id="compare-dialog" aria-labelledby="compare-title">
   <h2 id="compare-title">Compare fonts</h2>
-  <p class="hint">Like the compare view of ZFontManager: two to four fonts side by side with the same sample text. The fonts are this project, its source font (when connected) and the backups of File › Backups…. Each lane says how many characters of the sample that font has.</p>
+  <p class="hint">Like the compare view of ZFontManager, with the views of Typestash: two to four fonts side by side, in rows, or overlaid on one baseline. Side by side also shows metric bars (x-height, cap height, ascender, descender and average width, as fractions of the em). The fonts are this project, its source font (when connected) and the backups of File › Backups…. Each lane says how many characters of the sample that font has.</p>
+  <div class="cmp-view" id="cmp-view" role="group" aria-label="Compare view">
+    <button type="button" class="cmp-view-btn" data-view="cols" aria-pressed="true">Side by side</button>
+    <button type="button" class="cmp-view-btn" data-view="rows" aria-pressed="false">Rows</button>
+    <button type="button" class="cmp-view-btn" data-view="overlay" aria-pressed="false">Overlay</button>
+  </div>
   <div class="pv-head">
     <label class="pv-sample-field"><span>Sample</span><input id="cmp-sample" type="text" maxlength="120" value="Handgloves" autocomplete="off" spellcheck="false" aria-label="Sample text to compare"></label>
     <label class="pv-ctl"><span>Size</span><input id="cmp-size" type="range" min="12" max="96" step="2" value="40" aria-label="Sample size in pixels"><output id="cmp-size-out" for="cmp-size">40 px</output></label>
@@ -602,6 +607,32 @@
   <div class="cmp-grid" id="cmp-grid"></div>
   <p class="hint cmp-status" id="cmp-status" role="status"></p>
   <menu><button class="btn" type="button" id="cmp-close">Close</button></menu>
+</dialog>
+
+<dialog class="dialog dialog-wide" id="pair-dialog" aria-labelledby="pair-title-h">
+  <h2 id="pair-title-h">Pair fonts</h2>
+  <p class="hint">Like the pairing of Typestash: a heading font with a body font, in the same place. Pick each font and type your own text; Suggest picks a body font of a contrasting category when one is known, and Swap roles changes the two parts. The fonts are this project, its source font (when connected) and the backups of File › Backups….</p>
+  <div class="pair-ctl">
+    <span class="pair-role" id="pair-role">No heading font</span>
+    <select id="pair-with" aria-label="Body font"></select>
+    <button type="button" class="btn" id="pair-suggest" title="Pick a body font of a contrasting category when one is known">Suggest</button>
+    <button type="button" class="btn" id="pair-swap" title="Swap the heading and body fonts">Swap roles</button>
+  </div>
+  <div class="pv-head">
+    <label class="pv-ctl"><span>Heading size</span><input id="pair-title-size" type="range" min="20" max="96" step="2" value="40" aria-label="Heading size in pixels"><output id="pair-title-size-out" for="pair-title-size">40 px</output></label>
+    <label class="pv-ctl"><span>Body size</span><input id="pair-body-size" type="range" min="12" max="32" step="1" value="18" aria-label="Body size in pixels"><output id="pair-body-size-out" for="pair-body-size">18 px</output></label>
+  </div>
+  <div class="pair-fields">
+    <label class="pair-field"><span>Heading text</span><input id="pair-heading-text" type="text" maxlength="90" autocomplete="off" spellcheck="false"></label>
+    <label class="pair-field"><span>Body text</span><textarea id="pair-body-text" rows="2" maxlength="420" spellcheck="false"></textarea></label>
+  </div>
+  <div class="pair-preview" id="pair-preview">
+    <div class="pair-kicker" id="pair-kicker"></div>
+    <h3 class="pair-heading" id="pair-heading-sample"></h3>
+    <p class="pair-para" id="pair-para-sample"></p>
+  </div>
+  <p class="hint cmp-status" id="pair-status" role="status"></p>
+  <menu><button class="btn" type="button" id="pair-close">Close</button></menu>
 </dialog>
 
 <dialog class="dialog dialog-wide" id="ttc-dialog" aria-labelledby="ttc-title">
@@ -676,9 +707,10 @@
 <script src="js/fontinfo.js?v=17"></script>
 <script src="js/cmfind.js?v=16"></script>
 <script src="js/organize.js?v=17"></script>
-<script src="js/compare.js?v=17"></script>
+<script src="js/compare.js?v=19"></script>
+<script src="js/pairing.js?v=19"></script>
 <script src="js/category.js?v=18"></script>
 <script src="js/collection.js?v=18"></script>
-<script src="js/app.js?v=18"></script>
+<script src="js/app.js?v=19"></script>
 </body>
 </html>

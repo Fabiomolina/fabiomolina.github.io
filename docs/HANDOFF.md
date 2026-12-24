@@ -1,6 +1,6 @@
 # FontCraft — handoff and project map
 
-Last update: December 24, 2026 (Build 18).
+Last update: December 24, 2026 (Build 19).
 
 This page is the short way into the project. It says where the work lives, what
 the app does now, how to check a change, how to ship it, and what comes next.
@@ -20,7 +20,7 @@ the app does now, how to check a change, how to ship it, and what comes next.
 | Shift (read) | <https://github.com/shift-editor/shift> — Shift, a cross-platform desktop font editor (Rust, TypeScript, React, Canvas 2D, Electron; Apache-2.0/MIT after its relicense; alpha releases 0.1.1 and 0.2.0; site `shift.graphics`). Release notes 0.1.1 and 0.2.0 read at <https://shift.graphics/releases>. Model for the Build 11 tools: Snap to metrics and points, the Handle section (angle and length), the Objects sidebar (outline direction and first point), Copy / Paste between glyphs, Languages coverage, and Settings › Appearance themes. No code copied; `js/snap.js`, `js/langs.js`, `js/curve.js` and `js/app.js` are fresh JavaScript. |
 | ZFontManager (read) | <https://github.com/TheHolyOneZ/ZFontManager> — ZFontManager, a desktop font manager (Tauri 2, Rust, React 19; GPL-3.0; site `zsync.eu/zfontmanager`). Model for the Build 12 tools: the command palette (`Ctrl+K`), Export specimen (PNG), Character map, and "Make a theme your own" (accent colour, interface font). Build 17 adds its organizer (tags, favorites, notes, Export / Import data), its compare view (two to four fonts side by side) and its click-to-copy font name. No code copied; `js/palette.js`, `js/specimen.js`, `js/style.js`, `js/organize.js`, `js/compare.js` and `js/app.js` are fresh JavaScript. |
 | Font Manager (read) | <https://github.com/FontManager/font-manager> — Font Manager, a GTK desktop font manager (C and Vala; GPL-3.0; site `fontmanager.github.io`). Model for the Build 13 tools: automatic font Categories (Weight, Width, Slant, Spacing), the Properties tab metadata and the Language Support filter of the character map. Build 16 takes its licence list (License tab), its OS/2 `fsType` embedding bits and PANOSE family kind, and its character map search bar. No code copied; `js/classify.js`, `js/fontinfo.js`, `js/cmfind.js` and `js/app.js` are fresh JavaScript. |
-| Typestash (read) | <https://github.com/jatinkrmalik/typestash> — Typestash, a self-hosted font library (Python standard-library server, plain JavaScript page; MIT; site `typestash.j47.in`). Model for the Build 14 tools: preview presets and the Scripts menu (script support of twelve writing systems) and the glyph map (click to inspect). No code copied; `js/scripts.js` and `js/app.js` are fresh JavaScript. |
+| Typestash (read) | <https://github.com/jatinkrmalik/typestash> — Typestash, a self-hosted font library (Python standard-library server, plain JavaScript page; MIT; site `typestash.j47.in`). Model for the Build 14 tools: preview presets and the Scripts menu (script support of twelve writing systems) and the glyph map (click to inspect). No code copied; `js/scripts.js` and `js/app.js` are fresh JavaScript.  Build 19 added the pairing (Suggest, Swap roles), the compare views (Rows, Overlay) and metric bars, and four more themes. |
 | FontWizard (read) | <https://github.com/karnyadavdev/FontWizard> — FontWizard, a Windows 10/11 system font changer (Python and Qt, MIT, about v6.0.0): style variant weight cards with closest-weight matching, Local Fonts folder, Fetch Fonts cloud catalog, preflight checks, glyph and identity transplant, backup and restore of the system fonts. Read: README and source; no code is copied |
 | tuna-fonts (read) | <https://github.com/atunfrito/tuna-fonts> — tuna-fonts, a Windows font manager (Tauri 2, Rust, Svelte 5; MIT; site `atunfrito.es/tuna-fonts`). Model for the Build 18 tools: every face of a `.ttc` collection, the category of a font from PANOSE, sFamilyClass, code pages and name, the OpenType feature tags of GSUB, and dropping files on the window. No code copied; `js/collection.js`, `js/category.js`, `js/sfnt.js`, `js/fontinfo.js` and `js/app.js` are fresh JavaScript. |
 | Plugin vector code | PluginsCraft `include/craft-polyclip.js` (polygon-clipping 0.15.7, MIT), vendored as `js/vendor/craft-polyclip.js` |
@@ -29,27 +29,27 @@ GitHub Pages serves the same folder that holds the code. There is no build
 output and no second copy to keep in step. A push to `main` changes the live
 site. `index.html` must stay at the repo root for Pages to find it.
 
-## State of the work (Build 18)
+## State of the work (Build 19)
 
-- `build.json`: app `fontcraft`, version 1, revision 19, build 18. The bottom
-  bar reads `Build <build>` (18); the badge reads `v1 · 19`. `#build-rev` has
-  a static fallback (` · 19`), so the revision also shows on `file://`.
-- Tests: 271, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
+- `build.json`: app `fontcraft`, version 1, revision 20, build 19. The bottom
+  bar reads `Build <build>` (19); the badge reads `v1 · 20`. `#build-rev` has
+  a static fallback (` · 20`), so the revision also shows on `file://`.
+- Tests: 285, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
   `ttf` 14, `vector` 8, `curve` 12, `trace` 7, `woff` 10, `spacing` 11,
   `zip` 5, `starter` 5, `send` 6, `fontlib` 20, `clean` 23, `snap` 7,
   `langs` 5, `palette` 5, `specimen` 6, `style` 5, `classify` 8, `scripts` 8,
   `backup` 6, `preflight` 6, `sourcecopy` 6, `fontinfo` 8, `cmfind` 8,
-  `organize` 8, `compare` 6, `category` 9, `collection` 7, `features` 4,
-  `view` 7.
+  `organize` 8, `compare` 11, `category` 9, `collection` 7, `features` 4,
+  `pairing` 9, `view` 7.
 - No build step, no backend, no API keys. Static HTML, CSS and classic JS.
   `AGENTS.md` at the repo root tells coding agents the layout, rules and ship
   steps.
 - The page still opens offline by double-click on `index.html` (classic
   scripts, no ES modules; no network calls on load). The first download of a
   Craft Fonts entry and the **Library…** dialog need a network link.
-- Module `?v=` marks: `css/fontcraft.css`, `js/category.js`,
-  `js/collection.js`, `js/app.js` at `?v=18`; `js/fontinfo.js`,
-  `js/organize.js`, `js/compare.js` at `?v=17`; `js/cmfind.js` at `?v=16`;
+- Module `?v=` marks: `css/fontcraft.css`, `js/compare.js`, `js/pairing.js`,
+  `js/app.js` at `?v=19`; `js/fontinfo.js`, `js/organize.js` at `?v=17`;
+  `js/cmfind.js` at `?v=16`; `js/category.js`, `js/collection.js` at `?v=18`;
   `js/backup.js`, `js/preflight.js`, `js/sourcecopy.js` at `?v=15`;
   `js/scripts.js` at `?v=14`; `js/classify.js` at `?v=13`; `js/palette.js`,
   `js/specimen.js`, `js/style.js` at `?v=12`; `js/curve.js`, `js/snap.js`,
@@ -57,7 +57,67 @@ site. `index.html` must stay at the repo root for Pages to find it.
   `?v=9`; `js/ttf.js`, `js/woff.js`, `js/spacing.js`,
   `js/vendor/brotli-encode.js` at `?v=8`; `js/zip.js`, `js/starter.js`,
   `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js`, `js/sfnt.js` at
-  `?v=5`; `js/view.js` at `?v=4`; the rest at `?v=3`. 34 classic scripts.
+  `?v=5`; `js/view.js` at `?v=4`; the rest at `?v=3`. 35 classic scripts.
+- Build 19 check (real Chromium in the VM on the local server, 1280×800 and
+  600×900; `file://` offline; no page errors, no console errors): 100 checks
+  pass.
+  - Tests: 285 pass (`test/pairing.test.js` 9, `test/compare.test.js` 11 with
+    5 new).
+  - Page: 35 scripts, 0 modules; `#build-rev` ` · 20`, `#status-build`
+    `Build 19`, `#about-build` `FontCraft v1 · Build 19`; `js/compare.js?v=19`,
+    `js/pairing.js?v=19`, `js/app.js?v=19`, CSS `?v=19`; `FontCraftPairing`
+    loaded; `#pair-dialog`, `#cmp-view`.
+  - Test font `b19_sans.ttf` (family `B19 Sans`, category `sans` by name,
+    53 glyphs, unitsPerEm 1000, ascender 800, descender −200, cap height 700,
+    x-height 500, a–z advance 560):
+    - Pair with one font (blank project): `#pair-role` `Pairing needs a second
+      font`, `#pair-status` `Pairing needs a second font. Import a .ttf or
+      .otf font, or make a backup in File › Backups…, then pair again.`,
+      Suggest, Swap roles and the select disabled, samples empty.
+    - Import `b19_sans.ttf` → project `B19 Sans`; Pair fonts…: role `B19 Sans
+      · Regular · this project as heading, with`, select only `source`, status
+      `Paired B19 Sans Regular as heading, with B19 Sans Regular as body.`,
+      kicker `B19 Sans Regular + B19 Sans Regular`, heading text `A heading
+      that speaks, and text that reads`, body text the two paragraphs;
+      heading and body in two different `FontCraftPair` faces at 40 px and
+      18 px; 2 pair faces loaded; heading `Hello Pairing`, body `Body text
+      here` / `Second line`, sizes 64 px and 24 px; closing removes the faces.
+    - Back up now → Pair fonts…: select lists `source` and `backup:…`; Swap
+      roles → `… source font as heading, with`, select lists `project` and
+      the backup with `project` picked; select the backup → Swap roles →
+      role `… backup … as heading, with`, body `source`; Suggest
+      (`Math.random` 0) → body `project`, (`Math.random` 0.99) → body
+      `source`; select `project` and Swap roles → project heading with
+      source body.
+    - Pair dialog fits 1280×800 and 600×900; no sideways overflow in
+      `#pair-preview`; screenshots `tmp/b19_pair.png`, `tmp/b19_mobile_pair.png`
+      viewed.
+    - Compare fonts…: view buttons `Side by side` (on), `Rows`, `Overlay`;
+      grid `cmp-grid cmp-view-cols`; 2 lanes, `Comparing 2 fonts at 40 px.`,
+      5 metric bars per lane in order (x-height `0.500`, Cap height `0.700`,
+      Ascender `0.800`, Descender `0.200`, Avg width `0.560`), bars 100 %;
+      2 compare faces; with the backup 3 lanes `Comparing 3 fonts at 40 px.`,
+      3 metric blocks.
+    - Rows: `Comparing 3 fonts in rows at 40 px.`, grid `cmp-grid
+      cmp-view-rows`, no metric bars, 3 lanes at the grid width.
+    - Overlay: `Comparing 3 fonts overlaid at 40 px. Click a name to show or
+      hide it.`, 3 legend chips `cmp-k0`–`cmp-k2` with `aria-pressed` true,
+      3 `.cmp-layer` spans `Handgloves` in three colours, all at one left and
+      one bottom, one baseline rule at the baseline (0.2 em above the box
+      bottom), each in a `FontCraftCompare` face at 40 px; a click on chip 2
+      hides its layer (`cmp-chip off`, `aria-pressed` false, 2 layers) and a
+      second click shows it; sample `Cat dog` → layers `Cat`; cols again → 3
+      metric blocks; closing removes the compare faces. Dialog fits
+      1280×800 and 600×900; screenshots `tmp/b19_overlay.png` (overlay) and
+      `tmp/b19_cols.png` (cols, Tokyo Night) viewed.
+    - Appearance…: 12 theme rows; GitHub Light, Tokyo Night, Catppuccin Mocha
+      and Rosé Pine Dawn listed; each sets `data-theme`, `--bg`, `color-scheme`
+      and its swatch; accent `#c2185b` → `--accent-soft` `#c2185b1f` on Rosé
+      Pine Dawn and `#c2185b26` on Tokyo Night; Theme default removes it.
+    - Offline `file://` at 600×900: 35 scripts, 0 modules, static badge
+      `FontCraft v1 · 20` and `Build 19`; no network requests; Pair fonts…
+      opens and asks for a second font; screenshot `tmp/b19_offline.png`
+      viewed.
 - Build 18 check (real Chromium in the VM on the local server, 1280×800 and
   600×900; `file://` offline; no page errors, no console errors): 55 checks
   pass.
@@ -1091,6 +1151,34 @@ Built so far:
      fonts, watched folders, the Google Fonts catalog, collections,
      substitutions, desktop settings, its orthography data files and the
      Unicode name table.
+   - **Typestash pairing, compare views and four more themes (Build 19):**
+     from Typestash (github.com/jatinkrmalik/typestash, MIT; no code copied).
+     **Pair fonts** (`js/pairing.js`, `FontCraftPairing`; View › `Pair
+     fonts…`, `#pair-dialog`): `openPair` builds `pairLanes` — this project,
+     the source font (category through `Category.classify`) and up to three
+     backups, with a `short` name for each lane — `Pairing.ensure` picks the
+     heading and body, `renderPairChoices` fills `#pair-role` and `#pair-with`
+     with `Pairing.others`, `#pair-suggest` calls `Pairing.suggest(lanes,
+     heading, Math.random)`, `#pair-swap` calls `Pairing.swap`,
+     `#pair-heading-text` and `#pair-body-text` feed the samples, and
+     `#pair-title-size` / `#pair-body-size` call `applyPairSizes`. `renderPair`
+     loads two `FontFace`s (`FontCraftPair<N>`) from the shared `laneBytes`
+     (the bytes, codepoints and metrics of one lane, now also used by Compare)
+     and deletes them on close or when the lanes change. **Compare views and
+     metric bars** (`js/compare.js`; `#compare-dialog`): `compare.view` (`cols`,
+     `rows`, `overlay`) with the view buttons `#cmp-view .cmp-view-btn` and
+     `renderCompareViews`; `renderCompare` adds `metricsBlock` per lane in
+     `cols` (values from `modelMetrics` / `sourceMetrics`, bars from
+     `Compare.metricMax`, `metricPct`, `metricText`) and calls
+     `renderCompareOverlay` in `overlay` (legend `.cmp-chip` with
+     `aria-pressed`, hidden layers in `compare.hidden`, `.cmp-layer` spans at
+     `Compare.word(text)` on one baseline `.cmp-baseline`). **Themes**: `THEMES`
+     gains GitHub Light, Tokyo Night, Catppuccin Mocha and Rosé Pine Dawn; the
+     CSS adds their tokens and swatches; `DARK_THEMES` decides the soft accent
+     of the appearance editor. Not from Typestash: `.zip` archive drops,
+     housekeeping, saved pairings, type tester leading, tracking, colour
+     swatches and OpenType feature switches, more than four overlay lanes, a
+     multi-family library, the server, search and accounts.
    - **tuna-fonts collection, category and feature tools (Build 18):** from
      tuna-fonts (github.com/atunfrito/tuna-fonts, MIT; no code copied).
      **Collections** (`js/collection.js`, `FontCraftCollection`;
@@ -1398,7 +1486,8 @@ saved in the project file.
     js/fontinfo.js           font info facts (Font Manager): licence type, embedding from OS/2 fsType, PANOSE family kind, GSUB feature tags (Build 18)
     js/cmfind.js             character map search (Font Manager): parse a search, match, filter, status
     js/organize.js           family organizer (ZFontManager): tags, favorites, notes, filters, export and import
-    js/compare.js            compare fonts (ZFontManager): lane pick, default pick, size limits, coverage note
+    js/compare.js            compare fonts (ZFontManager, Build 19 views and metrics of Typestash): lane pick, default pick, size limits, coverage note, rows and overlay, metric bars
+    js/pairing.js            pair a heading font with a body font (Typestash): other lanes, suggestion by contrast, swap, sizes
     js/category.js           category of a font file (tuna-fonts): PANOSE, sFamilyClass, code pages, name, serif and sans subcategories
     js/collection.js         font collections (.ttc / .otc) (tuna-fonts): list faces, cut one out as a plain font
     js/vendor/craft-polyclip.js  polygon-clipping 0.15.7 (MIT), from PluginsCraft
@@ -1432,7 +1521,8 @@ saved in the project file.
     test/fontinfo.test.js   8 tests for js/fontinfo.js
     test/cmfind.test.js     8 tests for js/cmfind.js
     test/organize.test.js   8 tests for js/organize.js
-    test/compare.test.js    6 tests for js/compare.js
+    test/compare.test.js    11 tests for js/compare.js (incl. views, word, metrics)
+    test/pairing.test.js    9 tests for js/pairing.js
     test/category.test.js   9 tests for js/category.js
     test/collection.test.js 7 tests for js/collection.js
     test/features.test.js   4 tests for the GSUB feature tags and the extra OS/2 facts
@@ -1500,7 +1590,9 @@ the package's own decoder, and the bundle's decoder (`dec/*`,
   picks and lanes and the compare `FontFace`s stay in memory.
 - Build 18 adds no key: the collection bytes, face list and pick stay in
   memory; an imported face is stored as a source font under its own key in
-  IndexedDB, like any imported font.
+  IndexedDB, like any imported font. Build 19 adds no key: the pair state and
+its `FontCraftPair<N>` `FontFace`s, and the compare view and hidden overlay
+layers (`compare.view`, `compare.hidden`), stay in memory.
 - IndexedDB database `fontcraft`, object store `sources` — `key → Uint8Array`
   of each imported font (key = content hash from `Sfnt.keyFor`, about 20–25
   MB for the CFF CJK font, 4–8 MB for the Japanese fonts).
@@ -1518,8 +1610,8 @@ the package's own decoder, and the bundle's decoder (`dec/*`,
     cd apps/fontcraft
     open index.html                  # double-click works offline
     python3 -m http.server 8000      # or open http://localhost:8000/
-    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/app.js; do node --check "$f"; done
-    npm test                         # node --test: 271 tests
+    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/compare.js js/pairing.js js/app.js; do node --check "$f"; done
+    npm test                         # node --test: 285 tests
 
 Optional external check of an exported file (fontTools):
 
@@ -1531,7 +1623,7 @@ The live repo root is the app folder.
 
 1. Make the change in this folder. If a script or stylesheet changed, bump its
    `?v=` mark in `index.html` (see the marks list under State of the work
-   above; Build 18 is `?v=18` for CSS, `category.js`, `collection.js` and
+   above; Build 19 is `?v=19` for CSS, `compare.js`, `pairing.js` and
    `app.js`). `AGENTS.md` has the same notes in short form.
 2. Bump `"revision"` in `build.json`, add a line at the top of `VERSION`, and
    update `README.md` and `docs/SPEC.md` where the change is described.
@@ -1585,6 +1677,8 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `15402f5` | Build 17 row, the Build 17 checks and the docs for the organizer and compare view |
 | 18 | `2d49dd3` | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it |
 | docs | `aae18f1` | Build 18 row, the Build 18 checks and the docs for the collection, category and feature tools |
+| 19 | `PENDING` | Typestash pairing, compare views and metrics, and four more themes from Typestash (`jatinkrmalik/typestash`): pair a heading font with a body font (`js/pairing.js`, `#pair-dialog`, Suggest, Swap roles); compare views Side by side / Rows / Overlay with metric bars (`js/compare.js`); GitHub Light, Tokyo Night, Catppuccin Mocha and Rosé Pine Dawn themes (12 in all) |
+| docs | `PENDING` | Build 19 row, the Build 19 checks and the docs for pairing, the compare views and the themes |
 
 ## Docs index
 
@@ -1631,9 +1725,10 @@ root git is a different repo: never stage or commit FontCraft there.
 6. **Typestash tools, next steps:** more preview presets (a paragraph, a
    web-safe stack of sizes), a "fonts that have…" search over the character
    map, script coverage of the source font alone, generated glyphs for a
-   whole script at once, a compare of more than two fonts (the project, its
-   source and saved library entries) and metric bars (x-height, width) in
-   Compare.
+   whole script at once, saved pairings and a pairing with library fonts,
+   leading, tracking and colour swatches in the Preview tester, and a compare
+   of more than four fonts. Build 19 added the pairing (Suggest, Swap roles),
+   the compare Rows and Overlay views with metric bars, and four more themes.
 7. **FontWizard tools, next steps:** a backup of the source font bytes or a
    full project file export in the Backups dialog, a compare of a backup
    and the current project, copying more ranges (Greek, Cyrillic) and a
@@ -1658,7 +1753,7 @@ root git is a different repo: never stage or commit FontCraft there.
 ## First steps for a new session
 
 1. Read this page, then `README.md` and `docs/SPEC.md` as needed.
-2. Run `npm test` in `apps/fontcraft` to see the starting state (271 tests).
+2. Run `npm test` in `apps/fontcraft` to see the starting state (285 tests).
    `AGENTS.md` has the short version of these notes.
 3. Keep the repo root as the live site: `index.html` stays at the root.
 4. Keep `build.json`, `VERSION` and the `?v=` marks in step.

@@ -575,6 +575,49 @@ canvas follows the accent (`theme()`).
   (registry, WinSxS, admin rights, restart), the style-slot weight cards,
   the Local Fonts folder, the Fetch Fonts cloud catalog and identity
   transplant.
+- **Typestash pairing, compare views and four more themes (Build 19, from Typestash):**
+  `js/pairing.js` (`FontCraftPairing`; View › `Pair fonts…`, `#pair-dialog`):
+  `MIN` 2, `TITLE_SIZE` 40 (20–96), `BODY_SIZE` 18 (12–32), `TITLE` and `TEXT`
+  (the starting heading and two-paragraph body text), `CONTRAST` (the body
+  categories that go with a heading category: serif → sans; sans → serif or
+  sans; display or script → sans or serif; mono → sans; other → sans or
+  serif), `cleanCat`, `others` (the lanes that can be the other part), `pick`
+  (the heading and body lanes; null when missing or the same), `suggest` (a
+  body lane from the contrast pool when it is not empty, else any other lane;
+  `rand` picks in the pool), `swap`, `ensure` (a usable pair from saved ids),
+  `clampTitleSize`, `clampBodySize`. The dialog lanes are the compare lanes:
+  this project, its source font (category from `Category.classify`) and up to
+  three backups. The heading lane's category is known for the source font and
+  for a project or backup of the same family as the source; without one, a
+  sans body lane is preferred. `renderPair` loads two `FontFace`s
+  (`FontCraftPair<N>`) from the shared `laneBytes` (bytes, codepoints and
+  metrics of one lane, also used by Compare) and fills `#pair-preview`:
+  `#pair-kicker`, `#pair-heading-sample` (heading face, heading size) and
+  `#pair-para-sample` (body face, body size, paragraphs kept); the faces are
+  deleted when the dialog closes. `js/compare.js` (`FontCraftCompare`): `VIEWS`
+  (`cols`, `rows`, `overlay`), `cleanView`, `word` (first word of the sample,
+  16 characters, `Handgloves` when empty), `METRICS` (`xHeight`, `capHeight`,
+  `ascender`, `descender`, `width`), `metricsOf({ unitsPerEm, xHeight,
+  capHeight, ascender, descender, meanWidth })` (fractions of the em, 3
+  decimals, positive descender), `metricMax(items)`, `metricPct(value, max)`
+  (whole percent, 4 % at least for a value above 0), `metricText`. The compare
+  dialog has the view buttons `#cmp-view` (`.cmp-view-btn`) and the grid
+  classes `cmp-view-cols` / `cmp-view-rows` / `cmp-view-overlay`. In `cols`
+  each lane has a `.cmp-metrics` list of five `.cmp-metric` rows (name, bar
+  `.cmp-bar i`, value `code`). In `overlay` the `renderCompareOverlay` legend
+  `.cmp-legend` has a `.cmp-chip` per lane (colours `.cmp-k0` to `.cmp-k3`,
+  `aria-pressed`, a click hides or shows the layer in `compare.hidden`) and the
+  `.cmp-stage` stack holds the `.cmp-layer` spans on one baseline
+  (`.cmp-baseline`). The average width of a project or backup is the mean
+  advance of a to z, taking the source advance for a letter the project has
+  not drawn yet. Appearance adds four themes with their CSS tokens and
+  swatches: `github` GitHub Light, `tokyo` Tokyo Night, `catppuccin` Catppuccin
+  Mocha, `rose-pine` Rosé Pine Dawn (12 themes with the eight of Build 11);
+  `DARK_THEMES` in `js/app.js` sets the soft accent of the theme editor (`1f`
+  on light themes, `26` on dark). Not from Typestash: `.zip` archive drops,
+  housekeeping, saved pairings, type tester leading, tracking, colour swatches
+  and OpenType feature switches, more than four overlay lanes, a multi-family
+  library, and its server, search and accounts.
 - **tuna-fonts collection, category and feature tools (Build 18, from tuna-fonts):**
   `js/collection.js` (`FontCraftCollection`): `MAX_FACES` 256,
   `isCollection`, `label`, `read` (all faces of a `ttcf` file: index, offset,
@@ -829,6 +872,13 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     files); Font properties names the source font's category (`Serif · Old
     style`) and its OpenType features from GSUB (`Small caps (smcp), …`);
     dropping a font or a project on the window opens it.
+35. ✓ **Pairing, compare views, metrics and four more themes (Build 19, from Typestash):**
+    View › Pair fonts… sets a heading font with a body font from the compare
+    lanes, with heading and body text, sizes, Suggest for a contrasting
+    category and Swap roles; the compare dialog has Side by side, Rows and
+    Overlay views and metric bars (x-height, cap height, ascender, descender,
+    average width as fractions of the em); Appearance lists 12 themes with
+    GitHub Light, Tokyo Night, Catppuccin Mocha and Rosé Pine Dawn.
 
 ## 6. Export
 
@@ -904,7 +954,8 @@ glyphs are not in the font are skipped. No table when there are no pairs.
 | **16** | Font Manager metadata, licence and character map search tools from Font Manager (`FontManager/font-manager`): licence type of the project and the source font in Font properties, extra source font facts from the font file (name records, OS/2 fsType embedding bits, PANOSE family kind), and the Find field of the character map (decimal and hex code points, single character, glyph name; Enter copies and picks; works with the language filter) | A test project and a source TTF with extra records pass the licence, source fact and character map search checks in the VM; the page still opens offline; 235 tests pass |
 | **17** | ZFontManager organize and compare tools from ZFontManager (`TheHolyOneZ/ZFontManager`): tags, favorite star and notes on each family with Export / Import data (`fontcraft.organize.v1`, `fontcraft-organize.json`); a compare view of two to four fonts (project, source font, backups) with sample text, size slider and coverage note per lane; Copy buttons for the Family and PostScript names in Font properties | A test project, source TTF and 3 backups pass the organizer, compare and name copy checks in the VM; the page still opens offline; 251 tests pass |
 
-| **18** (this build) | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it | A test collection (`.ttc`), broken and empty collections, dropped files and a source face pass the collection, category, feature and drop checks in the VM; the page still opens offline; 271 tests pass |
+| 18 | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it | A test collection (`.ttc`), broken and empty collections, dropped files and a source face pass the collection, category, feature and drop checks in the VM; the page still opens offline; 271 tests pass |
+| **19** (this build) | Typestash pairing and compare views (`jatinkrmalik/typestash`): heading and body font pairing with Suggest and Swap roles (`js/pairing.js`, `#pair-dialog`), compare Rows and Overlay views with metric bars (`js/compare.js`), and four more themes (GitHub Light, Tokyo Night, Catppuccin Mocha, Rosé Pine Dawn) | A pairing preview with your own text, the three compare views and the 12 themes pass the VM checks; 285 tests pass |
 
 ## 9. Open questions
 

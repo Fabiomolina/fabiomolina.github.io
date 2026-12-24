@@ -2,7 +2,11 @@
  * Build 17, from ZFontManager (github.com/TheHolyOneZ/ZFontManager, GPL-3.0):
  * its compare view puts two to four families next to each other with the same
  * preview text. These are the rules: the lanes, the default pick, the size
- * limits and the coverage note. Fresh JavaScript; no code is copied.
+ * limits and the coverage note. Build 19 adds the compare views and the
+ * metric bars of Typestash (github.com/jatinkrmalik/typestash, MIT): side
+ * by side, rows, or overlaid on one baseline; x-height, cap height,
+ * ascender, descender and average width as fractions of the em. Fresh
+ * JavaScript; no code is copied.
  * UMD: window.FontCraftCompare in the browser, require() in Node.
  */
 (function (root, factory) {
@@ -65,6 +69,83 @@
     return 'This font has ' + h + ' of ' + t + ' characters of the sample (' + (t - h) + ' missing).';
   }
 
+  /* Build 19: the compare views (Typestash). */
+  const VIEWS = ['cols', 'rows', 'overlay'];
+
+  /* A view id; 'cols' (side by side) for anything else. */
+  function cleanView(view) {
+    return VIEWS.indexOf(view) >= 0 ? view : 'cols';
+  }
+
+  /* The word shown in the overlay: the first word of the text, up to 16
+   * characters; 'Handgloves' when the text has no word. */
+  function word(text) {
+    const t = text === null || text === undefined ? '' : String(text);
+    const first = t.trim().split(/\s+/)[0] || '';
+    return first ? first.slice(0, 16) : 'Handgloves';
+  }
+
+  /* Build 19: the metric bars (Typestash metrics_of). Each value is a
+   * fraction of the em, rounded to 3 decimals; the descender is positive. */
+  const METRICS = [
+    { id: 'xHeight', name: 'x-height' },
+    { id: 'capHeight', name: 'Cap height' },
+    { id: 'ascender', name: 'Ascender' },
+    { id: 'descender', name: 'Descender' },
+    { id: 'width', name: 'Avg width' }
+  ];
+
+  /* Normalised metrics from raw font units: { unitsPerEm, xHeight,
+   * capHeight, ascender, descender, meanWidth }. A unitsPerEm that is not a
+   * positive number counts as 1000; a value that is not a number counts as
+   * 0. */
+  function metricsOf(raw) {
+    const o = raw && typeof raw === 'object' ? raw : {};
+    const upm = Number(o.unitsPerEm) > 0 ? Number(o.unitsPerEm) : 1000;
+    const r = function (v) {
+      const n = Math.abs(Number(v));
+      return Number.isFinite(n) && n > 0 ? Math.round((n / upm) * 1000) / 1000 : 0;
+    };
+    return {
+      xHeight: r(o.xHeight),
+      capHeight: r(o.capHeight),
+      ascender: r(o.ascender),
+      descender: r(o.descender),
+      width: r(o.meanWidth)
+    };
+  }
+
+  /* The largest value of each metric across the compared fonts. `items` is
+   * a list of { metrics } (the compare lanes). */
+  function metricMax(items) {
+    const out = {};
+    METRICS.forEach(function (m) { out[m.id] = 0; });
+    (Array.isArray(items) ? items : []).forEach(function (it) {
+      if (!it || !it.metrics) return;
+      METRICS.forEach(function (m) {
+        const v = Number(it.metrics[m.id]) || 0;
+        if (v > out[m.id]) out[m.id] = v;
+      });
+    });
+    return out;
+  }
+
+  /* The bar width in whole percent, 0 to 100: the value against the largest
+   * value of that metric. A value above 0 gets at least 4 %, so a small
+   * value still shows. 0 when either is not above 0. */
+  function metricPct(value, max) {
+    const v = Number(value) || 0;
+    const m = Number(max) || 0;
+    if (v <= 0 || m <= 0) return 0;
+    return Math.max(4, Math.min(100, Math.round((v / m) * 100)));
+  }
+
+  /* The text of a metric value: 3 decimals, or a dash for 0 / no value. */
+  function metricText(value) {
+    const v = Number(value) || 0;
+    return v > 0 ? v.toFixed(3) : '—';
+  }
+
   return {
     MIN: MIN,
     MAX: MAX,
@@ -75,6 +156,14 @@
     pick: pick,
     enough: enough,
     defaultPick: defaultPick,
-    coverageNote: coverageNote
+    coverageNote: coverageNote,
+    VIEWS: VIEWS,
+    cleanView: cleanView,
+    word: word,
+    METRICS: METRICS,
+    metricsOf: metricsOf,
+    metricMax: metricMax,
+    metricPct: metricPct,
+    metricText: metricText
   };
 });
