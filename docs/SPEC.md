@@ -575,6 +575,40 @@ canvas follows the accent (`theme()`).
   (registry, WinSxS, admin rights, restart), the style-slot weight cards,
   the Local Fonts folder, the Fetch Fonts cloud catalog and identity
   transplant.
+- **yunatype QuickLook, a large preview of one font at a time (Build 21, from yunatype):**
+  `js/quicklook.js` (`FontCraftQuickLook`; View › `QuickLook…`,
+  `#quicklook-dialog`): `MIN_SIZE` 16, `MAX_SIZE` 96, `SIZE` 44,
+  `MAX_SAMPLE` 120, `MAX_CHARS` 240, `SAMPLE` `Handgloves`, `PRESETS` (the
+  sample presets: `handgloves`, `pangram`, `numbers`, `capitals`, `kana`),
+  `KINDS` (the source names Project, Source font, Backup), `clampSize`,
+  `cleanSample(text)` (one trimmed line, `SAMPLE` when empty, at most 120
+  characters), `matchPreset(text)` (the preset with this text or `''`),
+  `ensure(lanes, id)` (a lane in the list, else the first, else `''`),
+  `step(lanes, id, dir)` (up or down the list with a wrap), `weights(lanes,
+  id)` (the lanes of the same family name in lower case, in list order; the
+  lane itself, or itself alone without a family), `stepWeight(lanes, id,
+  dir)` (left or right through those weights with a wrap), `chars(cps, max)`
+  (the printable codepoints in order without repeats, up to `max`; returns
+  `{ list, total, shown }`), `charsNote(set)`, `details(lane, info)` (ten
+  rows: Family, Style, From, Glyphs, Units per em, Ascender, Cap height,
+  x-height, Descender, Average width; the vertical metrics in font units),
+  `status(lane, size, glyphs, pos)` and `fmt(n)` (thousands with commas).
+  The dialog: `#ql-sample` (sample text), `#ql-preset` (Sample text ▾),
+  `#ql-size` with `#ql-size-out`; `#ql-list` with a `.ql-row` per lane (short
+  name, kind); `#ql-weights` with a `.ql-w` button per weight (or a note
+  when the family has one weight); `#ql-big` (the large preview, in the face
+  at the size); `#ql-chars` with a `.ql-char` per character (`title` `U+…`)
+  and `#ql-chars-note`; `#ql-details` (a `dl` of the rows); `#ql-status`;
+  `#ql-close`. Arrow up and down in the dialog move through the fonts,
+  arrow left and right through the weights; in the sample field the arrow
+  keys edit the text. `renderQuickLook` makes one `FontFace`
+  (`FontCraftLook<N>`) per visited lane on first use through `laneBytes`
+  (the same bytes as Compare, Pair and App font; `laneBytes` also returns
+  `upm`) and keeps it in a cache until the dialog closes; the dialog close
+  deletes the faces. `fontLanes` also gives each lane its `family` and
+  `style` for the weights. The state is in memory only. Not from yunatype:
+  system font activation, folders on disk, the Inbox, drag and drop onto
+  design apps, Google Fonts, automatic updates and the desktop app.
 - **mtpFontManager app font, weights and text styles (Build 20, from mtpFontManager):**
   `js/appfont.js` (`FontCraftAppFont`; View › `App font…`, `#appfont-dialog`):
   `KEY` `fontcraft.appfont.v1`, `WEIGHTS` (the nine `UIFont.Weight` weights
@@ -925,6 +959,11 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     rest Regular at start), and shows every style at its size for the twelve
     Dynamic Type content sizes (Extra Small to Accessibility Extra Extra
     Extra Large).
+37. ✓ **yunatype QuickLook (Build 21, from yunatype):** View › QuickLook…
+    shows one font large, with sample text and presets, a size slider, the
+    weights of its family, the character set with codes and its details;
+    ↑↓ moves through the fonts (this project, its source font and
+    backups) and ←→ through the weights.
 
 ## 6. Export
 
@@ -1002,7 +1041,8 @@ glyphs are not in the font are skipped. No table when there are no pairs.
 
 | 18 | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it | A test collection (`.ttc`), broken and empty collections, dropped files and a source face pass the collection, category, feature and drop checks in the VM; the page still opens offline; 271 tests pass |
 | 19 | Typestash pairing and compare views (`jatinkrmalik/typestash`): heading and body font pairing with Suggest and Swap roles (`js/pairing.js`, `#pair-dialog`), compare Rows and Overlay views with metric bars (`js/compare.js`), and four more themes (GitHub Light, Tokyo Night, Catppuccin Mocha, Rosé Pine Dawn) | A pairing preview with your own text, the three compare views and the 12 themes pass the VM checks; 285 tests pass |
-| **20** (this build) | mtpFontManager app font, weights and text styles (`MostafaTaghipour/mtpFontManager`): View › App font… sets one font for the whole app, a font for each of the nine weights, a weight for each of the eleven text styles, and the twelve Dynamic Type content sizes (`js/appfont.js`, `#appfont-dialog`, `fontcraft.appfont.v1`) | The app font dialog passes the VM checks at 1280×800 and 600×900; 295 tests pass |
+| 20 | mtpFontManager app font, weights and text styles (`MostafaTaghipour/mtpFontManager`): View › App font… sets one font for the whole app, a font for each of the nine weights, a weight for each of the eleven text styles, and the twelve Dynamic Type content sizes (`js/appfont.js`, `#appfont-dialog`, `fontcraft.appfont.v1`) | The app font dialog passes the VM checks at 1280×800 and 600×900; 295 tests pass |
+| **21** (this build) | yunatype QuickLook (`yunatype/yunatype`): View › QuickLook… shows one font large, with sample text and presets, the weights of the family, the character set and details (`js/quicklook.js`, `#quicklook-dialog`) | The QuickLook dialog passes the VM checks at 1280×800 and 600×900; 306 tests pass |
 
 ## 9. Open questions
 

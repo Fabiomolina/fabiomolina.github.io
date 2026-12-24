@@ -61,6 +61,8 @@
   const Pairing = window.FontCraftPairing;
   // Build 20: app font, weights and text styles (mtpFontManager).
   const AppFont = window.FontCraftAppFont;
+  // Build 21: QuickLook, a large preview of one font at a time (yunatype).
+  const QuickLook = window.FontCraftQuickLook;
   // Build 18: font collections, the category of a font file and its GSUB features (tuna-fonts).
   const Collection = window.FontCraftCollection;
   const Category = window.FontCraftCategory;
@@ -485,6 +487,7 @@
         { label: 'Compare fonts…', cmd: 'compare', hint: 'Two to four fonts side by side with the same sample text: this project, its source font and backups (ZFontManager Compare)' },
         { label: 'Pair fonts…', cmd: 'pair', hint: 'A heading font with a body font, in the same place, with your own text: this project, its source font and backups, Suggest for contrast, and Swap roles (Typestash pairing)' },
         { label: 'App font…', cmd: 'appfont', hint: 'One font for the whole app, the nine weights mapped to fonts, a weight for each text style, and Dynamic Type content sizes (mtpFontManager AppFont and Dynamic Types)' },
+        { label: 'QuickLook…', cmd: 'quicklook', hint: 'A large preview of one font at a time: sample text and presets, the weights of the family, the character set and details. Arrow up and down move through the fonts, arrow left and right through the weights (yunatype QuickLook)' },
         { label: 'Organize…', cmd: 'organize', hint: 'Tags, favorite star and notes for each font family in this browser, with Export and Import data (ZFontManager tags, favorites and notes)' },
         { sep: true },
         { label: 'Zoom in', keys: 'Ctrl++', cmd: 'zoom-in' },
@@ -644,6 +647,7 @@
       case 'compare': openCompare(); break;
       case 'pair': openPair(); break;
       case 'appfont': openAppFont(); break;
+      case 'quicklook': openQuickLook(); break;
       case 'organize': openOrganize(); break;
       case 'languages': openLanguages(); break;
       case 'appearance': openAppearance(); break;
@@ -4884,10 +4888,12 @@
     let bytes;
     let cps;
     let metrics;
+    let upm;
     if (lane.kind === 'project') {
       bytes = TTF.buildTTF(state.font, { source: state.source || undefined });
       cps = fontCodepoints();
       metrics = modelMetrics(state.font, state.source);
+      upm = state.font.unitsPerEm || 1000;
     } else if (lane.kind === 'source') {
       const srcKey = state.font.source && state.font.source.key;
       const data = srcKey ? await sourceGet(srcKey) : null;
@@ -4895,6 +4901,7 @@
       bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
       cps = new Set(state.source.codepoints());
       metrics = sourceMetrics(state.source);
+      upm = state.source.unitsPerEm || 1000;
     } else {
       const parsed = Model.parseFont(lane.entry.text);
       if (!parsed) throw new Error('the backup ' + Backup.label(lane.entry) + ' could not be read');
@@ -4906,8 +4913,9 @@
       bytes = TTF.buildTTF(parsed);
       cps = set;
       metrics = modelMetrics(parsed, state.source);
+      upm = parsed.unitsPerEm || 1000;
     }
-    return { bytes: bytes, cps: cps, metrics: metrics };
+    return { bytes: bytes, cps: cps, metrics: metrics, upm: upm };
   }
 
   function releaseCompareFaces() {
@@ -5166,18 +5174,20 @@
     const same = function (family) { return !!(src && family && src.family && family === src.family); };
     const lanes = [{
       id: 'project', kind: 'project', cat: same(font.family) ? srcCat : '',
+      family: font.family || 'Untitled font', style: font.style || 'Regular',
       label: (font.family || 'Untitled font') + ' \u00b7 ' + (font.style || 'Regular') + ' \u00b7 this project',
       short: (font.family || 'Untitled font') + ' ' + (font.style || 'Regular')
     }];
     if (src) {
       lanes.push({
         id: 'source', kind: 'source', cat: srcCat,
+        family: src.family || font.family || 'Untitled font', style: src.style || 'Regular',
         label: (src.family || font.family || 'Untitled font') + ' \u00b7 ' + (src.style || 'Regular') + ' \u00b7 source font',
         short: (src.family || font.family || 'Untitled font') + ' ' + (src.style || 'Regular')
       });
     }
     backups.slice(0, 3).forEach(function (b) {
-      lanes.push({ id: 'backup:' + b.id, kind: 'backup', entry: b, cat: '', label: Backup.label(b) + ' \u00b7 backup ' + backupWhen(b.at), short: Backup.label(b).split(' \u00b7 ').join(' ') });
+      lanes.push({ id: 'backup:' + b.id, kind: 'backup', entry: b, cat: '', family: b.family || 'Untitled font', style: b.style || 'Regular', label: Backup.label(b) + ' \u00b7 backup ' + backupWhen(b.at), short: Backup.label(b).split(' \u00b7 ').join(' ') });
     });
     return lanes;
   }
@@ -5524,6 +5534,202 @@
       row.appendChild(sample);
       sHost.appendChild(row);
     });
+  }
+
+  // ---- QuickLook: a large preview of one font at a time (Build 21, yunatype QuickLook) ----
+
+  const ql = { lanes: [], cur: '', text: null, size: QuickLook.SIZE, faces: {}, key: '', counter: 0, token: 0 };
+
+  function releaseQuickLookFaces() {
+    Object.keys(ql.faces).forEach(function (id) {
+      try { document.fonts.delete(ql.faces[id].face); } catch (err) { /* old face */ }
+    });
+    ql.faces = {};
+  }
+
+  /* The face cache key of one lane: the lane and the font data behind it. */
+  function quickLookKey(lane) {
+    return lane.id + '#' + Model.serializeFont(state.font) + '#' + (state.source ? state.source.key : '') + '#' + backups.map(function (b) { return b.id; }).join(',');
+  }
+
+  function fillQuickLookPresets() {
+    const sel = $('ql-preset');
+    sel.textContent = '';
+    const own = document.createElement('option');
+    own.value = '';
+    own.textContent = 'Your own text';
+    sel.appendChild(own);
+    QuickLook.PRESETS.forEach(function (p) {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      sel.appendChild(opt);
+    });
+    sel.value = QuickLook.matchPreset($('ql-sample').value);
+  }
+
+  function renderQuickLookList() {
+    const host = $('ql-list');
+    if (!host) return;
+    host.textContent = '';
+    ql.lanes.forEach(function (lane) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ql-row';
+      btn.dataset.id = lane.id;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', lane.id === ql.cur ? 'true' : 'false');
+      const name = document.createElement('b');
+      name.textContent = lane.short || lane.label;
+      const kind = document.createElement('span');
+      kind.className = 'ql-kind';
+      kind.textContent = QuickLook.KINDS[lane.kind] || 'Font';
+      btn.appendChild(name);
+      btn.appendChild(kind);
+      btn.addEventListener('click', function () {
+        if (ql.cur === lane.id) return;
+        ql.cur = lane.id;
+        renderQuickLook();
+      });
+      host.appendChild(btn);
+    });
+  }
+
+  function renderQuickLookWeights() {
+    const host = $('ql-weights');
+    if (!host) return;
+    host.textContent = '';
+    const ws = QuickLook.weights(ql.lanes, ql.cur);
+    if (!ws.length) {
+      const note = document.createElement('span');
+      note.className = 'hint ql-one';
+      note.textContent = 'No font.';
+      host.appendChild(note);
+      return;
+    }
+    if (ws.length === 1) {
+      const note = document.createElement('span');
+      note.className = 'hint ql-one';
+      note.textContent = (ws[0].style || 'Regular') + ': one weight in this list.';
+      host.appendChild(note);
+      return;
+    }
+    ws.forEach(function (lane) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn ql-w';
+      btn.dataset.id = lane.id;
+      btn.textContent = lane.style || lane.short || lane.label;
+      btn.title = lane.label;
+      btn.setAttribute('aria-pressed', lane.id === ql.cur ? 'true' : 'false');
+      btn.addEventListener('click', function () {
+        if (ql.cur === lane.id) return;
+        ql.cur = lane.id;
+        renderQuickLook();
+      });
+      host.appendChild(btn);
+    });
+  }
+
+  function openQuickLook() {
+    ql.lanes = fontLanes();
+    ql.cur = QuickLook.ensure(ql.lanes, ql.cur);
+    if (ql.text === null) ql.text = preview.text || defaultSample();
+    ql.text = QuickLook.cleanSample(ql.text);
+    ql.size = QuickLook.clampSize(ql.size);
+    $('ql-sample').value = ql.text;
+    $('ql-size').value = String(ql.size);
+    $('ql-size-out').textContent = ql.size + ' px';
+    fillQuickLookPresets();
+    ql.key = '';
+    $('ql-status').textContent = '';
+    renderQuickLookList();
+    renderQuickLookWeights();
+    openDialog('quicklook-dialog');
+    $('ql-big').focus();
+    renderQuickLook();
+  }
+
+  async function renderQuickLook() {
+    const big = $('ql-big');
+    if (!big) return;
+    const token = ++ql.token;
+    renderQuickLookList();
+    renderQuickLookWeights();
+    const lane = ql.lanes.filter(function (l) { return l.id === ql.cur; })[0];
+    const text = QuickLook.cleanSample(ql.text);
+    const size = QuickLook.clampSize(ql.size);
+    const charsHost = $('ql-chars');
+    const detHost = $('ql-details');
+    big.textContent = text;
+    big.style.fontSize = size + 'px';
+    if (!lane) {
+      releaseQuickLookFaces();
+      big.textContent = '';
+      charsHost.textContent = '';
+      detHost.textContent = '';
+      $('ql-chars-note').textContent = '';
+      $('ql-status').textContent = 'QuickLook needs a font. Draw a glyph or import a font first.';
+      return;
+    }
+    if (typeof FontFace === 'undefined' || !document.fonts) {
+      $('ql-status').textContent = 'QuickLook could not show the font: this browser has no FontFace.';
+      return;
+    }
+    const key = quickLookKey(lane);
+    let item = ql.faces[lane.id] && ql.faces[lane.id].key === key ? ql.faces[lane.id] : null;
+    if (!item) {
+      $('ql-status').textContent = 'Preparing QuickLook\u2026';
+      let face = null;
+      try {
+        const part = await laneBytes(lane);
+        ql.counter += 1;
+        const family = 'FontCraftLook' + ql.counter;
+        const raw = part.bytes;
+        const copy = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+        face = new FontFace(family, copy);
+        await face.load();
+        document.fonts.add(face);
+        item = { key: key, face: face, family: family, cps: part.cps, metrics: part.metrics, upm: part.upm };
+      } catch (err) {
+        if (face) { try { document.fonts.delete(face); } catch (e) { /* old face */ } }
+        if (token === ql.token) $('ql-status').textContent = 'QuickLook could not show ' + (lane.short || lane.label) + ': ' + (err && err.message ? err.message : 'unknown error') + '.';
+        return;
+      }
+      if (token !== ql.token) {
+        try { document.fonts.delete(face); } catch (e) { /* stale */ }
+        return;
+      }
+      if (ql.faces[lane.id]) { try { document.fonts.delete(ql.faces[lane.id].face); } catch (e) { /* old face */ } }
+      ql.faces[lane.id] = item;
+    }
+    if (token !== ql.token) return;
+    const familyCss = '"' + item.family + '", serif';
+    big.style.fontFamily = familyCss;
+    big.textContent = text;
+    big.style.fontSize = size + 'px';
+    const set = QuickLook.chars(item.cps, QuickLook.MAX_CHARS);
+    charsHost.textContent = '';
+    charsHost.style.fontFamily = familyCss;
+    set.list.forEach(function (cp) {
+      const cell = document.createElement('span');
+      cell.className = 'ql-char';
+      cell.textContent = String.fromCodePoint(cp);
+      cell.title = 'U+' + cp.toString(16).toUpperCase().padStart(4, '0');
+      charsHost.appendChild(cell);
+    });
+    $('ql-chars-note').textContent = QuickLook.charsNote(set);
+    detHost.textContent = '';
+    const glyphs = item.cps && typeof item.cps.size === 'number' ? item.cps.size : 0;
+    QuickLook.details(lane, { upm: item.upm, glyphs: glyphs, metrics: item.metrics }).forEach(function (row) {
+      const dt = document.createElement('dt');
+      dt.textContent = row.label;
+      const dd = document.createElement('dd');
+      dd.textContent = row.value;
+      detHost.appendChild(dt);
+      detHost.appendChild(dd);
+    });
+    $('ql-status').textContent = QuickLook.status(lane, size, glyphs, { index: ql.lanes.indexOf(lane) + 1, count: ql.lanes.length });
   }
 
   // ---- appearance: colour themes (Shift's Settings › Appearance) ----
@@ -6654,6 +6860,49 @@
     appFont.token += 1;
     appFont.key = '';
     releaseAppFontFaces();
+  });
+
+  // Build 21: QuickLook controls (yunatype QuickLook).
+  $('ql-sample').addEventListener('input', function () {
+    ql.text = $('ql-sample').value;
+    $('ql-preset').value = QuickLook.matchPreset(ql.text);
+    renderQuickLook();
+  });
+  $('ql-preset').addEventListener('change', function () {
+    const id = $('ql-preset').value;
+    if (!id) return;
+    const hit = QuickLook.PRESETS.filter(function (p) { return p.id === id; })[0];
+    if (!hit) return;
+    ql.text = hit.text;
+    $('ql-sample').value = hit.text;
+    renderQuickLook();
+  });
+  $('ql-size').addEventListener('input', function () {
+    ql.size = QuickLook.clampSize($('ql-size').value);
+    $('ql-size-out').textContent = ql.size + ' px';
+    renderQuickLook();
+  });
+  $('quicklook-dialog').addEventListener('keydown', function (e) {
+    const tag = ((e.target && e.target.tagName) || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    let next = '';
+    if (e.key === 'ArrowDown') next = QuickLook.step(ql.lanes, ql.cur, 1);
+    else if (e.key === 'ArrowUp') next = QuickLook.step(ql.lanes, ql.cur, -1);
+    else if (e.key === 'ArrowRight') next = QuickLook.stepWeight(ql.lanes, ql.cur, 1);
+    else if (e.key === 'ArrowLeft') next = QuickLook.stepWeight(ql.lanes, ql.cur, -1);
+    else return;
+    e.preventDefault();
+    if (next && next !== ql.cur) {
+      ql.cur = next;
+      renderQuickLook();
+    }
+  });
+  $('ql-close').addEventListener('click', function () { $('quicklook-dialog').close(); });
+  $('quicklook-dialog').addEventListener('close', function () {
+    ql.token += 1;
+    ql.key = '';
+    releaseQuickLookFaces();
   });
 
   // Build 18: font collection dialog (tuna-fonts reads every face of a .ttc).

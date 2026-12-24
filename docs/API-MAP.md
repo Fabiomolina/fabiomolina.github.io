@@ -856,6 +856,43 @@ section). Browser global `window.FontCraftPairing`; Node
 - `clampTitleSize(value)` → 20–96 px, 40 for a non-number; `clampBodySize(value)`
   → 12–32 px, 18 for a non-number.
 
+## `js/quicklook.js`
+
+QuickLook, a large preview of one font at a time (Build 21, from yunatype;
+closed source, the README and i18n texts are read). Browser global
+`window.FontCraftQuickLook`; Node `require('./js/quicklook.js')`.
+
+- `MIN_SIZE` 16, `MAX_SIZE` 96, `SIZE` 44 (px); `MAX_SAMPLE` 120,
+  `MAX_CHARS` 240 (characters); `SAMPLE` `'Handgloves'`.
+- `PRESETS` — `{ id, name, text }`: `handgloves`, `pangram`, `numbers`,
+  `capitals`, `kana`.
+- `KINDS` — the source names of a lane kind: `{ project: 'This project',
+  source: 'Source font', backup: 'Backup' }`.
+- `clampSize(value)` → whole px from 16 to 96, 44 for a bad value.
+- `cleanSample(text)` → one trimmed line of at most 120 characters;
+  `SAMPLE` when empty.
+- `matchPreset(text)` → the id of the preset with this text, or `''`.
+- `ensure(lanes, id)` → `id` when it is a lane, else the first lane id, else
+  `''`.
+- `step(lanes, id, dir)` → the next lane id up (`dir` < 0) or down, with a
+  wrap; the first lane for an unknown id; `''` without lanes.
+- `weights(lanes, id)` → the lanes with the same family name (trimmed, lower
+  case), in list order; the lane itself when it has no family name; `[]` for
+  an unknown id.
+- `stepWeight(lanes, id, dir)` → the next weight left or right within
+  `weights`, with a wrap; `''` for an unknown id.
+- `chars(cps, max)` → the printable codepoints from a Set or an array, in
+  order without repeats, at most `max` (240): `{ list, total, shown }`.
+- `charsNote(set)` → `'No characters.'`, `'63 characters.'` or
+  `'Showing 240 of 13,320 characters.'`.
+- `details(lane, info)` → ten `{ label, value }` rows: Family, Style, From,
+  Glyphs, Units per em, Ascender, Cap height, x-height, Descender (with a
+  minus sign) and Average width, from `info = { upm, glyphs, metrics }` with
+  the metrics of `Compare.metricsOf`.
+- `status(lane, size, glyphs, pos)` → `'QuickLook: B21 Sans Regular ·
+  44 px · 63 glyphs · font 1 of 3.'` (`pos = { index, count }`).
+- `fmt(n)` → a whole number with thousands commas.
+
 ## `js/appfont.js`
 
 App font, weights and text styles (Build 20, from mtpFontManager's
@@ -1080,4 +1117,6 @@ IndexedDB, like any imported font. Build 19 adds no key: the pair state and
 its `FontCraftPair<N>` `FontFace`s, and the compare view and hidden overlay
 layers (`compare.view`, `compare.hidden`), stay in memory. Build 20 adds
 `fontcraft.appfont.v1` (`FontCraftAppFont.KEY`) for the app font mapping;
-the `FontCraftApp<N>` `FontFace`s stay in memory.
+the `FontCraftApp<N>` `FontFace`s stay in memory. Build 21 adds no key:
+the QuickLook font, sample text and size, and the `FontCraftLook<N>`
+`FontFace`s, stay in memory.

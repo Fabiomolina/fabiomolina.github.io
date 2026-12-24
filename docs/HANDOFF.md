@@ -1,6 +1,6 @@
 # FontCraft — handoff and project map
 
-Last update: December 24, 2026 (Build 20).
+Last update: December 24, 2026 (Build 21).
 
 This page is the short way into the project. It says where the work lives, what
 the app does now, how to check a change, how to ship it, and what comes next.
@@ -24,34 +24,35 @@ the app does now, how to check a change, how to ship it, and what comes next.
 | FontWizard (read) | <https://github.com/karnyadavdev/FontWizard> — FontWizard, a Windows 10/11 system font changer (Python and Qt, MIT, about v6.0.0): style variant weight cards with closest-weight matching, Local Fonts folder, Fetch Fonts cloud catalog, preflight checks, glyph and identity transplant, backup and restore of the system fonts. Read: README and source; no code is copied |
 | tuna-fonts (read) | <https://github.com/atunfrito/tuna-fonts> — tuna-fonts, a Windows font manager (Tauri 2, Rust, Svelte 5; MIT; site `atunfrito.es/tuna-fonts`). Model for the Build 18 tools: every face of a `.ttc` collection, the category of a font from PANOSE, sFamilyClass, code pages and name, the OpenType feature tags of GSUB, and dropping files on the window. No code copied; `js/collection.js`, `js/category.js`, `js/sfnt.js`, `js/fontinfo.js` and `js/app.js` are fresh JavaScript. |
 | mtpFontManager (read) | <https://github.com/MostafaTaghipour/mtpFontManager> — mtpFontManager, a font manager for iOS (Swift, MIT; CocoaPods). Model for the Build 20 tools: an app font (one font for the whole app), `AppFont` with the nine weight faces (Ultra Light to Black, the default font for every weight that has none), and Dynamic Types (the eleven text styles, Headline in Semibold and the rest in Regular, scaled with the content size). No code copied; `js/appfont.js` and `js/app.js` are fresh JavaScript. |
+| yunatype (read) | <https://github.com/yunatype/yunatype> — Yunatype, a font manager for Windows and macOS (closed source; the repo holds the README in 14 languages, images and the EULA). Model for the Build 21 tool: QuickLook — a large preview of one font at a time with the weights of the family, the character set and details, arrow up and down through the fonts, arrow left and right through the weights, and a "Sample text ▾" list. No code copied (there is none to copy); `js/quicklook.js` and `js/app.js` are fresh JavaScript. |
 | Plugin vector code | PluginsCraft `include/craft-polyclip.js` (polygon-clipping 0.15.7, MIT), vendored as `js/vendor/craft-polyclip.js` |
 
 GitHub Pages serves the same folder that holds the code. There is no build
 output and no second copy to keep in step. A push to `main` changes the live
 site. `index.html` must stay at the repo root for Pages to find it.
 
-## State of the work (Build 20)
+## State of the work (Build 21)
 
-- `build.json`: app `fontcraft`, version 1, revision 21, build 20. The bottom
-  bar reads `Build <build>` (20); the badge reads `v1 · 21`. `#build-rev` has
-  a static fallback (` · 21`), so the revision also shows on `file://`.
-- Tests: 295, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
+- `build.json`: app `fontcraft`, version 1, revision 22, build 21. The bottom
+  bar reads `Build <build>` (21); the badge reads `v1 · 22`. `#build-rev` has
+  a static fallback (` · 22`), so the revision also shows on `file://`.
+- Tests: 306, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
   `ttf` 14, `vector` 8, `curve` 12, `trace` 7, `woff` 10, `spacing` 11,
   `zip` 5, `starter` 5, `send` 6, `fontlib` 20, `clean` 23, `snap` 7,
   `langs` 5, `palette` 5, `specimen` 6, `style` 5, `classify` 8, `scripts` 8,
   `backup` 6, `preflight` 6, `sourcecopy` 6, `fontinfo` 8, `cmfind` 8,
   `organize` 8, `compare` 11, `category` 9, `collection` 7, `features` 4,
-  `pairing` 9, `appfont` 10, `view` 7.
+  `pairing` 9, `appfont` 10, `quicklook` 11, `view` 7.
 - No build step, no backend, no API keys. Static HTML, CSS and classic JS.
   `AGENTS.md` at the repo root tells coding agents the layout, rules and ship
   steps.
 - The page still opens offline by double-click on `index.html` (classic
   scripts, no ES modules; no network calls on load). The first download of a
   Craft Fonts entry and the **Library…** dialog need a network link.
-- Module `?v=` marks: `css/fontcraft.css`, `js/appfont.js`, `js/app.js` at
-  `?v=20`; `js/compare.js`, `js/pairing.js` at `?v=19`; `js/fontinfo.js`,
-  `js/organize.js` at `?v=17`; `js/cmfind.js` at `?v=16`;
-  `js/category.js`, `js/collection.js` at `?v=18`;
+- Module `?v=` marks: `css/fontcraft.css`, `js/quicklook.js`, `js/app.js` at
+  `?v=21`; `js/appfont.js` at `?v=20`; `js/compare.js`, `js/pairing.js` at
+  `?v=19`; `js/fontinfo.js`, `js/organize.js` at `?v=17`; `js/cmfind.js` at
+  `?v=16`; `js/category.js`, `js/collection.js` at `?v=18`;
   `js/backup.js`, `js/preflight.js`, `js/sourcecopy.js` at `?v=15`;
   `js/scripts.js` at `?v=14`; `js/classify.js` at `?v=13`; `js/palette.js`,
   `js/specimen.js`, `js/style.js` at `?v=12`; `js/curve.js`, `js/snap.js`,
@@ -59,7 +60,76 @@ site. `index.html` must stay at the repo root for Pages to find it.
   `?v=9`; `js/ttf.js`, `js/woff.js`, `js/spacing.js`,
   `js/vendor/brotli-encode.js` at `?v=8`; `js/zip.js`, `js/starter.js`,
   `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js`, `js/sfnt.js` at
-  `?v=5`; `js/view.js` at `?v=4`; the rest at `?v=3`. 36 classic scripts.
+  `?v=5`; `js/view.js` at `?v=4`; the rest at `?v=3`. 37 classic scripts.
+- Build 21 check (real Chromium in the VM on the local server, 1280×800 and
+  600×900; `file://` offline; no page errors, no console errors): 75 checks
+  pass.
+  - Tests: 306 pass (`test/quicklook.test.js` 11 new).
+  - Page: 37 scripts, 0 modules; `#build-rev` ` · 22`, `#status-build` and
+    `#about-build` `Build 21` (`FontCraft v1 · Build 21` in About);
+    `js/quicklook.js?v=21`, `js/app.js?v=21`, CSS `?v=21`; `FontCraftQuickLook`
+    loaded (5 presets); `#quicklook-dialog` closed at start.
+  - Test fonts `b21_regular.ttf` (family `B21 Sans`, Regular, 64 glyphs) and
+    `b21_bold.ttf` (B21 Sans, Bold, 38 glyphs).
+  - Blank project → View › QuickLook… (command palette `QuickLook`):
+    - 1 lane `Untitled font Regular` (`This project`); family weights note
+      `Regular: one weight in this list.`; preview `Handgloves` at 44 px in
+      `FontCraftLook` (1 loaded face); `#ql-big` focused at once.
+    - 10 detail rows: Family `Untitled font`, Style `Regular`, From `This
+      project`, Glyphs 95, Units per em `1,000`, Ascender `800`, Cap height
+      `700`, x-height `500`, Descender `−200`, Average width `600`.
+    - Status `QuickLook: Untitled font Regular · 44 px · 95 glyphs
+      · font 1 of 1.`; character set 95 characters, note `95 characters.`,
+      first cell `U+0020`.
+    - Presets: Your own text + 5, `handgloves` picked for Handgloves; Pangram
+      and Japanese kana fill the sample field and the preview; own text
+      `Hello 123` resets the preset to Your own text; blank sample →
+      Handgloves; size 96 → preview 96 px, `96 px`, status `96 px`; size
+      16 → 16 px.
+    - Dialog fits 1280×800 without sideways overflow. Close → faces
+      deleted, project `Untitled font` kept.
+  - Import `b21_bold.ttf` → Backups → Back up now `Backed up B21 Sans
+    · Bold` → import `b21_regular.ttf` (project `B21 Sans`, Regular):
+    - QuickLook: 3 lanes `B21 Sans Regular` (This project), `B21 Sans
+      Regular` (Source font), `B21 Sans Bold` (Backup); 3 weight buttons
+      `Regular`, `Regular`, `Bold`; opens on the project (selected and
+      pressed).
+    - Status `QuickLook: B21 Sans Regular · 44 px · 63 glyphs
+      · font 1 of 3.`; preview `Handgloves`, preset `handgloves`, 44 px,
+      `FontCraftLook`; details Family `B21 Sans`, Style `Regular`, From `This
+      project`, Glyphs `63`, `800`, `700`, `500`, `−200`, Average width
+      `600`; character set `63 characters.` with `A` at `U+0041`.
+    - ↓: source lane `… font 2 of 3.`, From `Source font`, own face
+      (2 faces). ↓: backup lane `QuickLook: B21 Sans Bold · 44 px
+      · 0 glyphs · font 3 of 3.`, Style `Bold`, From `Backup`, Bold
+      weight pressed, third face, character set `No characters.` (the backup
+      kept only the project glyphs with outlines). ↓: wraps to the first
+      font, same cached face (3 faces). ↑: wraps to the last.
+    - → from Bold: wraps to Regular (project); →: source; ←: back
+      to project; ←: wraps to Bold (backup). Click on the source row and
+      on the Bold weight button: the same cached faces, no new face.
+    - Pangram on the Bold backup: preview and field show the pangram, status
+      `QuickLook: B21 Sans Bold · 44 px · 0 glyphs · font 3 of
+      3.`; size 96 → `96 px`; own text `Hello 123` → preset Your own
+      text; ↓ in the sample field does not move the font; preset
+      Handgloves → preview and field.
+    - Close (`#ql-close`): 0 `FontCraftLook` faces, project `B21 Sans` kept.
+      Reopen: opens on the last font (Bold backup) with a fresh face;
+      ↓ wraps to the project with a second fresh face; Escape closes and
+      deletes the faces.
+    - Compare still opens with 3 fonts and `Comparing 2 fonts at 40 px.`;
+      App font still opens with 3 lanes and its status; Pair fonts still opens
+      with 2 other fonts (`Paired …`).
+    - Dialog fits 1280×800; screenshot `tmp/b21_quicklook.png` viewed.
+  - Mobile 600×900 (same browser, state restored: project `B21 Sans`):
+    QuickLook opens with 3 lanes; the side list and the preview stack in one
+    column; the dialog fits 600×900; nothing overflows sideways in the
+    dialog or the page; close deletes the faces; screenshot
+    `tmp/b21_mobile.png` viewed.
+  - Offline `file://` at 600×900: 37 scripts, 0 modules, no network
+    requests; static badge `FontCraft v1 · 22` and `Build 21`; QuickLook on a
+    blank project: 1 lane, `Handgloves`, 1 face, 10 detail rows, dialog fits;
+    screenshot `tmp/b21_offline.png` viewed.
 - Build 20 check (real Chromium in the VM on the local server, 1280×800 and
   600×900; `file://` offline; no page errors, no console errors): 66 checks
   pass.
@@ -1024,7 +1094,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
   - Noto Sans Arabic Regular (1,711 glyphs) imported, U+0628 opened
     (3 shapes, 51 points), exported 155,596 bytes, Font check pass.
 
-## What the app is (Build 20)
+## What the app is (Build 21)
 
 FontCraft is an offline font studio and creation tool. The full spec and the
 short plan are in [SPEC.md](SPEC.md); export/import notes are in
@@ -1202,6 +1272,30 @@ Built so far:
      fonts, watched folders, the Google Fonts catalog, collections,
      substitutions, desktop settings, its orthography data files and the
      Unicode name table.
+   - **yunatype QuickLook (Build 21):** from yunatype
+     (github.com/yunatype/yunatype, closed source; README and i18n texts
+     read, no code copied). View › `QuickLook…` (`#quicklook-dialog`)
+     uses `js/quicklook.js` (`FontCraftQuickLook`). `ql` state: `lanes` (the
+     same `fontLanes` as Compare, Pair and App font, now with `family` and
+     `style`), `cur`, `text` (null at start → Preview text or the
+     default sample), `size`, `faces` (lane id → `{ key, face, family,
+     cps, metrics, upm }`), `counter`, `token`. `openQuickLook` cleans the
+     sample, fills `#ql-sample`, `#ql-size` and the presets
+     (`fillQuickLookPresets`), opens the dialog and focuses `#ql-big`.
+     `renderQuickLook` loads one `FontFace` (`FontCraftLook<N>`) per visited
+     lane on first use through `laneBytes` (which now also returns `upm`),
+     keeps it in the cache while the dialog is open and shows
+     `QuickLook could not show …` on an error; `renderQuickLookList`
+     builds `#ql-list` (`.ql-row`: short name, kind), `renderQuickLookWeights`
+     builds `#ql-weights` (`.ql-w` per lane of the same family, or a note
+     for one weight). The large preview `#ql-big`, the character grid
+     `#ql-chars` (`.ql-char` with a `U+` title), `#ql-chars-note`, the detail
+     rows `#ql-details` (`dt`/`dd`) and `#ql-status` follow. Keys in the
+     dialog: ↑↓ `QuickLook.step`, ←→ `QuickLook.stepWeight` (not
+     while typing in the sample field). Close and Escape delete the faces.
+     Not from yunatype: system font activation, folders on disk, the Inbox,
+     drag and drop onto design apps, Google Fonts, automatic updates and the
+     desktop app.
    - **mtpFontManager app font, weights and text styles (Build 20):** from
      mtpFontManager (github.com/MostafaTaghipour/mtpFontManager, MIT; no code
      copied). View › `App font…` (`#appfont-dialog`) uses
@@ -1565,6 +1659,7 @@ saved in the project file.
     js/compare.js            compare fonts (ZFontManager, Build 19 views and metrics of Typestash): lane pick, default pick, size limits, coverage note, rows and overlay, metric bars
     js/pairing.js            pair a heading font with a body font (Typestash): other lanes, suggestion by contrast, swap, sizes
     js/appfont.js            app font, nine weights and eleven text styles (mtpFontManager): clean, resolve, used, scaledSize
+    js/quicklook.js          QuickLook (yunatype): sample presets, step through fonts and weights, chars, details, status
     js/category.js           category of a font file (tuna-fonts): PANOSE, sFamilyClass, code pages, name, serif and sans subcategories
     js/collection.js         font collections (.ttc / .otc) (tuna-fonts): list faces, cut one out as a plain font
     js/vendor/craft-polyclip.js  polygon-clipping 0.15.7 (MIT), from PluginsCraft
@@ -1601,6 +1696,7 @@ saved in the project file.
     test/compare.test.js    11 tests for js/compare.js (incl. views, word, metrics)
     test/pairing.test.js    9 tests for js/pairing.js
     test/appfont.test.js    10 tests for js/appfont.js
+    test/quicklook.test.js  11 tests for js/quicklook.js
     test/category.test.js   9 tests for js/category.js
     test/collection.test.js 7 tests for js/collection.js
     test/features.test.js   4 tests for the GSUB feature tags and the extra OS/2 facts
@@ -1674,7 +1770,8 @@ layers (`compare.view`, `compare.hidden`), stay in memory. Build 20 adds
 `fontcraft.appfont.v1`: the app font mapping (`{ app, category, weights,
 roles }`); `loadAppFont` reads it at start and every change in the App
 font dialog writes it back. The `FontCraftApp<N>` `FontFace`s stay in
-memory.
+memory. Build 21 adds no key: QuickLook keeps its state (the font, the
+sample text, the size) and its `FontCraftLook<N>` `FontFace`s in memory.
 - IndexedDB database `fontcraft`, object store `sources` — `key → Uint8Array`
   of each imported font (key = content hash from `Sfnt.keyFor`, about 20–25
   MB for the CFF CJK font, 4–8 MB for the Japanese fonts).
@@ -1692,8 +1789,8 @@ memory.
     cd apps/fontcraft
     open index.html                  # double-click works offline
     python3 -m http.server 8000      # or open http://localhost:8000/
-    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/compare.js js/pairing.js js/appfont.js js/app.js; do node --check "$f"; done
-    npm test                         # node --test: 295 tests
+    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/compare.js js/pairing.js js/appfont.js js/quicklook.js js/app.js; do node --check "$f"; done
+    npm test                         # node --test: 306 tests
 
 Optional external check of an exported file (fontTools):
 
@@ -1705,7 +1802,7 @@ The live repo root is the app folder.
 
 1. Make the change in this folder. If a script or stylesheet changed, bump its
    `?v=` mark in `index.html` (see the marks list under State of the work
-   above; Build 20 is `?v=20` for CSS, `appfont.js` and `app.js`). `AGENTS.md` has the same notes in short form.
+   above; Build 21 is `?v=21` for CSS, `quicklook.js` and `app.js`). `AGENTS.md` has the same notes in short form.
 2. Bump `"revision"` in `build.json`, add a line at the top of `VERSION`, and
    update `README.md` and `docs/SPEC.md` where the change is described.
 3. Run the checks above and `npm test`.
@@ -1762,6 +1859,8 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `308f472` | Build 19 row, the Build 19 checks and the docs for pairing, the compare views and the themes |
 | 20 | `c22299a` | mtpFontManager app font, weights and text styles from mtpFontManager (`MostafaTaghipour/mtpFontManager`): View › App font… sets one font for the whole app, a font for each of the nine weights, a weight for each of the eleven text styles, and the twelve Dynamic Type content sizes (`js/appfont.js`, `#appfont-dialog`, `fontcraft.appfont.v1`) |
 | docs | `8e9fd4f` | Build 20 row, the Build 20 checks and the docs for the app font, weights and text styles |
+| 21 | `PENDING` | yunatype QuickLook from yunatype (`yunatype/yunatype`): View › QuickLook… shows one font large, with sample text and presets, the weights of the family, the character set and details; ↑↓ moves through the fonts and ←→ through the weights (`js/quicklook.js`, `#quicklook-dialog`) |
+| docs | `PENDING` | Build 21 row, the Build 21 checks and the docs for QuickLook |
 
 ## Docs index
 
@@ -1839,10 +1938,15 @@ root git is a different repo: never stage or commit FontCraft there.
     with a navigation bar, button, text field and text view, and a weight
     that picks the matching face of the source font automatically.
 
+13. **yunatype QuickLook, next steps:** a search field over the list,
+    double-click or a button to compare the picked fonts, a weight that
+    loads the matching face of the source font when the file holds several,
+    and a remembered sample text and size in localStorage if users ask.
+
 ## First steps for a new session
 
 1. Read this page, then `README.md` and `docs/SPEC.md` as needed.
-2. Run `npm test` in `apps/fontcraft` to see the starting state (295 tests).
+2. Run `npm test` in `apps/fontcraft` to see the starting state (306 tests).
    `AGENTS.md` has the short version of these notes.
 3. Keep the repo root as the live site: `index.html` stays at the root.
 4. Keep `build.json`, `VERSION` and the `?v=` marks in step.
