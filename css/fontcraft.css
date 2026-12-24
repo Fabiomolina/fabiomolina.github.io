@@ -1080,3 +1080,18 @@ select.btn { padding: 4px 6px; }
 .cmp-empty { margin: 0; }
 .cmp-status { margin: 8px 0 0; }
 #compare-dialog menu { gap: 6px; }
+
+/* Build 18: font collections, dropped files and the tuna-fonts category (tuna-fonts). */
+.ttc-file { margin: 4px 0 6px; font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
+.ttc-list { display: flex; flex-direction: column; gap: 4px; max-height: min(44vh, 320px); overflow: auto; padding-right: 2px; }
+.ttc-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); color: var(--fg); font: inherit; font-size: 12px; cursor: pointer; }
+.ttc-row:hover:not(:disabled), .ttc-row:focus-visible { border-color: var(--accent); outline: none; }
+.ttc-row[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.ttc-row:disabled { cursor: default; color: var(--muted); opacity: 0.7; }
+.ttc-row-name { font-weight: 600; }
+.ttc-row-meta { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.ttc-status { margin: 8px 0 0; font-weight: 600; color: var(--fg); min-height: 1.3em; }
+#ttc-dialog menu { gap: 6px; }
+.drop-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.38); pointer-events: none; }
+.drop-overlay[hidden] { display: none; }
+.drop-box { padding: 18px 26px; border: 2px dashed var(--accent); border-radius: 12px; background: var(--panel); color: var(--fg); font: inherit; font-size: 15px; font-weight: 600; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }

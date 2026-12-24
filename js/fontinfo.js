@@ -117,13 +117,66 @@
     return FAMILY_KINDS[k];
   }
 
+  /* OpenType feature tags that Font properties names (Build 18, from the
+   * features tuna-fonts filters by), in the order shown. */
+  const FEATURES = [
+    { id: 'smcp', name: 'Small caps', tags: ['smcp'] },
+    { id: 'c2sc', name: 'Caps to small caps', tags: ['c2sc'] },
+    { id: 'onum', name: 'Oldstyle figures', tags: ['onum'] },
+    { id: 'lnum', name: 'Lining figures', tags: ['lnum'] },
+    { id: 'tnum', name: 'Tabular figures', tags: ['tnum'] },
+    { id: 'pnum', name: 'Proportional figures', tags: ['pnum'] },
+    { id: 'liga', name: 'Ligatures', tags: ['liga'] },
+    { id: 'dlig', name: 'Discretionary ligatures', tags: ['dlig'] },
+    { id: 'swsh', name: 'Swashes', tags: ['swsh'] },
+    { id: 'salt', name: 'Alternates', tags: ['salt'] },
+    { id: 'frac', name: 'Fractions', tags: ['frac'] },
+    { id: 'zero', name: 'Slashed zero', tags: ['zero'] }
+  ];
+  const STYLISTIC_SET = /^ss(0[1-9]|1[0-9]|20)$/;
+
+  function cleanTags(tags) {
+    if (!tags || typeof tags.length !== 'number' || typeof tags === 'string') return [];
+    const seen = new Set();
+    const out = [];
+    for (let i = 0; i < tags.length; i++) {
+      const t = typeof tags[i] === 'string' ? tags[i].trim().toLowerCase() : '';
+      if (!t || seen.has(t)) continue;
+      seen.add(t);
+      out.push(t);
+    }
+    return out;
+  }
+
+  /* The GSUB tags as one line for the OpenType features row: known features
+   * in FEATURES order with their tag, the stylistic sets ss01…ss20 together,
+   * then any other tag as it is. '' when there is no tag. */
+  function featureSummary(tags) {
+    const all = cleanTags(tags);
+    if (!all.length) return '';
+    const parts = [];
+    const known = new Set();
+    FEATURES.forEach(function (f) {
+      f.tags.forEach(function (tag) {
+        known.add(tag);
+        if (all.indexOf(tag) >= 0) parts.push(f.name + ' (' + tag + ')');
+      });
+    });
+    const sets = all.filter(function (t) { return STYLISTIC_SET.test(t); }).sort();
+    if (sets.length) parts.push((sets.length === 1 ? 'Stylistic set' : 'Stylistic sets') + ' (' + sets.join(', ') + ')');
+    all.forEach(function (t) { if (!known.has(t) && !STYLISTIC_SET.test(t)) parts.push(t); });
+    return parts.join(', ');
+  }
+
   return {
     LICENCES: LICENCES,
     UNKNOWN: UNKNOWN,
     FAMILY_KINDS: FAMILY_KINDS,
+    FEATURES: FEATURES,
     firstUrl: firstUrl,
     licenceType: licenceType,
     embedding: embedding,
-    familyKind: familyKind
+    familyKind: familyKind,
+    featureSummary: featureSummary
   };
 });

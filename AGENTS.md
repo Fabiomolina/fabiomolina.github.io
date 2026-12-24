@@ -31,6 +31,13 @@ tags, favorite star and notes on each family with Export and Import data,
 the compare view for two to four fonts, and the Copy buttons for the family
 and PostScript names in Font properties) live in `js/organize.js`,
 `js/compare.js` and `js/app.js`.
+
+The tuna-fonts collection, category and feature tools (Build 18, from
+tuna-fonts: `.ttc` / `.otc` collections opened face by face, the automatic
+category of the source font and its OpenType features from GSUB in Font
+properties, and dropping a font or a project on the window to open it) live
+in `js/collection.js`, `js/category.js`, `js/sfnt.js`, `js/fontinfo.js` and
+`js/app.js`.
 This file is the short guide for an agent that changes code here. Read
 [docs/HANDOFF.md](docs/HANDOFF.md) first for the state and history. The
 product spec is [docs/SPEC.md](docs/SPEC.md); the module API is
@@ -74,7 +81,7 @@ from the root. There is no build step — plain HTML, CSS and classic JavaScript
     for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js \
              js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js \
              js/palette.js js/specimen.js js/style.js js/classify.js js/scripts.js \
-             js/backup.js js/preflight.js js/sourcecopy.js js/fontinfo.js js/cmfind.js js/organize.js js/compare.js \
+             js/backup.js js/preflight.js js/sourcecopy.js js/fontinfo.js js/cmfind.js js/organize.js js/compare.js js/category.js js/collection.js \
              js/view.js js/woff.js \
              js/spacing.js js/zip.js js/starter.js js/send.js js/app.js; do node --check "$f"; done
     npm test

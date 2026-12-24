@@ -1,6 +1,6 @@
 # FontCraft — API map
 
-Last update: December 24, 2026 (Build 17).
+Last update: December 24, 2026 (Build 18).
 
 FontCraft keeps the font project in one plain object and loads its scripts as
 classic UMD-style files: in the browser each sets a `window.FontCraft*`
@@ -111,7 +111,11 @@ control. Outer contours run clockwise, holes counter-clockwise.
 ## `js/sfnt.js`
 
 - `parse(bytes)` → `SfntFont`; throws `Error` with a clear message for bad
-  input (too short, not a font, `.ttc`, `.woff`/`.woff2`).
+  input (too short, not a font, `.ttc`, `.woff`/`.woff2`). Build 18: `.ttc`
+  collections are opened face by face with `js/collection.js` first; `parse`
+  also reads the GSUB FeatureList (`opentypeFeatures`: the tags once each,
+  lower case, `[]` when there is no GSUB or it is broken) and the rest of
+  OS/2 (`familyClass`, `unicode` four words, `codepages` or `null`).
 - `keyFor(bytes)` → short content hash string (used as the store key and the
   `source.key`).
 - `cubicToQuadratics(p0x, p0y, c1x, c1y, c2x, c2y, p3x, p3y, tolerance, out?)`
@@ -125,7 +129,8 @@ A `SfntFont` has: `key`, `size`, `sfntVersion`, `outline` (`'truetype'` or
 `postScriptName`, `designer`, `licence`, `version`, `copyright`,
 `description`, `vendor`, `vendorUrl`, `designerUrl`, `licenceUrl`, `fsType`,
 `panose`, `vendorId` (Build 16: name IDs 0, 8, 10, 11, 12 and 14, and the OS/2
-table; `fsType` is null and `panose` `[]` when the font has no OS/2 table),
+table; `fsType` is null and `panose` `[]` when the font has no OS/2 table;
+Build 18 adds `familyClass`, `unicode`, `codepages` and `opentypeFeatures`),
 `bold`, `italic`, `ascender`, `descender`, `lineGap`, `capHeight`, `xHeight`,
 bounds, `cmap`
 (`{ format, codepoints }`), and the functions `codepoints()`, `gidForCp(cp)`,
@@ -732,6 +737,12 @@ Browser global `window.FontCraftFontInfo`; Node
   restrictive bit wins — plus `; no subsetting` (bit 0x100, preview and
   editable levels only) and `; bitmap embedding only` (bit 0x200).
 - `familyKind(panose)` → the name of `panose[0]` or `''`.
+- Build 18 (from tuna-fonts' feature list): `FEATURES` — the 12 OpenType
+  features in order: `{ id, name, tags }` (`smcp`, `c2sc`, `onum`, `lnum`,
+  `tnum`, `pnum`, `liga`, `dlig`, `swsh`, `salt`, `frac`, `zero`);
+  `featureSummary(tags)` → one line with the known features in that order as
+  `Name (tag)`, `ss01`–`ss20` as `Stylistic set (ss01)` or `Stylistic sets
+  (ss01, ss02)` (sorted), then any other tag as it is; `''` for no tag.
 
 ## `js/cmfind.js`
 
@@ -805,6 +816,51 @@ Browser global `window.FontCraftCompare`; Node `require('./js/compare.js')`.
   `All 6 characters of the sample are in this font.`, `This font has 3 of 35
   characters of the sample (32 missing).` or `None of the 5 characters of
   the sample are in this font.` (singular for one character).
+
+## `js/category.js`
+
+Category of a font file (Build 18, from tuna-fonts' `categoria.rs`). Browser
+global `window.FontCraftCategory`; Node `require('./js/category.js')`.
+
+- `CATEGORIES` — `{ sans: 'Sans serif', serif: 'Serif', script: 'Script',
+  display: 'Display', mono: 'Monospace', other: 'Other scripts' }`.
+- `SUBS` — `{ serif: { oldstyle: 'Old style', transitional: 'Transitional',
+  modern: 'Modern (Didone)', slab: 'Slab serif' }, sans: { grotesque:
+  'Grotesque', humanist: 'Humanist', geometric: 'Geometric', rounded:
+  'Rounded' } }`.
+- `classify({ family, panose, familyClass, codepages, unicode })` →
+  `{ id, name, sub, subName }`. Other scripts first (a name of another
+  script or a word `jp`, `kr`, `hk`, `cn`, `cjk`, `yu`, or no Latin code page
+  and Unicode Latin clear); then monospace (PANOSE kind 2 with proportion 9,
+  or a name with `mono`, `code`, `courier`, `typewriter`, `terminal`,
+  `fixedsys`, `consol`); display (PANOSE kind 5, class 12, dingbat names);
+  script (PANOSE kind 3, class 10, script names); display (PANOSE kind 4,
+  class 9); serif or sans by PANOSE serif style 2–10 / 11–15, then
+  sFamilyClass 1–5 and 7 / 8, then the name; else display. The subcategory
+  only for serif and sans: the name first, then the sFamilyClass subclass
+  (sans only when the class is 8), then PANOSE (square serifs, high
+  contrast, 14 humanist, 15 rounded); `sub` and `subName` are `''` otherwise.
+  Missing or odd facts fall back to `display`.
+
+## `js/collection.js`
+
+Font collections, `.ttc` and `.otc` (Build 18, from tuna-fonts' collection
+reader). Browser global `window.FontCraftCollection`; Node
+`require('./js/collection.js')`.
+
+- `MAX_FACES` 256.
+- `isCollection(bytes)` → true when the bytes start with `ttcf`.
+- `read(bytes)` → `{ version, faces }`: one face per entry of the collection
+  header with `index`, `offset`, `sfnt`, `outline` (`'truetype'` or `'cff'`),
+  `family`, `style`, `fullName`, `postScriptName`, `glyphCount` and `tables`
+  (sorted tags); a face that cannot be read has `error` instead. Throws for a
+  file that is not a collection, an unknown version, no fonts, more than
+  `MAX_FACES`, or a list that runs outside the file.
+- `extract(bytes, index)` → `Uint8Array` of that face as a plain font: new
+  sorted table directory, tables in a row and 4-byte aligned, table checksums
+  and `head.checkSumAdjustment` set again. Throws for a missing index or a
+  face with an error.
+- `label(face)` → `Family · Style` or `Face N`.
 
 ## `js/palette.js`
 
@@ -943,4 +999,7 @@ when Font properties opens. Build 17 adds `fontcraft.organize.v1`
 writes it back. The organizer filters (`org`), the compare lanes
 (`compare.lanes`, `compare.picked`, `compare.items`, `compare.key`) and the
 compare fonts (`FontCraftCompare<N>` `FontFace`s, deleted when the dialog
-closes or the lanes change) stay in memory.
+closes or the lanes change) stay in memory. Build 18 adds no key: the
+collection bytes, face list and pick (`collection`) and the drop depth stay in
+memory; an imported face is stored as a source font under its own key in
+IndexedDB, like any imported font.

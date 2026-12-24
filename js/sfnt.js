@@ -105,7 +105,7 @@
   function readTables(bytes) {
     if (!bytes || bytes.length < 12) throw new Error('This file is too short to be a font.');
     const sfnt = u32(bytes, 0);
-    if (sfnt === 0x74746366) throw new Error('Font collections (.ttc) are not supported. Use one .ttf or .otf file.');
+    if (sfnt === 0x74746366) throw new Error('Font collections (.ttc) are opened face by face: pick one face first with FontCraftCollection.extract, then parse the face bytes.');
     if (sfnt === 0x774F4646 || sfnt === 0x774F4632) throw new Error('This is a WOFF file. Unpack it first with FontCraftWOFF.toSfnt, then parse the sfnt bytes.');
     if (sfnt !== 0x00010000 && sfnt !== 0x4F54544F && sfnt !== 0x74727565) {
       throw new Error('This file is not a TrueType or OpenType font.');
@@ -859,7 +859,7 @@
   function readOs2(bytes, tab) {
     const out = {
       weight: 400, bold: false, italic: false, typoAscender: null, typoDescender: null, xHeight: null, capHeight: null,
-      fsType: null, panose: [], vendorId: ''
+      fsType: null, panose: [], vendorId: '', familyClass: 0, unicode: [0, 0, 0, 0], codepages: null
     };
     if (!tab || tab.length < 78) return out;
     const o = tab.offset;
@@ -869,6 +869,11 @@
     const pan = [];
     for (let i = 0; i < 10; i++) pan.push(bytes[o + 32 + i] || 0);
     out.panose = pan;
+    // Build 18: sFamilyClass (offset 30) and the four ulUnicodeRange words (offsets 42..57).
+    out.familyClass = i16(bytes, o + 30);
+    const uni = [];
+    for (let i = 0; i < 4; i++) uni.push(u32(bytes, o + 42 + 4 * i));
+    out.unicode = uni;
     let vid = '';
     for (let i = 0; i < 4; i++) {
       const c = bytes[o + 58 + i];
@@ -881,11 +886,40 @@
     out.typoAscender = i16(bytes, o + 68);
     out.typoDescender = i16(bytes, o + 70);
     const version = u16(bytes, o);
+    // Build 18: ulCodePageRange1 (offset 78) comes from OS/2 version 1 on.
+    if (version >= 1 && tab.length >= 80) out.codepages = u32(bytes, o + 78);
     if (version >= 2 && tab.length >= 90) {
       const xh = i16(bytes, o + 86);
       const ch = i16(bytes, o + 88);
       if (xh > 0) out.xHeight = xh;
       if (ch > 0) out.capHeight = ch;
+    }
+    return out;
+  }
+
+  // ---- GSUB ----
+
+  /* OpenType feature tags of a GSUB table (Build 18, from tuna-fonts, which
+   * filters fonts by the features of this table): the tags of the FeatureList
+   * in file order, each once, in lower case. [] when the table is missing or
+   * malformed. */
+  function readGsubFeatures(bytes, tab) {
+    const out = [];
+    if (!tab || tab.length < 10) return out;
+    const o = tab.offset;
+    const at = o + u16(bytes, o + 6);
+    if (at < o || at + 2 > o + tab.length) return out;
+    const count = u16(bytes, at);
+    const seen = new Set();
+    for (let i = 0; i < count; i++) {
+      const r = at + 2 + 6 * i;
+      if (r + 6 > o + tab.length || r + 6 > bytes.length) break;
+      const tag = tagOf(bytes, r);
+      if (!/^[A-Za-z0-9]{1,4}$/.test(tag)) continue;
+      const key = tag.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(key);
     }
     return out;
   }
@@ -918,6 +952,7 @@
 
     const names = readNames(bytes, t['name']);
     const os2 = readOs2(bytes, t['OS/2']);
+    const gsubFeatures = readGsubFeatures(bytes, t['GSUB']);
     const cmap = readCmap(bytes, cmapTab);
 
     let glyf = null;
@@ -1009,6 +1044,11 @@
       fsType: os2.fsType,
       panose: os2.panose,
       vendorId: os2.vendorId,
+      // Build 18: the rest of OS/2 for the tuna-fonts category, and the GSUB feature tags.
+      familyClass: os2.familyClass,
+      unicode: os2.unicode,
+      codepages: os2.codepages,
+      opentypeFeatures: gsubFeatures,
       version: version,
       bold: os2.bold,
       italic: os2.italic,

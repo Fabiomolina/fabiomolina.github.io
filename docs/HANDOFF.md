@@ -1,6 +1,6 @@
 # FontCraft — handoff and project map
 
-Last update: December 24, 2026 (Build 17).
+Last update: December 24, 2026 (Build 18).
 
 This page is the short way into the project. It says where the work lives, what
 the app does now, how to check a change, how to ship it, and what comes next.
@@ -22,40 +22,88 @@ the app does now, how to check a change, how to ship it, and what comes next.
 | Font Manager (read) | <https://github.com/FontManager/font-manager> — Font Manager, a GTK desktop font manager (C and Vala; GPL-3.0; site `fontmanager.github.io`). Model for the Build 13 tools: automatic font Categories (Weight, Width, Slant, Spacing), the Properties tab metadata and the Language Support filter of the character map. Build 16 takes its licence list (License tab), its OS/2 `fsType` embedding bits and PANOSE family kind, and its character map search bar. No code copied; `js/classify.js`, `js/fontinfo.js`, `js/cmfind.js` and `js/app.js` are fresh JavaScript. |
 | Typestash (read) | <https://github.com/jatinkrmalik/typestash> — Typestash, a self-hosted font library (Python standard-library server, plain JavaScript page; MIT; site `typestash.j47.in`). Model for the Build 14 tools: preview presets and the Scripts menu (script support of twelve writing systems) and the glyph map (click to inspect). No code copied; `js/scripts.js` and `js/app.js` are fresh JavaScript. |
 | FontWizard (read) | <https://github.com/karnyadavdev/FontWizard> — FontWizard, a Windows 10/11 system font changer (Python and Qt, MIT, about v6.0.0): style variant weight cards with closest-weight matching, Local Fonts folder, Fetch Fonts cloud catalog, preflight checks, glyph and identity transplant, backup and restore of the system fonts. Read: README and source; no code is copied |
+| tuna-fonts (read) | <https://github.com/atunfrito/tuna-fonts> — tuna-fonts, a Windows font manager (Tauri 2, Rust, Svelte 5; MIT; site `atunfrito.es/tuna-fonts`). Model for the Build 18 tools: every face of a `.ttc` collection, the category of a font from PANOSE, sFamilyClass, code pages and name, the OpenType feature tags of GSUB, and dropping files on the window. No code copied; `js/collection.js`, `js/category.js`, `js/sfnt.js`, `js/fontinfo.js` and `js/app.js` are fresh JavaScript. |
 | Plugin vector code | PluginsCraft `include/craft-polyclip.js` (polygon-clipping 0.15.7, MIT), vendored as `js/vendor/craft-polyclip.js` |
 
 GitHub Pages serves the same folder that holds the code. There is no build
 output and no second copy to keep in step. A push to `main` changes the live
 site. `index.html` must stay at the repo root for Pages to find it.
 
-## State of the work (Build 17)
+## State of the work (Build 18)
 
-- `build.json`: app `fontcraft`, version 1, revision 18, build 17. The bottom
-  bar reads `Build <build>` (17); the badge reads `v1 · 18`. `#build-rev` has
-  a static fallback (` · 18`), so the revision also shows on `file://`.
-- Tests: 251, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
+- `build.json`: app `fontcraft`, version 1, revision 19, build 18. The bottom
+  bar reads `Build <build>` (18); the badge reads `v1 · 19`. `#build-rev` has
+  a static fallback (` · 19`), so the revision also shows on `file://`.
+- Tests: 271, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
   `ttf` 14, `vector` 8, `curve` 12, `trace` 7, `woff` 10, `spacing` 11,
   `zip` 5, `starter` 5, `send` 6, `fontlib` 20, `clean` 23, `snap` 7,
   `langs` 5, `palette` 5, `specimen` 6, `style` 5, `classify` 8, `scripts` 8,
   `backup` 6, `preflight` 6, `sourcecopy` 6, `fontinfo` 8, `cmfind` 8,
-  `organize` 8, `compare` 6, `view` 7.
+  `organize` 8, `compare` 6, `category` 9, `collection` 7, `features` 4,
+  `view` 7.
 - No build step, no backend, no API keys. Static HTML, CSS and classic JS.
   `AGENTS.md` at the repo root tells coding agents the layout, rules and ship
   steps.
 - The page still opens offline by double-click on `index.html` (classic
   scripts, no ES modules; no network calls on load). The first download of a
   Craft Fonts entry and the **Library…** dialog need a network link.
-- Module `?v=` marks: `css/fontcraft.css`, `js/organize.js`, `js/compare.js`,
-  `js/app.js` at `?v=17`; `js/fontinfo.js`, `js/cmfind.js` at `?v=16`;
+- Module `?v=` marks: `css/fontcraft.css`, `js/category.js`,
+  `js/collection.js`, `js/app.js` at `?v=18`; `js/fontinfo.js`,
+  `js/organize.js`, `js/compare.js` at `?v=17`; `js/cmfind.js` at `?v=16`;
   `js/backup.js`, `js/preflight.js`, `js/sourcecopy.js` at `?v=15`;
   `js/scripts.js` at `?v=14`; `js/classify.js` at `?v=13`; `js/palette.js`,
   `js/specimen.js`, `js/style.js` at `?v=12`; `js/curve.js`, `js/snap.js`,
   `js/langs.js` at `?v=11`; `js/clean.js` at `?v=10`; `js/fontlib.js` at
   `?v=9`; `js/ttf.js`, `js/woff.js`, `js/spacing.js`,
   `js/vendor/brotli-encode.js` at `?v=8`; `js/zip.js`, `js/starter.js`,
-  `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js` at `?v=5`;
-  `js/sfnt.js`, `js/view.js` at `?v=4`; the rest at `?v=3`. 32 classic
-  scripts.
+  `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js`, `js/sfnt.js` at
+  `?v=5`; `js/view.js` at `?v=4`; the rest at `?v=3`. 34 classic scripts.
+- Build 18 check (real Chromium in the VM on the local server, 1280×800 and
+  600×900; `file://` offline; no page errors, no console errors): 55 checks
+  pass.
+  - Tests: 271 pass (`test/category.test.js` 9, `test/collection.test.js` 7,
+    `test/features.test.js` 4 new).
+  - Page: 34 scripts, 0 modules; `#build-rev` ` · 19`, `#status-build`
+    `Build 18`, `#about-build` `Build 18`; `js/category.js?v=18`,
+    `js/collection.js?v=18`, `js/app.js?v=18`, `js/fontinfo.js?v=17`,
+    `js/sfnt.js?v=5`, CSS `?v=18`; `FontCraftCollection` and
+    `FontCraftCategory` loaded; `#ttc-dialog`, `#drop-overlay`.
+  - Test collection `b18_pack.ttc` (2 faces: `Riviera · Regular` with
+    sFamilyClass 0x0100, PANOSE 2 2 6 3 5 4 2 2 2 4, GSUB `smcp onum liga
+    ss01 ss02`, and `Riviera · Bold`; 6 glyphs each), `b18_bad.ttc` (second
+    face offset past the end), `b18_zero.ttc` (ttcf, 0 fonts):
+    - Import font… → `#ttc-dialog` opens: `#ttc-file` `b18_pack.ttc`, rows
+      `Riviera · Regular` `6 glyphs · TrueType · face 1 of 2` (picked) and
+      `Riviera · Bold` `6 glyphs · TrueType · face 2 of 2`, `#ttc-import`
+      enabled, `#ttc-status` `This collection holds 2 faces. Pick one to
+      import.`, dialog fits 1280×800. Click face 2 → its box pressed.
+      Double-click face 2 → dialog closes, `#insp-style` `Bold`, status
+      `Imported Riviera Bold · 6 glyphs`, project `source.file` `b18_pack.ttc
+      · face 2`. Import font… again, **Import face** → `#insp-style`
+      `Regular`, `Imported Riviera Regular · 6 glyphs`.
+    - Font properties (Source font): Category `Serif · Old style`,
+      OpenType features `Small caps (smcp), Oldstyle figures (onum),
+      Ligatures (liga), Stylistic sets (ss01, ss02)`, Family kind `Text and
+      Display (PANOSE 2 2 6 3 5 4 2 2 2 4)`; both new rows before `Glyphs`.
+      Reload → project `Riviera` and the source face come back from
+      IndexedDB with the same Category and OpenType features.
+    - Open… with the collection → dialog; Cancel → closed, project unchanged.
+      `b18_zero.ttc` → no dialog, status `Cannot open b18_zero.ttc: The
+      collection has no fonts.` `b18_bad.ttc` → row 2 `Face 2 · cannot be
+      read` with `outside the file`, disabled and not pickable; face 1 stays
+      picked and Import face enabled.
+    - Drop: `dragenter` with a file shows `#drop-overlay` (`Drop a font or a
+      FontCraft project to open it`), `dragleave` hides it; `drop` of
+      `drop-pack.ttc` hides the overlay and opens `#ttc-dialog` with
+      `drop-pack.ttc` and 2 faces; `drop` of `dropped.fontcraft.json` (no
+      source) → `#project-name` `Dropped Test`, `Opened
+      dropped.fontcraft.json.`
+    - Offline `file://` at 600×900: 34 scripts, 0 modules, ` · 19`,
+      Build 18, CSS `?v=18`, new marks and globals; the collection dialog
+      fits 600×900 (2 faces); Import face → `Riviera` project, Font
+      properties Category and OpenType features the same; the Properties
+      dialog fits 600×900. Screenshots `tmp/b18_*.png` viewed; the tmp files
+      are not committed.
 - Build 17 check (real Chromium in the VM on the local server, 1280×800 and
   600×900; `file://` offline; no page errors, no console errors): 33 checks
   pass.
@@ -865,7 +913,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
   - Noto Sans Arabic Regular (1,711 glyphs) imported, U+0628 opened
     (3 shapes, 51 points), exported 155,596 bytes, Font check pass.
 
-## What the app is (Build 17)
+## What the app is (Build 18)
 
 FontCraft is an offline font studio and creation tool. The full spec and the
 short plan are in [SPEC.md](SPEC.md); export/import notes are in
@@ -1043,6 +1091,31 @@ Built so far:
      fonts, watched folders, the Google Fonts catalog, collections,
      substitutions, desktop settings, its orthography data files and the
      Unicode name table.
+   - **tuna-fonts collection, category and feature tools (Build 18):** from
+     tuna-fonts (github.com/atunfrito/tuna-fonts, MIT; no code copied).
+     **Collections** (`js/collection.js`, `FontCraftCollection`;
+     `#ttc-dialog`): `openCollection` reads the faces, picks the first
+     readable one and fills `#ttc-list` with `.ttc-row` buttons (`.ttc-row-name`,
+     `.ttc-row-meta`, `aria-pressed`, disabled with the error when the face
+     cannot be read); `importCollectionFace` cuts the face out
+     (`FontCraftCollection.extract`) and calls `importFontBytes` with the
+     name `<file> · face N`; `closeCollection` resets the state. The `ttcf`
+     branch in `importFontBytes` sends a collection to `openCollection`, so
+     Import font…, Open… and drops all use it. **Category and OpenType
+     features** (`js/category.js`, `FontCraftCategory`; `js/fontinfo.js`,
+     `FontCraftFontInfo`; `js/sfnt.js`): `Sfnt.parse` adds `familyClass`,
+     `unicode`, `codepages` (OS/2) and `opentypeFeatures` (GSUB FeatureList
+     tags); Font properties puts `Category.classify(...)` and
+     `FontInfo.featureSummary(src.opentypeFeatures)` in the Source font
+     table. **Drop to open**: window `dragenter` / `dragover` / `dragleave`
+     / `drop` listeners show `#drop-overlay` while files are over the window
+     and pass the first dropped file to `openAnyFile`. Not from tuna-fonts:
+     installing, activating or removing fonts, the registry and recycle bin,
+     watched folders, the tray, the Google Fonts catalog, archive drops
+     (`.zip`, `.7z`, `.rar`), OpenType feature switches and examples, a
+     manual category, the sidebar categories, multi-select, `.ttc` writing,
+     interface languages, sounds, motion and scale settings, the tour,
+     auto-update and the support notice.
    - **ZFontManager organize and compare tools (Build 17):** from
      ZFontManager (github.com/TheHolyOneZ/ZFontManager, GPL-3.0; no code
      copied). **Organize** (`js/organize.js`, `FontCraftOrganize`;
@@ -1322,10 +1395,12 @@ saved in the project file.
     js/backup.js             project backups (FontWizard): entries, clean, add, remove, label, at most 3
     js/preflight.js          preflight checks (FontWizard): names, credit, outlines, kerning, source, size
     js/sourcecopy.js         copy characters from the source font (FontWizard): Latin range, plan, describe
-    js/fontinfo.js           font info facts (Font Manager): licence type, embedding from OS/2 fsType, PANOSE family kind
+    js/fontinfo.js           font info facts (Font Manager): licence type, embedding from OS/2 fsType, PANOSE family kind, GSUB feature tags (Build 18)
     js/cmfind.js             character map search (Font Manager): parse a search, match, filter, status
     js/organize.js           family organizer (ZFontManager): tags, favorites, notes, filters, export and import
     js/compare.js            compare fonts (ZFontManager): lane pick, default pick, size limits, coverage note
+    js/category.js           category of a font file (tuna-fonts): PANOSE, sFamilyClass, code pages, name, serif and sans subcategories
+    js/collection.js         font collections (.ttc / .otc) (tuna-fonts): list faces, cut one out as a plain font
     js/vendor/craft-polyclip.js  polygon-clipping 0.15.7 (MIT), from PluginsCraft
     js/vendor/brotli-encode.js   Brotli encoder + decoder from npm brotli 1.3.3 (MIT): window.FontCraftBrotli, FontCraftBrotliDecode
     js/craft-fonts.js       catalog of xoxide101/craft-fonts at a pinned commit
@@ -1358,6 +1433,9 @@ saved in the project file.
     test/cmfind.test.js     8 tests for js/cmfind.js
     test/organize.test.js   8 tests for js/organize.js
     test/compare.test.js    6 tests for js/compare.js
+    test/category.test.js   9 tests for js/category.js
+    test/collection.test.js 7 tests for js/collection.js
+    test/features.test.js   4 tests for the GSUB feature tags and the extra OS/2 facts
     test/view.test.js       7 tests for js/view.js (zoom, pan, layout)
     AGENTS.md               notes for coding agents (layout, rules, checks, ship)
     docs/SPEC.md            product spec and the short plan
@@ -1420,6 +1498,9 @@ the package's own decoder, and the bundle's decoder (`dec/*`,
   characters of notes). `loadOrganize` reads it at start; every change in
   the Organize dialog writes it back. The organizer filters, the compare
   picks and lanes and the compare `FontFace`s stay in memory.
+- Build 18 adds no key: the collection bytes, face list and pick stay in
+  memory; an imported face is stored as a source font under its own key in
+  IndexedDB, like any imported font.
 - IndexedDB database `fontcraft`, object store `sources` — `key → Uint8Array`
   of each imported font (key = content hash from `Sfnt.keyFor`, about 20–25
   MB for the CFF CJK font, 4–8 MB for the Japanese fonts).
@@ -1437,8 +1518,8 @@ the package's own decoder, and the bundle's decoder (`dec/*`,
     cd apps/fontcraft
     open index.html                  # double-click works offline
     python3 -m http.server 8000      # or open http://localhost:8000/
-    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/app.js; do node --check "$f"; done
-    npm test                         # node --test: 251 tests
+    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/app.js; do node --check "$f"; done
+    npm test                         # node --test: 271 tests
 
 Optional external check of an exported file (fontTools):
 
@@ -1450,7 +1531,7 @@ The live repo root is the app folder.
 
 1. Make the change in this folder. If a script or stylesheet changed, bump its
    `?v=` mark in `index.html` (see the marks list under State of the work
-   above; Build 17 is `?v=17` for CSS, `organize.js`, `compare.js` and
+   above; Build 18 is `?v=18` for CSS, `category.js`, `collection.js` and
    `app.js`). `AGENTS.md` has the same notes in short form.
 2. Bump `"revision"` in `build.json`, add a line at the top of `VERSION`, and
    update `README.md` and `docs/SPEC.md` where the change is described.
@@ -1502,6 +1583,8 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `b088c5e` | Build 16 row, the Build 16 checks and the docs for the Font Manager metadata tools |
 | 17 | `fd60527` | ZFontManager organize and compare tools from ZFontManager (`TheHolyOneZ/ZFontManager`): tags, favorite star and notes with Export / Import data (`js/organize.js`), the compare view of two to four fonts (`js/compare.js`), and Copy buttons for the family and PostScript names in Font properties; `build.json` revision 18, build 17. Tests 251 |
 | docs | `15402f5` | Build 17 row, the Build 17 checks and the docs for the organizer and compare view |
+| 18 | `PENDING` | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it |
+| docs | `PENDING` | Build 18 row, the Build 18 checks and the docs for the collection, category and feature tools |
 
 ## Docs index
 
@@ -1541,6 +1624,10 @@ root git is a different repo: never stage or commit FontCraft there.
    compare view and the name Copy buttons; next could be collections in the
    organizer (folders of families), a bulk action on the listed families, a
    compare lane height grip and a compare of two projects side by side.
+   Build 18 added the `.ttc` / `.otc` face list, the category of the source
+   font and its GSUB feature tags; next could be a manual category change,
+   a feature filter over the organizer or the compare lanes, and OpenType
+   CFF (`.otc`) faces in the VM check.
 6. **Typestash tools, next steps:** more preview presets (a paragraph, a
    web-safe stack of sizes), a "fonts that have…" search over the character
    map, script coverage of the source font alone, generated glyphs for a
@@ -1562,7 +1649,7 @@ root git is a different repo: never stage or commit FontCraft there.
 10. **Auto-spacing ideas:** a per-class bearing (caps, lowercase, round vs
    straight), a "fit to the source bearings" variant, and kerning hints for
    common pairs.
-11. **Later:** writing CFF/`.otf` (if needed); reading `.ttc`; a cache-size
+11. **Later:** writing CFF/`.otf` (if needed); a cache-size
    readout and cleanup for the `sources` store; moving `craft-fonts` to a
    newer commit (edit `js/craft-fonts.js` and the catalog test); storing
    picture guides in the project file if users ask for it; colour tracing
@@ -1571,7 +1658,7 @@ root git is a different repo: never stage or commit FontCraft there.
 ## First steps for a new session
 
 1. Read this page, then `README.md` and `docs/SPEC.md` as needed.
-2. Run `npm test` in `apps/fontcraft` to see the starting state (251 tests).
+2. Run `npm test` in `apps/fontcraft` to see the starting state (271 tests).
    `AGENTS.md` has the short version of these notes.
 3. Keep the repo root as the live site: `index.html` stays at the root.
 4. Keep `build.json`, `VERSION` and the `?v=` marks in step.

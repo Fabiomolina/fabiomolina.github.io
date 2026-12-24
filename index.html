@@ -7,9 +7,10 @@
 <meta name="description" content="FontCraft is an offline font studio in the browser: import TTF and OTF fonts, edit vector outlines, and export real TrueType fonts.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c2185b'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23fff'%3EA%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/fontcraft.css?v=17">
+<link rel="stylesheet" href="css/fontcraft.css?v=18">
 </head>
 <body>
+<div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true"><div class="drop-box">Drop a font or a FontCraft project to open it</div></div>
 <div class="app" id="app">
   <header class="topbar">
     <div class="brand">
@@ -23,7 +24,7 @@
     <div class="top-actions">
       <button class="btn top-cmd" type="button" id="palette-btn" title="Command palette (Ctrl+K): type to find and run any command or theme">Commands <kbd>Ctrl K</kbd></button>
       <span class="pill" title="The project stays in this browser">Offline</span>
-      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 18</span></span>
+      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 19</span></span>
     </div>
   </header>
 
@@ -43,7 +44,7 @@
     </div>
     <div class="ribbon-group">
       <span class="ribbon-label">Font</span>
-      <button class="btn" type="button" id="import-font-btn" title="Open a .ttf, .otf, .woff or .woff2 font for editing in vector mode">Import font…</button>
+      <button class="btn" type="button" id="import-font-btn" title="Open a .ttf, .otf, .ttc, .otc, .woff or .woff2 font for editing in vector mode">Import font…</button>
       <button class="btn" type="button" id="craft-tab-btn" title="Fonts used by the other Craft apps">Craft Fonts</button>
       <button class="btn" type="button" id="library-btn" title="Browse the font and emoji library (RipperHybrid FontLib): previews, downloads and import">Library…</button>
       <button class="btn" type="button" id="preview-btn" title="Preview the font: Tester, Waterfall and Compare">Preview…</button>
@@ -218,7 +219,7 @@
       <button class="zbtn" type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
       <button class="zbtn zfit" type="button" id="zoom-fit" title="Fit the glyph box on screen (F)" aria-label="Fit the glyph box on screen">Fit</button>
     </div>
-    <span id="status-build">Build 17</span>
+    <span id="status-build">Build 18</span>
   </footer>
 </div>
 
@@ -258,8 +259,8 @@
 <dialog class="dialog" id="about-dialog" aria-labelledby="about-title">
   <form method="dialog">
     <h2 id="about-title">FontCraft</h2>
-    <p class="hint">An offline font studio and creation tool. Import <code>.ttf</code>, <code>.otf</code>, <code>.woff</code> and <code>.woff2</code> fonts, draw outlines with the Pen, Curve and point tools, trace a picture into outlines, set spacing and kerning by eye (with auto-spacing help), preview the font in words and at sizes, export <code>.ttf</code>, <code>.woff</code> and <code>.woff2</code> fonts with OpenType <code>GPOS</code> kerning, and send it to the Craft Fonts store. Like ZFontManager, it has a command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>), a specimen sheet PNG export, a character map, and an accent colour and interface font for the chosen theme; it also keeps <b>tags</b>, a <b>favorite</b> star and <b>notes</b> on each font family with Export and Import of that data, compares two to four fonts side by side, and copies a font name from Font properties. Like Font Manager, it sorts this font into <b>Categories</b> (Weight, Width, Slant, Spacing), lists its metadata in <b>Font properties</b>, names the <b>licence type</b>, shows the extra facts of an imported font (copyright, description, vendor, URLs, embedding, family kind), and filters and searches the character map by language, character, code point or glyph name. Like Typestash, it has <b>preview presets</b> with script samples, a <b>Scripts</b> coverage list, and glyph details in the character map. Like FontWizard, it keeps <b>Backups</b> of the project, runs preflight <b>Checks</b> before export, and copies characters from the source font into the project. The <b>Library…</b> dialog lists the fonts and emoji packs of the FontLib library (used by the FontCraft app for Android) with previews and downloads; a font opens for editing. The project stays in this browser.</p>
-    <p class="about-build" id="about-build">Build 17</p>
+    <p class="hint">An offline font studio and creation tool. Import <code>.ttf</code>, <code>.otf</code>, <code>.ttc</code> and <code>.otc</code> collections, <code>.woff</code> and <code>.woff2</code> fonts, draw outlines with the Pen, Curve and point tools, trace a picture into outlines, set spacing and kerning by eye (with auto-spacing help), preview the font in words and at sizes, export <code>.ttf</code>, <code>.woff</code> and <code>.woff2</code> fonts with OpenType <code>GPOS</code> kerning, and send it to the Craft Fonts store. Like ZFontManager, it has a command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>), a specimen sheet PNG export, a character map, and an accent colour and interface font for the chosen theme; it also keeps <b>tags</b>, a <b>favorite</b> star and <b>notes</b> on each font family with Export and Import of that data, compares two to four fonts side by side, and copies a font name from Font properties. Like Font Manager, it sorts this font into <b>Categories</b> (Weight, Width, Slant, Spacing), lists its metadata in <b>Font properties</b>, names the <b>licence type</b>, shows the extra facts of an imported font (copyright, description, vendor, URLs, embedding, family kind), and filters and searches the character map by language, character, code point or glyph name. Like Typestash, it has <b>preview presets</b> with script samples, a <b>Scripts</b> coverage list, and glyph details in the character map. Like FontWizard, it keeps <b>Backups</b> of the project, runs preflight <b>Checks</b> before export, and copies characters from the source font into the project. The <b>Library…</b> dialog lists the fonts and emoji packs of the FontLib library (used by the FontCraft app for Android) with previews and downloads; a font opens for editing. The project stays in this browser.</p>
+    <p class="about-build" id="about-build">Build 18</p>
     <p class="hint">Fonts for the Craft apps live in <code>xoxide101/craft-fonts</code>. The plan is in <code>docs/SPEC.md</code>.</p>
     <menu><button class="btn" value="close">Close</button></menu>
   </form>
@@ -448,7 +449,7 @@
   <p class="hint lib-status" id="lib-status" role="status">Open Font library to load the list.</p>
   <div class="lib-grid" id="lib-grid"></div>
   <menu>
-    <button class="btn" type="button" id="lib-pick-local" title="Choose a .ttf, .otf, .woff or .woff2 file on this computer">Pick a file on this computer…</button>
+    <button class="btn" type="button" id="lib-pick-local" title="Choose a .ttf, .otf, .ttc, .otc, .woff or .woff2 file on this computer">Pick a file on this computer…</button>
     <button class="btn" type="button" id="lib-close">Close</button>
   </menu>
 </dialog>
@@ -603,6 +604,18 @@
   <menu><button class="btn" type="button" id="cmp-close">Close</button></menu>
 </dialog>
 
+<dialog class="dialog dialog-wide" id="ttc-dialog" aria-labelledby="ttc-title">
+  <h2 id="ttc-title">Font collection</h2>
+  <p class="hint">Like the font collections that tuna-fonts opens: this file holds more than one font. Pick a face to import. Only that face is imported; the other faces stay in the file.</p>
+  <p class="hint ttc-file" id="ttc-file"></p>
+  <div class="ttc-list" id="ttc-list" role="group" aria-label="Faces in this collection"></div>
+  <p class="hint ttc-status" id="ttc-status" role="status"></p>
+  <menu>
+    <button class="btn" type="button" id="ttc-import" disabled title="Import the picked face of this collection">Import face</button>
+    <button class="btn" type="button" id="ttc-close">Cancel</button>
+  </menu>
+</dialog>
+
 <dialog class="dialog" id="backups-dialog" aria-labelledby="backups-title">
   <h2 id="backups-title">Backups</h2>
   <p class="hint">A backup keeps a copy of this project in this browser, like the backup and restore of FontWizard. Up to 3 backups stay here; a new one drops the oldest. Restore puts a backup back as one Undo step (Ctrl+Z brings the current project back). Backups stay in this browser only.</p>
@@ -630,11 +643,11 @@
   </menu>
 </dialog>
 
-<input type="file" id="open-file" accept=".json,.fontcraft.json,.ttf,.otf,.woff,.woff2,application/json,font/ttf,font/otf,font/woff,font/woff2" hidden>
-<input type="file" id="font-file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2,application/octet-stream" hidden>
+<input type="file" id="open-file" accept=".json,.fontcraft.json,.ttf,.otf,.ttc,.otc,.woff,.woff2,application/json,font/ttf,font/otf,font/collection,font/woff,font/woff2" hidden>
+<input type="file" id="font-file" accept=".ttf,.otf,.ttc,.otc,.woff,.woff2,font/ttf,font/otf,font/collection,font/woff,font/woff2,application/octet-stream" hidden>
 <input type="file" id="picture-file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/bmp" hidden>
 <script src="js/model.js?v=3"></script>
-<script src="js/sfnt.js?v=4"></script>
+<script src="js/sfnt.js?v=5"></script>
 <script src="js/ttf.js?v=8"></script>
 <script src="js/vendor/craft-polyclip.js?v=3"></script>
 <script src="js/vector.js?v=5"></script>
@@ -660,10 +673,12 @@
 <script src="js/backup.js?v=15"></script>
 <script src="js/preflight.js?v=15"></script>
 <script src="js/sourcecopy.js?v=15"></script>
-<script src="js/fontinfo.js?v=16"></script>
+<script src="js/fontinfo.js?v=17"></script>
 <script src="js/cmfind.js?v=16"></script>
 <script src="js/organize.js?v=17"></script>
 <script src="js/compare.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/category.js?v=18"></script>
+<script src="js/collection.js?v=18"></script>
+<script src="js/app.js?v=18"></script>
 </body>
 </html>

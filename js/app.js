@@ -57,6 +57,9 @@
   const CharmapFind = window.FontCraftCharmapFind;
   const Organize = window.FontCraftOrganize;
   const Compare = window.FontCraftCompare;
+  // Build 18: font collections, the category of a font file and its GSUB features (tuna-fonts).
+  const Collection = window.FontCraftCollection;
+  const Category = window.FontCraftCategory;
   const Trace = window.FontCraftTrace;
   const Catalog = window.FontCraftCatalog;
   const View = window.FontCraftView;
@@ -413,7 +416,7 @@
         { label: 'Save', keys: 'Ctrl+S', cmd: 'save', hint: 'Save the project as a .fontcraft.json file' },
         { label: 'Backups\u2026', cmd: 'backups', hint: 'Save a copy of this project in this browser and restore it (FontWizard backup and restore)' },
         { sep: true },
-        { label: 'Import font…', cmd: 'import-font', hint: 'Open a .ttf, .otf, .woff or .woff2 font for editing in vector mode' },
+        { label: 'Import font…', cmd: 'import-font', hint: 'Open a .ttf, .otf, .ttc, .otc, .woff or .woff2 font for editing in vector mode' },
         { label: 'Import picture…', cmd: 'import-picture', hint: 'Load a picture as a guide for the picked character and trace it' },
         { label: 'Craft Fonts', cmd: 'craft-fonts', hint: 'Fonts used by the other Craft apps' },
         { label: 'Font library…', cmd: 'library', hint: 'Fonts and emoji packs from FontLib (RipperHybrid/FontCraft): previews, downloads and import' },
@@ -900,6 +903,84 @@
     return String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
   }
 
+  // ---- Build 18: font collections (.ttc / .otc), from tuna-fonts ----
+
+  let collection = { bytes: null, fileName: '', faces: [], pick: -1 };
+
+  function closeCollection() {
+    if ($('ttc-dialog').open) $('ttc-dialog').close();
+    collection = { bytes: null, fileName: '', faces: [], pick: -1 };
+  }
+
+  function renderCollection() {
+    const host = $('ttc-list');
+    host.textContent = '';
+    const total = collection.faces.length;
+    collection.faces.forEach(function (face, i) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'ttc-row';
+      row.dataset.index = String(i);
+      row.setAttribute('aria-pressed', String(collection.pick === i));
+      row.disabled = !!face.error;
+      const name = document.createElement('span');
+      name.className = 'ttc-row-name';
+      name.textContent = face.error ? 'Face ' + (i + 1) + ' · cannot be read' : face.family + ' · ' + face.style;
+      const meta = document.createElement('span');
+      meta.className = 'ttc-row-meta';
+      meta.textContent = face.error ? face.error
+        : face.glyphCount.toLocaleString('en-US') + ' glyphs · ' + (face.outline === 'cff' ? 'OpenType CFF' : 'TrueType') + ' · face ' + (i + 1) + ' of ' + total;
+      row.appendChild(name);
+      row.appendChild(meta);
+      row.addEventListener('click', function () {
+        if (face.error) return;
+        collection.pick = i;
+        renderCollection();
+      });
+      row.addEventListener('dblclick', function () {
+        if (face.error) return;
+        collection.pick = i;
+        importCollectionFace();
+      });
+      host.appendChild(row);
+    });
+    const pick = collection.faces[collection.pick];
+    $('ttc-import').disabled = !pick || !!pick.error;
+  }
+
+  function openCollection(bytes, fileName) {
+    let doc;
+    try {
+      doc = Collection.read(bytes);
+    } catch (err) {
+      flash('Cannot open ' + fileName + ': ' + (err && err.message ? err.message : 'not a font collection') + '.', 8000);
+      return;
+    }
+    let pick = -1;
+    for (let i = 0; i < doc.faces.length; i++) { if (!doc.faces[i].error) { pick = i; break; } }
+    collection = { bytes: bytes, fileName: fileName, faces: doc.faces, pick: pick };
+    $('ttc-file').textContent = fileName;
+    $('ttc-status').textContent = 'This collection holds ' + countWords(doc.faces.length, 'face', 'faces') + '.' + (pick < 0 ? ' None of them can be read.' : ' Pick one to import.');
+    renderCollection();
+    $('ttc-dialog').showModal();
+  }
+
+  async function importCollectionFace() {
+    const face = collection.faces[collection.pick];
+    if (!face || face.error || !collection.bytes) return;
+    const bytes = collection.bytes, fileName = collection.fileName, index = collection.pick;
+    closeCollection();
+    let cut;
+    try {
+      cut = Collection.extract(bytes, index);
+    } catch (err) {
+      flash('Cannot import face ' + (index + 1) + ' of ' + fileName + ': ' + (err && err.message ? err.message : 'not a readable font') + '.', 8000);
+      return;
+    }
+    setStatus('Importing face ' + (index + 1) + ' of ' + fileName + '…');
+    await importFontBytes(cut, fileName + ' · face ' + (index + 1));
+  }
+
   async function openAnyFile(file) {
     try {
       const buf = await file.arrayBuffer();
@@ -959,6 +1040,11 @@
       }
       clearTimeout(statusTimer);
       statusTimer = 0;
+    }
+    // Build 18: a font collection (.ttc / .otc) lists its faces first.
+    if (tag4(sfntBytes) === 'ttcf') {
+      openCollection(sfntBytes, fileName);
+      return;
     }
     let sfnt;
     try {
@@ -5575,6 +5661,12 @@
       if (embed) srcRows.push(['Embedding', embed]);
       const kind = FontInfo.familyKind(src.panose);
       if (kind) srcRows.push(['Family kind', kind + ' (PANOSE ' + src.panose.join(' ') + ')']);
+      // Build 18: the category that tuna-fonts works out from the file (PANOSE,
+      // sFamilyClass, code pages, then the name) and its OpenType features.
+      const fileCat = Category.classify({ family: src.family, panose: src.panose, familyClass: src.familyClass, codepages: src.codepages, unicode: src.unicode });
+      srcRows.push(['Category', fileCat.subName ? fileCat.name + ' · ' + fileCat.subName : fileCat.name]);
+      const feats = FontInfo.featureSummary(src.opentypeFeatures);
+      if (feats) srcRows.push(['OpenType features', feats]);
       srcRows.push(['Glyphs', src.glyphCount.toLocaleString('en-US') + ', ' + src.codepoints().length.toLocaleString('en-US') + ' characters']);
       srcRows.push(['Units per em', String(src.unitsPerEm)]);
       srcRows.push(['File size', src.size.toLocaleString('en-US') + ' bytes']);
@@ -5950,6 +6042,54 @@
     compare.key = '';
     compare.items = [];
     releaseCompareFaces();
+  });
+
+  // Build 18: font collection dialog (tuna-fonts reads every face of a .ttc).
+  $('ttc-import').addEventListener('click', importCollectionFace);
+  $('ttc-close').addEventListener('click', closeCollection);
+  $('ttc-dialog').addEventListener('close', function () {
+    collection = { bytes: null, fileName: '', faces: [], pick: -1 };
+  });
+
+  // Build 18: drop a font or a FontCraft project on the window to open it,
+  // like dropping files on tuna-fonts.
+  let dropDepth = 0;
+  function dropHasFiles(e) {
+    const dt = e.dataTransfer;
+    if (!dt || !dt.types) return false;
+    for (let i = 0; i < dt.types.length; i++) if (dt.types[i] === 'Files') return true;
+    return false;
+  }
+  window.addEventListener('dragenter', function (e) {
+    if (!dropHasFiles(e)) return;
+    e.preventDefault();
+    dropDepth += 1;
+    $('drop-overlay').hidden = false;
+  });
+  window.addEventListener('dragover', function (e) {
+    if (!dropHasFiles(e)) return;
+    e.preventDefault();
+    try { e.dataTransfer.dropEffect = 'copy'; } catch (err) { /* old browser */ }
+  });
+  window.addEventListener('dragleave', function (e) {
+    if (!dropHasFiles(e)) return;
+    dropDepth = Math.max(0, dropDepth - 1);
+    if (!dropDepth) $('drop-overlay').hidden = true;
+  });
+  window.addEventListener('drop', function (e) {
+    if (!dropHasFiles(e)) return;
+    e.preventDefault();
+    dropDepth = 0;
+    $('drop-overlay').hidden = true;
+    const dt = e.dataTransfer;
+    let file = dt.files && dt.files[0];
+    if (!file && dt.items) {
+      for (let i = 0; i < dt.items.length; i++) {
+        const it = dt.items[i];
+        if (it.kind === 'file') { file = it.getAsFile(); if (file) break; }
+      }
+    }
+    if (file) openAnyFile(file);
   });
 
   // Build 12: command palette.

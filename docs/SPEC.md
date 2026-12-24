@@ -575,6 +575,43 @@ canvas follows the accent (`theme()`).
   (registry, WinSxS, admin rights, restart), the style-slot weight cards,
   the Local Fonts folder, the Fetch Fonts cloud catalog and identity
   transplant.
+- **tuna-fonts collection, category and feature tools (Build 18, from tuna-fonts):**
+  `js/collection.js` (`FontCraftCollection`): `MAX_FACES` 256,
+  `isCollection`, `label`, `read` (all faces of a `ttcf` file: index, offset,
+  outline kind, family, style, fullName, postScriptName, glyphCount, table
+  tags; a broken face has `error`), `extract` (one face as a plain font: new
+  sorted table directory, 4-byte aligned tables, table checksums and
+  `head.checkSumAdjustment`). Import font…, Open… and a dropped file that
+  starts with `ttcf` open `#ttc-dialog`: `#ttc-file`, `#ttc-list` with a
+  `.ttc-row` per face (`.ttc-row-name`, `.ttc-row-meta`, `aria-pressed`,
+  disabled when the face has an error), `#ttc-status` (`This collection holds
+  N faces. Pick one to import.`), **Import face** `#ttc-import` and
+  **Cancel** `#ttc-close`; the first readable face is picked; a click picks,
+  a double-click or Import face cuts the face out and imports it with the
+  file name `<file> · face N`. `js/category.js` (`FontCraftCategory`):
+  `CATEGORIES` (`sans` Sans serif, `serif`, `script`, `display`, `mono`
+  Monospace, `other` Other scripts), `SUBS` (serif: `oldstyle`,
+  `transitional`, `modern`, `slab`; sans: `grotesque`, `humanist`,
+  `geometric`, `rounded`), `classify({ family, panose, familyClass,
+  codepages, unicode })` → `{ id, name, sub, subName }` with the rules of
+  tuna-fonts' `categoria.rs` (other scripts by name or code pages; mono by
+  PANOSE proportion 9 or name; display and script by PANOSE kind, class or
+  name; serif or sans by PANOSE serif style, sFamilyClass, then name; else
+  display; subcategory by name, sFamilyClass subclass, then PANOSE). Font
+  properties adds two rows to the Source font table: **Category** (for
+  example `Serif · Old style`) and **OpenType features** (the known GSUB
+  feature tags in `FontInfo.FEATURES` order with their tag, `ss01`–`ss20`
+  as `Stylistic sets (…)`, other tags as they are; the row is left out when
+  there are none). `js/sfnt.js` reads sFamilyClass, the four ulUnicodeRange
+  words and ulCodePageRange1 (OS/2) and the GSUB FeatureList tags
+  (`opentypeFeatures`). Dropping a font or a project on the window shows
+  `#drop-overlay` (`.drop-box`, `Drop a font or a FontCraft project to open
+  it`) and opens the first dropped file through `openAnyFile`. Not from
+  tuna-fonts: installing or removing fonts, the registry and recycle bin,
+  watched folders, the tray, the Google Fonts catalog, `.zip`/`.7z`/`.rar`
+  archives, OpenType feature switches and examples, a manual category, the
+  sidebar categories, multi-select, `.ttc` writing, interface languages,
+  sounds, motion and scale settings, the tour, updates and support.
 - **ZFontManager organize and compare tools (Build 17, from ZFontManager):**
   `js/organize.js` (`FontCraftOrganize`): `KEY` `fontcraft.organize.v1`,
   `MAX_TAGS` 12, `TAG_LEN` 24, `NOTE_LEN` 1000, `FAMILY_LEN` 80, `cleanTag`,
@@ -786,6 +823,12 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     view of two to four fonts (this project, its source font, backups) with
     one sample text, a size slider and a coverage note per lane; Copy
     buttons for the Family and PostScript names in Font properties.
+34. ✓ **Font collections, category and GSUB features (Build 18, from tuna-fonts):**
+    `.ttc` / `.otc` collections open a face list to import one face (Import
+    face, double-click, Cancel; broken faces disabled, clear messages for bad
+    files); Font properties names the source font's category (`Serif · Old
+    style`) and its OpenType features from GSUB (`Small caps (smcp), …`);
+    dropping a font or a project on the window opens it.
 
 ## 6. Export
 
@@ -859,7 +902,9 @@ glyphs are not in the font are skipped. No table when there are no pairs.
 | **14** | Typestash library tools from Typestash (`jatinkrmalik/typestash`): preview presets (Pangram, Alphabet, Numbers, Punctuation) with a Script list and a have / total note, the Scripts coverage list in the Languages dialog (12 writing systems, Complete / Partial / None), glyph details in the character map | A test project passes the preview preset, Scripts and glyph detail checks in the VM; the page still opens offline; 200 tests pass |
 | **15** | Font set tools from FontWizard (`karnyadavdev/FontWizard`): project Backups (3 kept in this browser, restore as one undo step, delete), preflight Checks in Font properties (Names, Designer and licence, Outlines, Kerning, Source font, Project size, with a summary), and Copy characters from the source font (all or the Latin range U+0020–U+2E7F, replace option, one undo step) | A test project and a source TTF pass the backup, preflight and source copy checks in the VM; the page still opens offline; 218 tests pass |
 | **16** | Font Manager metadata, licence and character map search tools from Font Manager (`FontManager/font-manager`): licence type of the project and the source font in Font properties, extra source font facts from the font file (name records, OS/2 fsType embedding bits, PANOSE family kind), and the Find field of the character map (decimal and hex code points, single character, glyph name; Enter copies and picks; works with the language filter) | A test project and a source TTF with extra records pass the licence, source fact and character map search checks in the VM; the page still opens offline; 235 tests pass |
-| **17** (this build) | ZFontManager organize and compare tools from ZFontManager (`TheHolyOneZ/ZFontManager`): tags, favorite star and notes on each family with Export / Import data (`fontcraft.organize.v1`, `fontcraft-organize.json`); a compare view of two to four fonts (project, source font, backups) with sample text, size slider and coverage note per lane; Copy buttons for the Family and PostScript names in Font properties | A test project, source TTF and 3 backups pass the organizer, compare and name copy checks in the VM; the page still opens offline; 251 tests pass |
+| **17** | ZFontManager organize and compare tools from ZFontManager (`TheHolyOneZ/ZFontManager`): tags, favorite star and notes on each family with Export / Import data (`fontcraft.organize.v1`, `fontcraft-organize.json`); a compare view of two to four fonts (project, source font, backups) with sample text, size slider and coverage note per lane; Copy buttons for the Family and PostScript names in Font properties | A test project, source TTF and 3 backups pass the organizer, compare and name copy checks in the VM; the page still opens offline; 251 tests pass |
+
+| **18** (this build) | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it | A test collection (`.ttc`), broken and empty collections, dropped files and a source face pass the collection, category, feature and drop checks in the VM; the page still opens offline; 271 tests pass |
 
 ## 9. Open questions
 
