@@ -1760,7 +1760,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `aae18f1` | Build 18 row, the Build 18 checks and the docs for the collection, category and feature tools |
 | 19 | `f69ad91` | Typestash pairing, compare views and metrics, and four more themes from Typestash (`jatinkrmalik/typestash`): pair a heading font with a body font (`js/pairing.js`, `#pair-dialog`, Suggest, Swap roles); compare views Side by side / Rows / Overlay with metric bars (`js/compare.js`); GitHub Light, Tokyo Night, Catppuccin Mocha and Rosé Pine Dawn themes (12 in all) |
 | docs | `308f472` | Build 19 row, the Build 19 checks and the docs for pairing, the compare views and the themes |
-| 20 | `PENDING` | mtpFontManager app font, weights and text styles from mtpFontManager (`MostafaTaghipour/mtpFontManager`): View › App font… sets one font for the whole app, a font for each of the nine weights, a weight for each of the eleven text styles, and the twelve Dynamic Type content sizes (`js/appfont.js`, `#appfont-dialog`, `fontcraft.appfont.v1`) |
+| 20 | `c22299a` | mtpFontManager app font, weights and text styles from mtpFontManager (`MostafaTaghipour/mtpFontManager`): View › App font… sets one font for the whole app, a font for each of the nine weights, a weight for each of the eleven text styles, and the twelve Dynamic Type content sizes (`js/appfont.js`, `#appfont-dialog`, `fontcraft.appfont.v1`) |
 | docs | `PENDING` | Build 20 row, the Build 20 checks and the docs for the app font, weights and text styles |
 
 ## Docs index
