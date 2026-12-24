@@ -2161,7 +2161,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `d1bed4c` | Build 24 row, the Build 24 checks and the docs for the Unicode range and Image to font |
 | 25 | `7a125ee` | Image to font on the ribbon (`#imgfont-btn`, Characters group) and the start screen (`#start-imgfont`), a hint in the Picture panel; `app.js` `?v=27`; tests stay 348. |
 | docs | `f449d12` | Build 25 row, the Build 25 checks and the docs for the Image to font buttons |
-| 26 | `PENDING` | Clearer chrome: lowercase heading shows `a–z` (no uppercase transform on `.glyph-group h3`); the top badge shows the build number (`v1 · Build 26`, `#build-rev` from `loadBuild`) like the bottom bar; the pill reads `Works offline` in muted colors; `app.js` `?v=28`, CSS `?v=24`; tests stay 348. |
+| 26 | `b1eb57c` | Clearer chrome: lowercase heading shows `a–z` (no uppercase transform on `.glyph-group h3`); the top badge shows the build number (`v1 · Build 26`, `#build-rev` from `loadBuild`) like the bottom bar; the pill reads `Works offline` in muted colors; `app.js` `?v=28`, CSS `?v=24`; tests stay 348. |
 | docs | `PENDING` | Build 26 row, the Build 26 checks and the docs for the label, badge and pill fixes |
 | fix | `8282cc1` | Build 22 fix: the UFO export read-back check parses the zip files directly (`Zip.readZip`, `UFO.parsePlist`, `UFO.parseGlif`; counts match), so a package with more than the model's 1,024 glyphs passes; `app.js` mark `?v=24`; real TTC `wqy-zenhei.ttc` (3 faces, 44,960 glyphs each) tested: dialog, import, CJK pick, TTF export (11 MB), UFO export (4,097 glyphs, 15 MB) all pass |
 
