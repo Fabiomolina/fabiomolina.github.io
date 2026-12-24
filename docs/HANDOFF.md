@@ -1,6 +1,6 @@
 # FontCraft — handoff and project map
 
-Last update: December 24, 2026 (Build 22).
+Last update: December 24, 2026 (Build 23).
 
 This page is the short way into the project. It says where the work lives, what
 the app does now, how to check a change, how to ship it, and what comes next.
@@ -32,38 +32,70 @@ GitHub Pages serves the same folder that holds the code. There is no build
 output and no second copy to keep in step. A push to `main` changes the live
 site. `index.html` must stay at the repo root for Pages to find it.
 
-## State of the work (Build 22)
+## State of the work (Build 23)
 
-- `build.json`: app `fontcraft`, version 1, revision 23, build 22. The bottom
-  bar reads `Build <build>` (22); the badge reads `v1 · 23`. `#build-rev` has
-  a static fallback (` · 23`), so the revision also shows on `file://`.
-- Tests: 319, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
-  `ttf` 14, `vector` 8, `curve` 12, `trace` 7, `woff` 10, `spacing` 11,
+- `build.json`: app `fontcraft`, version 1, revision 24, build 23. The bottom
+  bar reads `Build <build>` (23); the badge reads `v1 · 24`. `#build-rev` has
+  a static fallback (` · 24`), so the revision also shows on `file://`.
+- Tests: 327, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
+  `ttf` 14, `vector` 8, `curve` 15, `trace` 7, `woff` 9, `spacing` 12,
   `zip` 7, `starter` 5, `send` 6, `fontlib` 20, `clean` 23, `snap` 7,
   `langs` 5, `palette` 5, `specimen` 6, `style` 5, `classify` 8, `scripts` 8,
   `backup` 6, `preflight` 6, `sourcecopy` 6, `fontinfo` 8, `cmfind` 8,
-  `organize` 8, `compare` 11, `category` 9, `collection` 7, `features` 4,
-  `pairing` 9, `appfont` 10, `quicklook` 11, `ufo` 11, `view` 7.
+  `organize` 9, `compare` 12, `category` 9, `collection` 7, `features` 4,
+  `pairing` 9, `appfont` 10, `quicklook` 11, `ufo` 11, `builtin` 4, `view` 8.
 - No build step, no backend, no API keys. Static HTML, CSS and classic JS.
   `AGENTS.md` at the repo root tells coding agents the layout, rules and ship
   steps.
 - The page still opens offline by double-click on `index.html` (classic
   scripts, no ES modules; no network calls on load). The first download of a
   Craft Fonts entry and the **Library…** dialog need a network link.
-- Module `?v=` marks: `js/app.js` at `?v=24` (bumped by the Build 22 fixes);
-  `js/ufo.js`, `js/zip.js` at `?v=22`;
-  `css/fontcraft.css`, `js/quicklook.js` at `?v=21`; `js/appfont.js` at
+- Module `?v=` marks: `js/app.js` at `?v=25`;
+  `js/builtin.js` at `?v=23`; `css/fontcraft.css`, `js/quicklook.js`,
+  `js/ufo.js`, `js/zip.js` at `?v=22`; `js/appfont.js` at
   `?v=20`; `js/compare.js`, `js/pairing.js` at `?v=19`; `js/category.js`,
   `js/collection.js` at `?v=18`; `js/fontinfo.js`, `js/organize.js` at
   `?v=17`; `js/cmfind.js` at `?v=16`; `js/backup.js`, `js/preflight.js`,
   `js/sourcecopy.js` at `?v=15`; `js/scripts.js` at `?v=14`;
-  `js/classify.js` at `?v=13`; `js/palette.js`, `js/specimen.js`,
-  `js/style.js` at `?v=12`; `js/curve.js`, `js/snap.js`, `js/langs.js` at
+  `js/classify.js` at `?v=13`; `js/curve.js`, `js/palette.js`,
+  `js/specimen.js`, `js/style.js` at `?v=12`; `js/snap.js`, `js/langs.js` at
   `?v=11`; `js/clean.js` at `?v=10`; `js/fontlib.js` at `?v=9`; `js/ttf.js`,
   `js/woff.js`, `js/spacing.js`, `js/vendor/brotli-encode.js` at `?v=8`;
   `js/starter.js`, `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js`,
-  `js/sfnt.js` at `?v=5`; `js/view.js` at `?v=4`; the rest at `?v=3`.
-  38 classic scripts.
+  `js/sfnt.js` at `?v=5`; `js/view.js` at `?v=5`; the rest at `?v=3`.
+  39 classic scripts.
+- Build 23 check (real Chromium in the VM on `file://`, 1280×800 at 1× and 2×
+  HiDPI, and again after a reload; 67 checks pass): 39 classic scripts, 0
+  modules, `Default fonts…` on the start screen; canvas backing store = CSS
+  size × dpr (708×520 at 1×; 1416×1040 at 2×); grid reference on by default
+  (tick in View › Grid reference), `G` flashes `Grid reference off.` and the
+  canvas changes, `G` again flashes `Grid reference on: a line every 50 units,
+  a strong line every 200.` and the picture is the same as before; Shape tool
+  draws two 4-point rectangles on A; Select hint names the anchor; the anchor
+  diamond is accent-coloured (1× and 2×); click inside shape 1 picks it
+  (`picked` row), dragging it moves every point by 100, 50 (flash `Moved shape
+  1 by 100, 50.`, one undo step, Undo puts it back), the shape 2 anchor moves
+  shape 2 by −50, −100 and shape 1 stays, the Outlines row 2 is picked; a
+  corner drag moves one point by 20, 30 and the others stay, Delete removes
+  the picked point (4 → 3) and Undo restores it; an Outlines row click picks
+  shape 2 and Esc clears it; UI state keeps `grid: true`; Default fonts
+  dialog: 4 rows (Hack Regular, Bold, Italic, Bold Italic), samples in
+  `FontCraftBuiltin_hack_*`, 4 faces loaded, source line `source-foundry/Hack`
+  commit a737c12 MIT; Reference on (`ref: hack-regular` saved, ghost drawn in
+  the accent colour near Hack A); Try on Hack Italic opens QuickLook (4
+  built-in rows listed, `builtin:hack-italic` picked, big sample in
+  `FontCraftLook`, details `Default font (built in)`, weights Regular, Bold,
+  Italic, Bold Italic, status `QuickLook: Hack Italic · 44 px · 1,568 glyphs ·
+  font 4 of 5.`); Load imports Hack Regular (`Imported Hack Regular · 1,573
+  glyphs · 2048 units per em. TrueType vector nodes stay exact.`, source
+  `Hack-Regular.ttf`, 215 cells), Export TTF `hack.ttf · 280,360 bytes · 10
+  tables · 0 glyphs, 1,573 source glyphs · Font check: pass`; Curve tool +
+  Enter makes one 8-point smooth contour, dragging a smooth point moves it
+  and both handles by 20, 30 and the other points stay; reload keeps grid
+  off and reference Hack Bold on; no network request on `file://`; no console
+  or page errors (apart from the check's own pixel reads). Screenshots
+  viewed: grid, select, picked shape, defaults dialog, reference ghost,
+  QuickLook, Hack project, 2× HiDPI, smooth curve.
 - Build 22 check (real Chromium in the VM on the local server, 1280×800 and
   600×900; `file://` offline; no page errors, no console errors): 43 checks
   pass.
@@ -1175,7 +1207,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
   - Noto Sans Arabic Regular (1,711 glyphs) imported, U+0628 opened
     (3 shapes, 51 points), exported 155,596 bytes, Font check pass.
 
-## What the app is (Build 22)
+## What the app is (Build 23)
 
 FontCraft is an offline font studio and creation tool. The full spec and the
 short plan are in [SPEC.md](SPEC.md); export/import notes are in
@@ -1353,6 +1385,34 @@ Built so far:
      fonts, watched folders, the Google Fonts catalog, collections,
      substitutions, desktop settings, its orthography data files and the
      Unicode name table.
+   - **Direct editing, grid, hi-res canvas and built-in fonts (Build 23):**
+     `Curve.anchorOf(nodes)` gives the anchor of a shape (bounding-box
+     centre) and `Curve.movePoint(nodes, index, x, y)` moves a point the way
+     a designer expects (on-curve between two handles: the handles follow;
+     off-curve whose anchor is smooth: the opposite handle turns with its
+     length kept; corners alone). In `js/app.js` the Select tool picks a
+     point (`hitNode`) or a shape (`hitShape`: anchor within `SHAPE_HIT_PX`
+     11 px, then `hitContour`), draws the picked shape (accent wash, dashed
+     outline, anchor diamonds for every shape in Select), a `gesture.kind =
+     'shape'` with `move: true` drags every point of the shape by the
+     rounded delta clamped to the model limits (one undo step, flash `Moved
+     shape ...`), `state.selectedShape` drives the `.outline-row.picked` row
+     and `.outline-pick` buttons, Esc clears the pick, and the Curve tool's
+     Enter closes the shape. `View.gridStep(upm)` sets the grid step and the
+     major line (4 steps); `state.showGrid` (saved as `grid`) draws the grid
+     before the metric lines (minor from 9 px a cell, major from 6 px);
+     View › Grid reference (`G`, `check` tick) toggles it. `crisp(v)` snaps
+     1 px lines to whole device pixels for the `devicePixelRatio` (up to 3×)
+     backing store; a `matchMedia('(resolution: …dppx)')` watcher and a
+     `ResizeObserver` on `#frame` redraw. Built-in default fonts:
+     `FontCraftBuiltin` (`js/builtin.js`, data in `js/builtin/hack-*.js`,
+     base64 TrueType loaded with a script tag on demand) backs File ›
+     Default fonts… (`#defaults-dialog`: `renderDefaults`, Load →
+     `importFontBytes`, Reference → `setReference`, Try → `openQuickLook`
+     with `builtin:<id>`), the reference ghost drawn in front of the glyph
+     (`ref.sfnt`, scaled by units per em, label `Reference: Hack Regular`),
+     and the built-in QuickLook lanes (`fontLanes(true)`, `laneBytes` kind
+     `builtin`, `QuickLook.KINDS.builtin`).
    - **UFO packages (Build 22):** from FontForge
      (github.com/fontforge/fontforge, GPL-3.0; the feature list is read,
      the format from the UFO 3 specification; no code copied). Ribbon `UFO`
@@ -1743,7 +1803,8 @@ saved in the project file.
     js/sfnt.js              reads .ttf/.otf fonts (glyf + CFF) into vector contours; errors name WOFF
     js/ttf.js               writes a .ttf: ten tables, checksums, source merge, kern + GPOS
     js/vector.js            curve flattening, Remove overlap, Subtract, Intersect, Exclude
-    js/curve.js             curve and path math: Curve tool, Add/Convert/Delete point, Simplify, Flip, Rotate
+    js/curve.js             curve and path math: Curve tool, Add/Convert/Delete point, Simplify, Flip, Rotate, shape anchors (anchorOf, movePoint)
+    js/builtin.js           built-in default fonts catalogue and loader; data in js/builtin/hack-*.js (base64 TrueType, loaded on demand)
     js/trace.js             Image Trace: mask, denoise, edge loops, presets, trace
     js/woff.js              writes .woff (zlib per table) and .woff2 (Brotli) from the TTF; unpacks .woff/.woff2 to sfnt
     js/spacing.js           spacing and kerning math: pairs, sample layout, auto-spacing (bearings, equal sides, source advances)
@@ -1900,8 +1961,8 @@ sample text, the size) and its `FontCraftLook<N>` `FontFace`s in memory.
     cd apps/fontcraft
     open index.html                  # double-click works offline
     python3 -m http.server 8000      # or open http://localhost:8000/
-    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/compare.js js/pairing.js js/appfont.js js/quicklook.js js/ufo.js js/app.js; do node --check "$f"; done
-    npm test                         # node --test: 319 tests
+    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/builtin.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/compare.js js/pairing.js js/appfont.js js/quicklook.js js/ufo.js js/app.js; do node --check "$f"; done
+    npm test                         # node --test: 327 tests
 
 Optional external check of an exported file (fontTools):
 
@@ -1913,7 +1974,7 @@ The live repo root is the app folder.
 
 1. Make the change in this folder. If a script or stylesheet changed, bump its
    `?v=` mark in `index.html` (see the marks list under State of the work
-   above; Build 22 is `?v=24` for `app.js` and `?v=22` for `ufo.js` and `zip.js`, CSS `?v=21`). `AGENTS.md` has the same notes in short form.
+   above; Build 23 is `?v=25` for `app.js`, `?v=23` for `builtin.js`, `?v=22` for `ufo.js`, `zip.js`, `quicklook.js` and the CSS, `?v=12` for `curve.js` and `?v=5` for `view.js`). `AGENTS.md` has the same notes in short form.
 2. Bump `"revision"` in `build.json`, add a line at the top of `VERSION`, and
    update `README.md` and `docs/SPEC.md` where the change is described.
 3. Run the checks above and `npm test`.
@@ -1977,6 +2038,8 @@ root git is a different repo: never stage or commit FontCraft there.
 | fix | `1a27f82` | Build 22 fix: the UFO export of a source-backed project merges the source font's glyphs (`ufoFontForExport`, at most `UFO_MAX_SOURCE` 4096) and the read-back check also passes for a font with no Unicode glyph; 43 VM checks |
 | fix | `4b76310` | Build 22 fix: a source-backed project whose source bytes are not in this browser exports only the project glyphs and the flash says so; the read-back check passes through the file list |
 | fix | `3bc5282` | Build 22 fix: `app.js` mark bumped to `?v=23` after the two fixes, so browsers load the fixed file |
+| 23 | `PENDING` | Direct editing, grid reference, hi-res canvas and built-in default fonts: shape anchors and whole-shape dragging (`Curve.anchorOf`, `Curve.movePoint`, Select `hitShape`), smooth-point and opposite-handle tweaks, the View › Grid reference grid (`View.gridStep`, `G`, saved `grid`), crisp device-pixel canvas drawing with pixel-density and frame-size redraw, and the built-in Hack styles (`js/builtin.js`, `js/builtin/hack-*.js`; MIT) for Load, Reference and QuickLook trials (`#defaults-dialog`, saved `ref`) |
+| docs | `PENDING` | Build 23 row, the Build 23 checks and the docs for direct editing, the grid, hi-res canvas and built-in fonts |
 | fix | `8282cc1` | Build 22 fix: the UFO export read-back check parses the zip files directly (`Zip.readZip`, `UFO.parsePlist`, `UFO.parseGlif`; counts match), so a package with more than the model's 1,024 glyphs passes; `app.js` mark `?v=24`; real TTC `wqy-zenhei.ttc` (3 faces, 44,960 glyphs each) tested: dialog, import, CJK pick, TTF export (11 MB), UFO export (4,097 glyphs, 15 MB) all pass |
 
 ## Docs index

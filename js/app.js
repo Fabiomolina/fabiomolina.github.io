@@ -65,6 +65,8 @@
   const QuickLook = window.FontCraftQuickLook;
   // Build 22: UFO (Unified Font Object) packages, written and read (FontForge Edit Many Formats: UFO).
   const UFO = window.FontCraftUFO;
+  // Build 23: built-in default fonts (real font files inside the app).
+  const Builtin = window.FontCraftBuiltin;
   // Build 18: font collections, the category of a font file and its GSUB features (tuna-fonts).
   const Collection = window.FontCraftCollection;
   const Category = window.FontCraftCategory;
@@ -110,6 +112,7 @@
   const MORE_STEP = 120;
   const NODE_HIT_PX = 9;
   const CLOSE_HIT_PX = 11;
+  const SHAPE_HIT_PX = 11; // Build 23: a shape anchor grabs within this many pixels
   const MIN_SHAPE_UNITS = 8;
   const GRID_COLS = { min: 4, max: 10, value: 7 };
   /* The Waterfall sizes, in points, from ABDCraft's Test tab. */
@@ -139,6 +142,9 @@
     busy: false,
     zoom: 1, // 1 = fit: the whole glyph box is on screen
     gridCols: GRID_COLS.value,
+    showGrid: true, // Build 23: the font-unit grid reference on the canvas
+    refFont: '', // Build 23: built-in reference font id ('' = none)
+    selectedShape: null, // Build 23: picked shape (contour index) on the canvas
     guides: {}, // picture guides by codepoint: { canvas, name, width, height } (this session)
     trace: { preset: 'default', threshold: 128, paths: 50, corners: 75, noise: 25, snap: false, preview: true },
     tracePreview: null, // { cp, contours } shown dashed until Trace or a setting change
@@ -329,7 +335,7 @@
     if (state.tool === 'erase') {
       return 'Erase: click a point to remove it, or click inside a shape to remove the whole shape.';
     }
-    return 'Select: click a point and drag to move it. Delete removes the picked point.';
+    return 'Select: click a point and drag to move it. Click a shape or its anchor (the diamond) and drag to move the whole shape. Delete removes the picked point.';
   }
 
   function setStatus(text) {
@@ -433,6 +439,7 @@
         { label: 'Import font…', cmd: 'import-font', hint: 'Open a .ttf, .otf, .ttc, .otc, .woff or .woff2 font for editing in vector mode' },
         { label: 'Import picture…', cmd: 'import-picture', hint: 'Load a picture as a guide for the picked character and trace it' },
         { label: 'Craft Fonts', cmd: 'craft-fonts', hint: 'Fonts used by the other Craft apps' },
+        { label: 'Default fonts…', cmd: 'defaults', hint: 'Built-in fonts that work offline: load one as a project, use it as a drawing reference, or open it in QuickLook' },
         { label: 'Font library…', cmd: 'library', hint: 'Fonts and emoji packs from FontLib (RipperHybrid/FontCraft): previews, downloads and import' },
         { sep: true },
         { label: 'Export specimen…', cmd: 'specimen', hint: 'Save a specimen sheet PNG: the alphabet, sizes and sample text in this font (ZFontManager Export specimen)' },
@@ -496,6 +503,7 @@
         { label: 'Zoom in', keys: 'Ctrl++', cmd: 'zoom-in' },
         { label: 'Zoom out', keys: 'Ctrl+−', cmd: 'zoom-out' },
         { label: 'Fit glyph', keys: 'F', cmd: 'fit', hint: 'Fit the glyph box on screen (100%)' },
+        { label: 'Grid reference', keys: 'G', cmd: 'grid', hint: 'Show or hide the font-unit grid behind the outlines', check: function () { return state.showGrid; } },
         { sep: true },
         { label: 'Preview…', cmd: 'preview', hint: 'Tester, Waterfall and Compare with the font from this project' },
         { label: 'Languages…', cmd: 'languages', hint: 'Language coverage: the characters each language needs, what is missing, and Generate (Shift Languages)' },
@@ -537,6 +545,8 @@
     });
   }
 
+  const menuChecks = {};
+
   function buildMenubar() {
     const host = $('menubar');
     if (!host) return;
@@ -569,6 +579,11 @@
         if (item.need) btn.dataset.need = item.need;
         if (item.disabled) btn.disabled = true;
         if (item.hint) btn.title = item.hint;
+        if (item.check) {
+          menuChecks[item.cmd] = item.check;
+          btn.dataset.check = '1';
+          btn.classList.toggle('on', !!item.check());
+        }
         const lbl = document.createElement('span');
         lbl.className = 'mb-item-lbl';
         lbl.textContent = item.label;
@@ -601,6 +616,14 @@
     });
   }
 
+  /* Keep the tick marks in the menus (View › Grid reference) in step. */
+  function syncMenuChecks() {
+    document.querySelectorAll('#menubar .mb-item[data-check]').forEach(function (btn) {
+      const check = menuChecks[btn.dataset.cmd];
+      if (check) btn.classList.toggle('on', !!check());
+    });
+  }
+
   function openDialog(id) {
     const dlg = $(id);
     if (dlg && typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
@@ -617,6 +640,7 @@
       case 'import-font': $('font-file').click(); break;
       case 'import-picture': $('picture-file').click(); break;
       case 'craft-fonts': setTab('craft'); break;
+      case 'defaults': openDefaults(); break;
       case 'library': openLibrary(); break;
       case 'transform': openTransform(); break;
       case 'add-extrema': addExtremaGlyph(); break;
@@ -658,6 +682,7 @@
       case 'zoom-in': zoomBy(1); break;
       case 'zoom-out': zoomBy(-1); break;
       case 'fit': fitView(); break;
+      case 'grid': toggleGrid(); break;
       case 'tab-characters': setTab('characters'); break;
       case 'tab-craft': setTab('craft'); break;
       case 'focus-search':
@@ -702,6 +727,7 @@
 
   function clearEditState() {
     state.selected = null;
+    state.selectedShape = null;
     state.active = null;
     gesture = null;
     hover = null;
@@ -844,6 +870,7 @@
       localStorage.setItem(UI_KEY, JSON.stringify({
         picked: state.picked, tool: state.tool, shape: state.shape, tab: state.tab, zoom: state.zoom,
         gridCols: state.gridCols,
+        grid: state.showGrid, ref: state.refFont,
         trace: { preset: t.preset, threshold: t.threshold, paths: t.paths, corners: t.corners, noise: t.noise, snap: t.snap, preview: t.preview }
       }));
     } catch (err) {
@@ -867,6 +894,8 @@
         if (TABS.indexOf(ui.tab) >= 0) state.tab = ui.tab;
         if (Number.isFinite(ui.zoom)) state.zoom = View.clampZoom(ui.zoom);
         if (Number.isFinite(ui.gridCols)) state.gridCols = clamp(Math.round(ui.gridCols), GRID_COLS.min, GRID_COLS.max);
+        if (typeof ui.grid === 'boolean') state.showGrid = ui.grid;
+        if (typeof ui.ref === 'string' && typeof Builtin !== 'undefined' && Builtin.find(ui.ref)) state.refFont = ui.ref;
         if (ui.trace && typeof ui.trace === 'object') {
           const s = Trace.settings(ui.trace);
           const ids = Trace.PRESETS.map(function (p) { return p.id; }).concat(['custom']);
@@ -1308,6 +1337,176 @@
     closeStartScreen();
     resetProject(font);
     flash(kind === 'blank' ? 'Started a new blank font.' : 'Started ' + what + ' (' + Starter.glyphCount(Starter.find(kind)) + ' characters). Use + Character to add more.');
+  }
+
+  // ---- Build 23: built-in default fonts, reference font and the grid ----
+
+  const ref = { id: '', entry: null, sfnt: null, token: 0 };
+  const builtinCache = {}; // parsed SfntFont by built-in id
+  const defaultFaces = {}; // FontFace family names for the dialog samples
+
+  function builtinParsed(id, bytes) {
+    if (!builtinCache[id]) builtinCache[id] = Sfnt.parse(bytes || Builtin.loadSync(id));
+    return builtinCache[id];
+  }
+
+  /* Show or hide the font-unit grid reference on the canvas. */
+  function toggleGrid() {
+    state.showGrid = !state.showGrid;
+    syncMenuChecks();
+    drawGlyphCanvas();
+    scheduleSave();
+    const g = View.gridStep(state.font.unitsPerEm || 1000);
+    flash(state.showGrid
+      ? 'Grid reference on: a line every ' + g.step + ' units, a strong line every ' + g.major + '.'
+      : 'Grid reference off.');
+  }
+
+  /* Use a built-in font as the drawing reference: a faint ghost of the
+   * picked character behind the outlines. '' turns the reference off. */
+  async function setReference(id) {
+    const entry = id ? Builtin.find(id) : null;
+    const token = ++ref.token;
+    ref.id = entry ? entry.id : '';
+    ref.entry = entry;
+    ref.sfnt = null;
+    state.refFont = ref.id;
+    if (entry) {
+      try {
+        const bytes = await Builtin.load(entry.id);
+        if (token !== ref.token) return;
+        ref.sfnt = builtinParsed(entry.id, bytes);
+      } catch (err) {
+        if (token !== ref.token) return;
+        ref.id = '';
+        ref.entry = null;
+        state.refFont = '';
+        flash('Cannot load the reference font ' + Builtin.label(entry) + '.');
+      }
+    }
+    updateDefaultsUI();
+    drawGlyphCanvas();
+    scheduleSave();
+  }
+
+  /* Load a built-in font as an editable project: the same path as Import
+   * font, so its glyphs stay in this browser and merge on export. */
+  async function loadBuiltin(id) {
+    const entry = Builtin.find(id);
+    if (!entry || state.busy) return;
+    if (!projectPristine()) {
+      const ok = window.confirm('Load ' + Builtin.label(entry) + '? This replaces the project kept in this browser. Imported source fonts stay in this browser.');
+      if (!ok) return;
+    }
+    state.busy = true;
+    setStatus('Loading ' + Builtin.label(entry) + '…');
+    try {
+      const bytes = await Builtin.load(id);
+      state.busy = false;
+      const dlg = $('defaults-dialog');
+      if (dlg && dlg.open) dlg.close();
+      await importFontBytes(bytes, entry.fileBase);
+    } catch (err) {
+      state.busy = false;
+      clearTimeout(statusTimer);
+      statusTimer = 0;
+      flash('Cannot load ' + Builtin.label(entry) + ': ' + (err && err.message ? err.message : 'unknown error') + '.');
+    }
+  }
+
+  function openDefaults() {
+    renderDefaults();
+    openDialog('defaults-dialog');
+  }
+
+  /* One row per built-in font: a live sample (the real font), the facts and
+   * the three actions: Load, Reference, Try (QuickLook). */
+  function renderDefaults() {
+    const host = $('defaults-list');
+    if (!host) return;
+    host.textContent = '';
+    const src = $('defaults-source');
+    if (src) {
+      src.textContent = 'Source: github.com/' + Builtin.SOURCE.repo + ' at commit ' + Builtin.SOURCE.commit.slice(0, 7) +
+        ' · ' + Builtin.SOURCE.licence + ' licence (' + Builtin.SOURCE.copyright + '). The bytes are inside this app (js/builtin/); nothing is downloaded.';
+    }
+    Builtin.FONTS.forEach(function (entry) {
+      const row = document.createElement('div');
+      row.className = 'default-row';
+      row.dataset.id = entry.id;
+      const head = document.createElement('div');
+      head.className = 'default-head';
+      const name = document.createElement('b');
+      name.className = 'default-name';
+      name.textContent = Builtin.label(entry);
+      const meta = document.createElement('span');
+      meta.className = 'default-meta';
+      meta.textContent = Math.round(entry.bytes / 1024) + ' KB · ' + Builtin.SOURCE.licence + ' · TrueType';
+      head.appendChild(name);
+      head.appendChild(meta);
+      const sample = document.createElement('div');
+      sample.className = 'default-sample';
+      sample.textContent = 'Handgloves 0123 {} <> //';
+      const btns = document.createElement('div');
+      btns.className = 'default-btns';
+      const load = document.createElement('button');
+      load.type = 'button';
+      load.className = 'btn primary';
+      load.dataset.act = 'load';
+      load.textContent = 'Load';
+      load.title = 'Load ' + Builtin.label(entry) + ' as an editable project';
+      load.addEventListener('click', function () { loadBuiltin(entry.id); });
+      const refBtn = document.createElement('button');
+      refBtn.type = 'button';
+      refBtn.className = 'btn';
+      refBtn.dataset.act = 'ref';
+      refBtn.textContent = 'Reference';
+      refBtn.title = 'Use ' + Builtin.label(entry) + ' as a ghost outline behind the canvas glyph';
+      refBtn.setAttribute('aria-pressed', state.refFont === entry.id ? 'true' : 'false');
+      refBtn.addEventListener('click', function () {
+        setReference(state.refFont === entry.id ? '' : entry.id);
+      });
+      const tryBtn = document.createElement('button');
+      tryBtn.type = 'button';
+      tryBtn.className = 'btn';
+      tryBtn.dataset.act = 'try';
+      tryBtn.textContent = 'Try';
+      tryBtn.title = 'Open QuickLook with ' + Builtin.label(entry) + ' and your sample text';
+      tryBtn.addEventListener('click', function () {
+        const dlg = $('defaults-dialog');
+        if (dlg && dlg.open) dlg.close();
+        openQuickLook();
+        ql.cur = 'builtin:' + entry.id;
+        renderQuickLook();
+      });
+      btns.appendChild(load);
+      btns.appendChild(refBtn);
+      btns.appendChild(tryBtn);
+      row.appendChild(head);
+      row.appendChild(sample);
+      row.appendChild(btns);
+      host.appendChild(row);
+      // The sample in the real font: loaded from the app, no network link.
+      if (typeof FontFace !== 'undefined' && document.fonts) {
+        Builtin.load(entry.id).then(function (bytes) {
+          if (defaultFaces[entry.id]) { sample.style.fontFamily = defaultFaces[entry.id]; return; }
+          const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+          const face = new FontFace('FontCraftBuiltin_' + entry.id.replace(/-/g, '_'), copy);
+          return face.load().then(function () {
+            document.fonts.add(face);
+            defaultFaces[entry.id] = '"' + face.family + '", monospace';
+            sample.style.fontFamily = defaultFaces[entry.id];
+          });
+        }).catch(function () { /* the sample stays in the interface font */ });
+      }
+    });
+  }
+
+  function updateDefaultsUI() {
+    document.querySelectorAll('#defaults-list .default-row').forEach(function (row) {
+      const btn = row.querySelector('[data-act="ref"]');
+      if (btn) btn.setAttribute('aria-pressed', state.refFont === row.dataset.id ? 'true' : 'false');
+    });
   }
 
   // ---- Send to Craft Fonts dialog (Build 7) ----
@@ -2443,6 +2642,7 @@
     if (state.picked === cp) return;
     leavePen();
     state.selected = null;
+    state.selectedShape = null;
     state.tracePreview = null;
     state.picked = cp;
     pan = { x: 0, y: 0 };
@@ -3468,6 +3668,28 @@
     return -1;
   }
 
+  /* The shape under the pointer for the Select tool: an anchor (the diamond
+   * in the middle of a shape) first, then the inside of a shape. -1 when
+   * there is none. */
+  function hitShape(px, py) {
+    const glyph = currentGlyph();
+    if (!glyph) return -1;
+    let best = -1;
+    let bestD = SHAPE_HIT_PX;
+    for (let c = glyph.contours.length - 1; c >= 0; c--) {
+      const a = Curve.anchorOf(glyph.contours[c]);
+      if (!a) continue;
+      const p = mapUnit(a.x, a.y);
+      const d = Math.hypot(px - p.x, py - p.y);
+      if (d <= bestD) {
+        bestD = d;
+        best = c;
+      }
+    }
+    if (best >= 0) return best;
+    return hitContour(px, py);
+  }
+
   // ---- centre desk: canvas ----
 
   function traceContour(ctx, nodes, map) {
@@ -3536,6 +3758,13 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
 
+    // One CSS pixel lines land on whole device pixels: crisp on 1x and 2x
+    // screens alike (Build 23 hi-res scaling).
+    const crisp = function (v) {
+      const w = Math.max(1, Math.round(dpr));
+      return (Math.round(v * dpr) + (w % 2 ? 0.5 : 0)) / dpr;
+    };
+
     const col = theme();
     const font = state.font;
     const VIEW = viewBox();
@@ -3571,6 +3800,35 @@
     roundRect(ctx, left, top, boxW, boxH, 12);
     ctx.clip();
 
+    // Grid reference: a faint font-unit grid behind the outlines (View › Grid reference).
+    if (state.showGrid) {
+      const grid = View.gridStep(font.unitsPerEm || 1000);
+      const cellPx = grid.step * scale;
+      const majorPx = grid.major * scale;
+      const drawGrid = function (step, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = col.line;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        for (let gx = Math.ceil(VIEW.xMin / step) * step; gx <= VIEW.xMax; gx += step) {
+          const px = crisp(X(gx));
+          ctx.moveTo(px, top);
+          ctx.lineTo(px, top + boxH);
+        }
+        for (let gy = Math.ceil(VIEW.yMin / step) * step; gy <= VIEW.yMax; gy += step) {
+          const py = crisp(Y(gy));
+          ctx.moveTo(left, py);
+          ctx.lineTo(left + boxW, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+      if (cellPx >= 9) drawGrid(grid.step, 0.4);
+      if (majorPx >= 6) drawGrid(grid.major, 0.85);
+    }
+
     // Horizontal metric lines.
     const rows = [
       ['Ascender', font.ascender, false],
@@ -3585,12 +3843,13 @@
     ctx.textAlign = 'right';
     for (const row of rows) {
       const ly = Y(row[1]);
+      const lyc = crisp(ly);
       ctx.beginPath();
       ctx.setLineDash(row[2] ? [] : [4, 4]);
       ctx.strokeStyle = row[2] ? col.fg : col.line;
       ctx.lineWidth = row[2] ? 1.25 : 1;
-      ctx.moveTo(left + 12, Math.round(ly) + 0.5);
-      ctx.lineTo(lineEnd, Math.round(ly) + 0.5);
+      ctx.moveTo(left + 12, lyc);
+      ctx.lineTo(lineEnd, lyc);
       ctx.stroke();
       ctx.fillStyle = col.muted;
       ctx.fillText(row[0] + ' ' + row[1], left + boxW - 8, ly);
@@ -3602,12 +3861,12 @@
     ctx.setLineDash([4, 4]);
     ctx.strokeStyle = col.line;
     ctx.beginPath();
-    ctx.moveTo(Math.round(X(0)) + 0.5, vTop);
-    ctx.lineTo(Math.round(X(0)) + 0.5, vBottom);
+    ctx.moveTo(crisp(X(0)), vTop);
+    ctx.lineTo(crisp(X(0)), vBottom);
     ctx.stroke();
 
     if (glyph) {
-      const ax = Math.round(X(glyph.advance)) + 0.5;
+      const ax = crisp(X(glyph.advance));
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = col.accent;
       ctx.beginPath();
@@ -3666,6 +3925,36 @@
       ctx.restore();
     }
 
+    // Built-in reference font: a faint ghost of the picked character behind
+    // the outlines (Default fonts… › Reference).
+    if (glyph && ref.sfnt) {
+      const k = (font.unitsPerEm || 1000) / (ref.sfnt.unitsPerEm || 1000);
+      const rgid = ref.sfnt.hasCp(state.picked) ? ref.sfnt.gidForCp(state.picked) : 0;
+      const rcontours = rgid ? ref.sfnt.contours(rgid) : [];
+      if (rcontours.length) {
+        const rmap = function (u, v) { return map(u * k, v * k); };
+        ctx.save();
+        ctx.beginPath();
+        for (const nodes of rcontours) traceContour(ctx, nodes, rmap);
+        ctx.fillStyle = col.accent;
+        ctx.globalAlpha = 0.16;
+        ctx.fill('nonzero');
+        ctx.globalAlpha = 0.75;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = col.accent;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        ctx.restore();
+        ctx.save();
+        ctx.fillStyle = col.accent;
+        ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Reference: ' + Builtin.label(ref.entry), left + 12, top + 10);
+        ctx.restore();
+      }
+    }
+
     // The outlines of the glyph.
     if (glyph && glyph.contours.length) {
       ctx.save();
@@ -3676,6 +3965,22 @@
       ctx.strokeStyle = col.fg;
       ctx.lineWidth = 1.25;
       ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // The picked shape: a soft accent wash and a dashed outline around it.
+    if (glyph && state.selectedShape != null && glyph.contours[state.selectedShape]) {
+      ctx.save();
+      ctx.beginPath();
+      traceContour(ctx, glyph.contours[state.selectedShape], map);
+      ctx.fillStyle = col.accent;
+      ctx.globalAlpha = 0.12;
+      ctx.fill('nonzero');
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([6, 3]);
+      ctx.strokeStyle = col.accent;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.restore();
     }
@@ -3792,6 +4097,31 @@
       ctx.restore();
     }
 
+    // Shape anchors: one diamond in the middle of each outline; drag it (or
+    // the inside of the shape) in the Select tool to move the whole shape.
+    if (glyph && state.tool === 'select') {
+      for (let c = 0; c < glyph.contours.length; c++) {
+        const a = Curve.anchorOf(glyph.contours[c]);
+        if (!a) continue;
+        const p = map(a.x, a.y);
+        const pickedShape = state.selectedShape === c;
+        const r = pickedShape ? 6.5 : 5;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - r);
+        ctx.lineTo(p.x + r, p.y);
+        ctx.lineTo(p.x, p.y + r);
+        ctx.lineTo(p.x - r, p.y);
+        ctx.closePath();
+        ctx.fillStyle = pickedShape ? col.accent : col.paper;
+        ctx.strokeStyle = col.accent;
+        ctx.lineWidth = 1.5;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // Points of every outline. A point that rests exactly on a metric line
     // gets a soft halo; the first point of each outline has a small dot.
     if (glyph) {
@@ -3851,7 +4181,7 @@
       ctx.fillStyle = col.accent;
       ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
       if (snapGuides.guideX) {
-        const gx = Math.round(X(snapGuides.guideX.value)) + 0.5;
+        const gx = crisp(X(snapGuides.guideX.value));
         ctx.beginPath();
         ctx.moveTo(gx, vTop);
         ctx.lineTo(gx, vBottom);
@@ -3863,7 +4193,7 @@
         ctx.fillText(label, right ? gx - 6 : gx + 6, top + 28);
       }
       if (snapGuides.guideY) {
-        const gy = Math.round(Y(snapGuides.guideY.value)) + 0.5;
+        const gy = crisp(Y(snapGuides.guideY.value));
         ctx.beginPath();
         ctx.moveTo(left + 12, gy);
         ctx.lineTo(lineEnd, gy);
@@ -3917,6 +4247,8 @@
     leavePen();
     state.tool = name;
     state.selected = null;
+    state.selectedShape = null;
+    syncOutlinePick();
     hover = null;
     gesture = null;
     updateRibbon();
@@ -3955,11 +4287,32 @@
       const hit = hitNode(pt.px, pt.py);
       if (hit) {
         state.selected = hit;
+        state.selectedShape = hit.contour;
         gesture = { kind: 'node', contour: hit.contour, node: hit.node, before: Model.serializeFont(state.font) };
         capturePointer(canvas, e);
       } else {
-        state.selected = null;
+        const shapeHit = hitShape(pt.px, pt.py);
+        if (shapeHit >= 0) {
+          state.selected = null;
+          state.selectedShape = shapeHit;
+          gesture = {
+            kind: 'shape',
+            move: true,
+            contour: shapeHit,
+            startX: pt.x,
+            startY: pt.y,
+            dx: 0,
+            dy: 0,
+            nodes: glyph.contours[shapeHit].map(function (n) { return { x: n.x, y: n.y, on: n.on !== false }; }),
+            before: Model.serializeFont(state.font)
+          };
+          capturePointer(canvas, e);
+        } else {
+          state.selected = null;
+          state.selectedShape = null;
+        }
       }
+      syncOutlinePick();
       drawGlyphCanvas();
       return;
     }
@@ -4189,9 +4542,46 @@
         const node = contour && contour[gesture.node];
         if (node) {
           const res = snapNode(glyph, gesture.contour, gesture.node, pt.x, pt.y, e.altKey || e.ctrlKey || e.metaKey);
-          node.x = clamp(res ? res.x : pt.x, -Model.LIMITS.coordinate, Model.LIMITS.coordinate);
-          node.y = clamp(res ? res.y : pt.y, -Model.LIMITS.coordinate, Model.LIMITS.coordinate);
+          const lim = Model.LIMITS.coordinate;
+          const tx = clamp(res ? res.x : pt.x, -lim, lim);
+          const ty = clamp(res ? res.y : pt.y, -lim, lim);
+          // movePoint: a smooth point takes its handles along; a handle
+          // keeps its smooth anchor's other handle opposite.
+          const next = Curve.movePoint(contour, gesture.node, tx, ty);
+          for (const n of next) {
+            n.x = clamp(n.x, -lim, lim);
+            n.y = clamp(n.y, -lim, lim);
+          }
+          glyph.contours[gesture.contour] = next;
           snapGuides = snapGuideOf(res);
+        }
+        requestDraw();
+      } else if (gesture.kind === 'shape') {
+        gesture.x1 = pt.x;
+        gesture.y1 = pt.y;
+        const nodes = gesture.move ? glyph.contours[gesture.contour] : null;
+        if (nodes) {
+          const lim = Model.LIMITS.coordinate;
+          let dx = Math.round(pt.x - gesture.startX);
+          let dy = Math.round(pt.y - gesture.startY);
+          let xLo = -Infinity;
+          let xHi = Infinity;
+          let yLo = -Infinity;
+          let yHi = Infinity;
+          for (const n of gesture.nodes) {
+            xLo = Math.max(xLo, -lim - n.x);
+            xHi = Math.min(xHi, lim - n.x);
+            yLo = Math.max(yLo, -lim - n.y);
+            yHi = Math.min(yHi, lim - n.y);
+          }
+          dx = clamp(dx, xLo, xHi);
+          dy = clamp(dy, yLo, yHi);
+          nodes.forEach(function (n, i) {
+            n.x = gesture.nodes[i].x + dx;
+            n.y = gesture.nodes[i].y + dy;
+          });
+          gesture.dx = dx;
+          gesture.dy = dy;
         }
         requestDraw();
       } else if (gesture.kind === 'pen') {
@@ -4205,10 +4595,6 @@
         } else {
           snapGuides = null;
         }
-        requestDraw();
-      } else if (gesture.kind === 'shape') {
-        gesture.x1 = pt.x;
-        gesture.y1 = pt.y;
         requestDraw();
       }
       return;
@@ -4247,6 +4633,13 @@
       return;
     }
 
+    if (g.kind === 'shape' && g.move) {
+      const changed = Model.serializeFont(state.font) !== g.before;
+      commitGesture(g.before);
+      if (changed) flash('Moved shape ' + (g.contour + 1) + ' by ' + g.dx + ', ' + g.dy + '. Drag a point to tweak it, or a shape anchor to move the shape.');
+      return;
+    }
+
     if (g.kind === 'pen') {
       if (g.moved && g.ctrl) {
         const contour = glyph.contours[g.contour];
@@ -4277,7 +4670,7 @@
   }
 
   function closeActiveContour() {
-    if (state.tool !== 'pen' || state.active == null) return;
+    if ((state.tool !== 'pen' && state.tool !== 'curve') || state.active == null) return;
     const glyph = currentGlyph();
     const contour = glyph && glyph.contours[state.active];
     if (!contour || contour.length < 2) {
@@ -4359,6 +4752,7 @@
     }
     $('insp-shapes').textContent = shapes;
     $('insp-bearings').textContent = bearings;
+    if (state.selectedShape != null && (!glyph || state.selectedShape >= glyph.contours.length)) state.selectedShape = null;
     updatePathButtons(glyph);
     renderOutlines(glyph);
     updateCap();
@@ -4467,20 +4861,36 @@
       if (hint) hint.hidden = true;
       return;
     }
-    if (hint) hint.hidden = false;
+    if (hint) {
+      hint.hidden = false;
+      hint.textContent = 'Each outline shows its direction. Click an outline to pick the shape on the canvas; drag the anchor (the diamond) or the inside of a shape to move it.';
+    }
     glyph.contours.forEach(function (nodes, i) {
       const dir = Clean.directionOf(nodes);
       const row = document.createElement('div');
-      row.className = 'outline-row';
-      const info = document.createElement('span');
-      info.className = 'outline-info';
+      row.className = 'outline-row' + (state.selectedShape === i ? ' picked' : '');
+      row.dataset.contour = String(i);
+      const info = document.createElement('button');
+      info.type = 'button';
+      info.className = 'outline-pick';
+      info.title = 'Pick shape ' + (i + 1) + ' on the canvas';
+      info.setAttribute('aria-pressed', state.selectedShape === i ? 'true' : 'false');
       const title = document.createElement('b');
+      title.className = 'outline-info-title';
       title.textContent = '#' + (i + 1) + ' · ' + nodes.length + (nodes.length === 1 ? ' point' : ' points');
       const meta = document.createElement('span');
       meta.className = 'outline-meta';
-      meta.textContent = dir === 'cw' ? 'Clockwise' : dir === 'ccw' ? 'Counter-clockwise' : 'Line';
+      const metaBase = dir === 'cw' ? 'Clockwise' : dir === 'ccw' ? 'Counter-clockwise' : 'Line';
+      meta.dataset.base = metaBase;
+      meta.textContent = metaBase + (state.selectedShape === i ? ' · picked' : '');
       info.appendChild(title);
       info.appendChild(meta);
+      info.addEventListener('click', function () {
+        state.selected = null;
+        state.selectedShape = state.selectedShape === i ? null : i;
+        syncOutlinePick();
+        drawGlyphCanvas();
+      });
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn outline-rev';
@@ -4490,6 +4900,18 @@
       row.appendChild(info);
       row.appendChild(btn);
       host.appendChild(row);
+    });
+  }
+
+  /* The picked shape row in the Outlines list follows the canvas pick. */
+  function syncOutlinePick() {
+    document.querySelectorAll('#outline-list .outline-row').forEach(function (row) {
+      const on = row.dataset.contour !== undefined && Number(row.dataset.contour) === state.selectedShape;
+      row.classList.toggle('picked', on);
+      const pick = row.querySelector('.outline-pick');
+      if (pick) pick.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const meta = row.querySelector('.outline-meta');
+      if (meta) meta.textContent = on ? meta.dataset.base + ' · picked' : meta.dataset.base;
     });
   }
 
@@ -5030,6 +5452,12 @@
       cps = new Set(state.source.codepoints());
       metrics = sourceMetrics(state.source);
       upm = state.source.unitsPerEm || 1000;
+    } else if (lane.kind === 'builtin') {
+      bytes = await Builtin.load(lane.builtinId);
+      const parsed = builtinParsed(lane.builtinId, bytes);
+      cps = new Set(parsed.codepoints());
+      metrics = sourceMetrics(parsed);
+      upm = parsed.unitsPerEm || 1000;
     } else {
       const parsed = Model.parseFont(lane.entry.text);
       if (!parsed) throw new Error('the backup ' + Backup.label(lane.entry) + ' could not be read');
@@ -5295,7 +5723,7 @@
 
   const pair = { lanes: [], heading: '', body: '', headingText: null, bodyText: null, titleSize: 40, bodySize: 18, faces: [], families: [], key: '', counter: 0, token: 0 };
 
-  function fontLanes() {
+  function fontLanes(includeBuiltin) {
     const font = state.font;
     const src = state.source;
     const srcCat = src ? Category.classify({ family: src.family, panose: src.panose, familyClass: src.familyClass, codepages: src.codepages, unicode: src.unicode }).id : '';
@@ -5317,6 +5745,17 @@
     backups.slice(0, 3).forEach(function (b) {
       lanes.push({ id: 'backup:' + b.id, kind: 'backup', entry: b, cat: '', family: b.family || 'Untitled font', style: b.style || 'Regular', label: Backup.label(b) + ' \u00b7 backup ' + backupWhen(b.at), short: Backup.label(b).split(' \u00b7 ').join(' ') });
     });
+    // Build 23: the built-in default fonts join the QuickLook list for trials.
+    if (includeBuiltin && typeof Builtin !== 'undefined') {
+      Builtin.FONTS.forEach(function (entry) {
+        lanes.push({
+          id: 'builtin:' + entry.id, kind: 'builtin', builtinId: entry.id, cat: '',
+          family: entry.family, style: entry.style,
+          label: Builtin.label(entry) + ' \u00b7 default font (built in)',
+          short: Builtin.label(entry)
+        });
+      });
+    }
     return lanes;
   }
 
@@ -5760,7 +6199,7 @@
   }
 
   function openQuickLook() {
-    ql.lanes = fontLanes();
+    ql.lanes = fontLanes(true);
     ql.cur = QuickLook.ensure(ql.lanes, ql.cur);
     if (ql.text === null) ql.text = preview.text || defaultSample();
     ql.text = QuickLook.cleanSample(ql.text);
@@ -7177,6 +7616,11 @@
   $('send-btn').addEventListener('click', openSend);
   $('start-open').addEventListener('click', function () { startFrom('open'); });
   $('start-craft').addEventListener('click', function () { startFrom('craft'); });
+  $('start-defaults').addEventListener('click', function () {
+    closeStartScreen();
+    openDefaults();
+  });
+  $('defaults-close').addEventListener('click', function () { $('defaults-dialog').close(); });
   $('start-close').addEventListener('click', closeStartScreen);
   $('send-close').addEventListener('click', closeSend);
   $('send-copy-path').addEventListener('click', function () { copyText($('send-store-path').textContent, 'store path'); });
@@ -7514,6 +7958,7 @@
       return;
     }
     if (key === 'f') { fitView(); return; }
+    if (key === 'g') { toggleGrid(); return; }
     if (key === 'v') setTool('select');
     else if (key === 'p') setTool('pen');
     else if (key === 'c') setTool(e.shiftKey ? 'convert' : 'curve');
@@ -7524,7 +7969,12 @@
     else if (key === 'enter') closeActiveContour();
     else if (key === 'escape') {
       if (state.active != null) cancelActiveContour();
-      else if (state.selected) { state.selected = null; drawGlyphCanvas(); }
+      else if (state.selected || state.selectedShape != null) {
+        state.selected = null;
+        state.selectedShape = null;
+        syncOutlinePick();
+        drawGlyphCanvas();
+      }
     } else if (key === 'delete' || key === 'backspace') {
       e.preventDefault();
       deleteSelectedNode();
@@ -7543,10 +7993,32 @@
   });
 
   let raf = 0;
-  window.addEventListener('resize', function () {
+  const redrawSoon = function () {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(drawGlyphCanvas);
-  });
+  };
+  window.addEventListener('resize', redrawSoon);
+
+  // Build 23 hi-res scaling: redraw at the new pixel density when the window
+  // moves to another screen or the browser zoom changes, and when the canvas
+  // frame changes size (side panels, dialogs).
+  if (window.matchMedia) {
+    let dprQuery = null;
+    const onDprChange = function () {
+      watchDpr();
+      redrawSoon();
+    };
+    const watchDpr = function () {
+      if (dprQuery && dprQuery.removeEventListener) dprQuery.removeEventListener('change', onDprChange);
+      dprQuery = window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
+      if (dprQuery.addEventListener) dprQuery.addEventListener('change', onDprChange);
+    };
+    watchDpr();
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    const frameEl = $('frame');
+    if (frameEl) new ResizeObserver(redrawSoon).observe(frameEl);
+  }
 
   if (window.matchMedia) {
     const dark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -7565,11 +8037,13 @@
 
   buildMenubar();
   const hadSaved = loadSaved();
+  syncMenuChecks();
   loadLibraryPrefs();
   loadBackups();
   loadOrganize();
   loadAppFont();
   loadTheme();
+  if (state.refFont) setReference(state.refFont);
   $('cell-size').value = String(state.gridCols);
   setTab(state.tab);
   renderCraftPanel();

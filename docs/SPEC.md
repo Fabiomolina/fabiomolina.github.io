@@ -978,6 +978,26 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     become two quadratic segments) and kerning; glyphs without a Unicode
     value and components are skipped and counted.
 
+39. ✓ **Direct editing, grid, hi-res canvas and built-in fonts (Build 23):** in
+    Select, a click picks a point or a shape (its inside or the diamond anchor
+    at the centre of its bounding box); a picked shape shows an accent wash,
+    a dashed outline and a `picked` Outlines row, and dragging its anchor or
+    inside moves every point of it in one undo step. A smooth on-curve point
+    takes both handles with it when dragged; a handle of a smooth point turns
+    its opposite handle around the anchor and keeps that handle's length;
+    corners move alone. View › Grid reference (`G`) shows a faint font-unit
+    grid behind the outlines: `View.gridStep` gives 16 to 32 rows in the em
+    (50 units for 1000 upm, 128 for 2048) and a strong line every 4 steps;
+    the setting is saved (`grid`). The canvas backing store is CSS size ×
+    devicePixelRatio (up to 3×), 1 px lines snap to whole device pixels and
+    the canvas redraws on a pixel density or frame size change. File ›
+    Default fonts… lists the built-in Hack styles (Regular, Bold, Italic,
+    Bold Italic; TrueType, 2048 upm; MIT; `source-foundry/Hack` at `a737c12`;
+    bytes in `js/builtin/`, loaded on demand, no network link): **Load**
+    imports one as an editable project, **Reference** draws a faint ghost of
+    the picked character behind the canvas (saved as `ref`), and **Try**
+    opens QuickLook on the font; QuickLook lists the built-in fonts too.
+
 ## 6. Export
 
 - **UFO package (Build 22, built):** `js/ufo.js` writes the plists and

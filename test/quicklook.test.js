@@ -24,7 +24,7 @@ test('quicklook: the defaults, limits and presets', function () {
   assert.equal(Q.matchPreset('my own text'), '');
   assert.equal(Q.matchPreset(''), '');
   assert.equal(Q.matchPreset(null), '');
-  assert.deepEqual(Q.KINDS, { project: 'This project', source: 'Source font', backup: 'Backup' });
+  assert.deepEqual(Q.KINDS, { project: 'This project', source: 'Source font', backup: 'Backup', builtin: 'Default font (built in)' });
 });
 
 test('clampSize: 16 to 96 px, whole pixels, 44 for a bad value', function () {

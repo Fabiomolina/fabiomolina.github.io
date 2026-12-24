@@ -7,7 +7,7 @@
 <meta name="description" content="FontCraft is an offline font studio in the browser: import TTF and OTF fonts, edit vector outlines, and export real TrueType fonts.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c2185b'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23fff'%3EA%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/fontcraft.css?v=21">
+<link rel="stylesheet" href="css/fontcraft.css?v=22">
 </head>
 <body>
 <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true"><div class="drop-box">Drop a font or a FontCraft project to open it</div></div>
@@ -24,7 +24,7 @@
     <div class="top-actions">
       <button class="btn top-cmd" type="button" id="palette-btn" title="Command palette (Ctrl+K): type to find and run any command or theme">Commands <kbd>Ctrl K</kbd></button>
       <span class="pill" title="The project stays in this browser">Offline</span>
-      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 23</span></span>
+      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 24</span></span>
     </div>
   </header>
 
@@ -220,7 +220,7 @@
       <button class="zbtn" type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
       <button class="zbtn zfit" type="button" id="zoom-fit" title="Fit the glyph box on screen (F)" aria-label="Fit the glyph box on screen">Fit</button>
     </div>
-    <span id="status-build">Build 22</span>
+    <span id="status-build">Build 23</span>
   </footer>
 </div>
 
@@ -236,6 +236,8 @@
         <tr><td><kbd>Enter</kbd></td><td>Close the shape you are drawing</td></tr>
         <tr><td><kbd>Esc</kbd></td><td>Drop the shape you are drawing, or clear the picked point</td></tr>
         <tr><td><kbd>Del</kbd> / <kbd>Backspace</kbd></td><td>Remove the picked point</td></tr>
+        <tr><td>Drag a shape or its anchor</td><td>Select moves the whole shape (the diamond in the middle of a shape is its anchor); drag a smooth point and its handles follow</td></tr>
+        <tr><td><kbd>G</kbd></td><td>Show or hide the grid reference</td></tr>
         <tr><td>Double-click a cell</td><td>Copy its character (right-click a cell copies character, code point, HTML entity or glyph name)</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Redo</td></tr>
@@ -261,7 +263,7 @@
   <form method="dialog">
     <h2 id="about-title">FontCraft</h2>
     <p class="hint">An offline font studio and creation tool. Import <code>.ttf</code>, <code>.otf</code>, <code>.ttc</code> and <code>.otc</code> collections, <code>.woff</code> and <code>.woff2</code> fonts, draw outlines with the Pen, Curve and point tools, trace a picture into outlines, set spacing and kerning by eye (with auto-spacing help), preview the font in words and at sizes, export <code>.ttf</code>, <code>.woff</code> and <code>.woff2</code> fonts with OpenType <code>GPOS</code> kerning, and send it to the Craft Fonts store. Like ZFontManager, it has a command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>), a specimen sheet PNG export, a character map, and an accent colour and interface font for the chosen theme; it also keeps <b>tags</b>, a <b>favorite</b> star and <b>notes</b> on each font family with Export and Import of that data, compares two to four fonts side by side, and copies a font name from Font properties. Like Font Manager, it sorts this font into <b>Categories</b> (Weight, Width, Slant, Spacing), lists its metadata in <b>Font properties</b>, names the <b>licence type</b>, shows the extra facts of an imported font (copyright, description, vendor, URLs, embedding, family kind), and filters and searches the character map by language, character, code point or glyph name. Like Typestash, it has <b>preview presets</b> with script samples, a <b>Scripts</b> coverage list, and glyph details in the character map. Like FontWizard, it keeps <b>Backups</b> of the project, runs preflight <b>Checks</b> before export, and copies characters from the source font into the project. The <b>Library…</b> dialog lists the fonts and emoji packs of the FontLib library (used by the FontCraft app for Android) with previews and downloads; a font opens for editing. The project stays in this browser.</p>
-    <p class="about-build" id="about-build">Build 22</p>
+    <p class="about-build" id="about-build">Build 23</p>
     <p class="hint">Fonts for the Craft apps live in <code>xoxide101/craft-fonts</code>. The plan is in <code>docs/SPEC.md</code>.</p>
     <menu><button class="btn" value="close">Close</button></menu>
   </form>
@@ -391,6 +393,7 @@
     <button class="btn" type="button" id="start-open">Open a project or font file…</button>
     <button class="btn" type="button" id="start-craft">Import from Craft Fonts…</button>
     <button class="btn" type="button" id="start-library">Browse the font library…</button>
+    <button class="btn" type="button" id="start-defaults">Default fonts…</button>
   </div>
   <h3 class="sp-h">How to make a first font</h3>
   <ol class="start-steps">
@@ -400,6 +403,14 @@
     <li>Use <b>Export</b> (TTF, WOFF, WOFF2) or <b>Send to Craft Fonts…</b> when it is ready.</li>
   </ol>
   <menu><button class="btn" type="button" id="start-close">Close</button></menu>
+</dialog>
+
+<dialog class="dialog dialog-wide" id="defaults-dialog" aria-labelledby="defaults-title">
+  <h2 id="defaults-title">Default fonts</h2>
+  <p class="hint">These fonts are built into FontCraft: no network link is needed. <b>Load</b> opens one as an editable project; edit the glyphs and export it. <b>Reference</b> shows a faint ghost of the picked character behind the canvas, to trace and compare. <b>Try</b> opens QuickLook with the font and your sample text.</p>
+  <div class="defaults-list" id="defaults-list"></div>
+  <p class="hint" id="defaults-source"></p>
+  <menu><button class="btn" type="button" id="defaults-close">Close</button></menu>
 </dialog>
 
 <dialog class="dialog dialog-wide" id="send-dialog" aria-labelledby="send-title">
@@ -732,10 +743,10 @@
 <script src="js/ttf.js?v=8"></script>
 <script src="js/vendor/craft-polyclip.js?v=3"></script>
 <script src="js/vector.js?v=5"></script>
-<script src="js/curve.js?v=11"></script>
+<script src="js/curve.js?v=12"></script>
 <script src="js/trace.js?v=5"></script>
 <script src="js/craft-fonts.js?v=3"></script>
-<script src="js/view.js?v=4"></script>
+<script src="js/view.js?v=5"></script>
 <script src="js/vendor/brotli-encode.js?v=8"></script>
 <script src="js/woff.js?v=8"></script>
 <script src="js/spacing.js?v=8"></script>
@@ -760,10 +771,11 @@
 <script src="js/compare.js?v=19"></script>
 <script src="js/pairing.js?v=19"></script>
 <script src="js/appfont.js?v=20"></script>
-<script src="js/quicklook.js?v=21"></script>
+<script src="js/quicklook.js?v=22"></script>
 <script src="js/ufo.js?v=22"></script>
 <script src="js/category.js?v=18"></script>
 <script src="js/collection.js?v=18"></script>
-<script src="js/app.js?v=24"></script>
+<script src="js/builtin.js?v=23"></script>
+<script src="js/app.js?v=25"></script>
 </body>
 </html>

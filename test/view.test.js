@@ -85,3 +85,24 @@ test('panBy moves the paper with a drag and against a wheel scroll', () => {
   // Wheel scroll down: the paper moves up, so pan.y falls.
   assert.deepEqual(View.panBy({ x: 0, y: 0 }, 0, -30, 2), { x: 0, y: -15 });
 });
+
+// Build 23: the grid reference of the canvas (font units).
+test('gridStep: a step that gives 16 to 32 rows in the em, major every 4 steps', () => {
+  assert.deepEqual(View.gridStep(1000), { step: 50, major: 200 });
+  assert.deepEqual(View.gridStep(2048), { step: 128, major: 512 });
+  assert.deepEqual(View.gridStep(1024), { step: 64, major: 256 });
+  assert.deepEqual(View.gridStep(4096), { step: 256, major: 1024 });
+  assert.deepEqual(View.gridStep(600), { step: 32, major: 128 });
+  assert.deepEqual(View.gridStep(1250), { step: 64, major: 256 });
+  // No step in the list fits a tiny em: about em / 16.
+  assert.deepEqual(View.gridStep(16), { step: 1, major: 4 });
+  // A missing or bad em falls back to 1000.
+  assert.deepEqual(View.gridStep(0), { step: 50, major: 200 });
+  assert.deepEqual(View.gridStep(NaN), { step: 50, major: 200 });
+  for (const upm of [256, 500, 1000, 1024, 2048, 4096]) {
+    const g = View.gridStep(upm);
+    const rows = upm / g.step;
+    assert.ok(rows >= 16 && rows <= 32, upm + ' gives ' + rows + ' rows');
+    assert.equal(g.major, g.step * 4);
+  }
+});

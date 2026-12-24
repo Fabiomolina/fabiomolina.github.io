@@ -225,6 +225,15 @@ A contour is the model's closed list of nodes `{ x, y, on }`.
   (each outline reversed, so outer shapes stay clockwise).
 - `rotateQuarter(contours, turns, cx, cy)`, `translate(contours, dx, dy)`.
 - `countNodes(contours)` → `{ nodes, anchors }`.
+- `anchorOf(nodes)` → `{ x, y }`: the centre of the bounding box of one
+  outline in whole font units (the shape anchor of the Select tool), or null
+  for an empty outline (Build 23).
+- `movePoint(nodes, index, x, y)` → a new node list (Build 23): moves one
+  point as a designer expects. An on-curve point between two off-curve
+  handles takes both handles with it; a corner moves alone. An off-curve
+  handle whose own on-curve anchor (the first on-curve point before it) is
+  smooth stays opposite its other handle: that handle turns around the anchor
+  and keeps its length. A bad index gives a copy of the list.
 - `handleOf(nodes, index)` → `{ index, anchorIndex, anchor, point, angle, length }`
   for an off-curve control point (the anchor is the nearest on-curve point
   before it in the contour, wrapping around; angle in degrees,
@@ -285,6 +294,29 @@ To move the catalog to a newer commit of `craft-fonts`, edit `commit`, the
 `file` and content fields together (the tests check the shape, the seven
 entries and that the URL base is pinned).
 
+## `js/builtin.js`
+
+The built-in default fonts (Build 23): real TrueType files inside the app, so
+Load, Reference and QuickLook trials work without a network link. The bytes
+are base64 in `js/builtin/<id>.js` (one classic script per style, loaded on
+demand; they fill `globalThis.FontCraftBuiltinData[id]`). Browser global
+`window.FontCraftBuiltin`; Node `require('./js/builtin.js')`.
+
+- `SOURCE` — `{ repo: 'source-foundry/Hack', commit, url, licence: 'MIT',
+  copyright: 'Copyright 2018 Source Foundry Authors' }`.
+- `FONTS` — 4 entries `{ id, family, style, file, fileBase, bytes, sha256 }`:
+  `hack-regular`, `hack-bold`, `hack-italic`, `hack-bolditalic` (Hack; TrueType,
+  2048 upm, 1,573 to 1,655 glyphs). `file` is the data script, `fileBase` the
+  source name after Load.
+- `find(id)` → the entry, or null; `label(entry)` → `'Hack Regular'` ('' for
+  null).
+- `decode(base64)` → `Uint8Array` (works in the browser and in Node).
+- `load(id)` → `Promise<Uint8Array>`: resolves from the loaded data, else a
+  script tag loads `entry.file` (Node requires the data script); rejects for an
+  unknown id or a script error.
+- `loadSync(id)` → `Uint8Array` now (Node requires the data script; throws for
+  an unknown id or missing data).
+
 ## `js/view.js`
 
 The canvas view math used by the studio: the glyph box is laid out on the
@@ -298,6 +330,10 @@ units (0, 0 = centred).
 - `zoomStep(zoom, direction)` → one 25% step in (`direction >= 0`) or out.
 - `zoomWheel(zoom, zoomIn)` → one wheel step ×1.25 or ÷1.25.
 - `percent(zoom)` → `'125%'` text for the bottom bar.
+- `gridStep(unitsPerEm)` → `{ step, major }` (Build 23): the grid reference of
+  the canvas, a step that gives 16 to 32 rows in the em (50 for 1000 upm,
+  128 for 2048, 64 for 1024, 256 for 4096; about em / 16 for an unusual em or
+  a bad value) and `major` = 4 steps.
 - `layout(box, cssW, cssH, zoom, pan, pad)` → `{ scale, originX,
   baselineY, left, top, width, height }`: the draw scale, the screen position
   of font unit (0, 0), and the paper rectangle in CSS pixels.
@@ -917,7 +953,8 @@ closed source, the README and i18n texts are read). Browser global
 - `PRESETS` — `{ id, name, text }`: `handgloves`, `pangram`, `numbers`,
   `capitals`, `kana`.
 - `KINDS` — the source names of a lane kind: `{ project: 'This project',
-  source: 'Source font', backup: 'Backup' }`.
+  source: 'Source font', backup: 'Backup', builtin: 'Default font (built in)' }`
+  (`builtin` is the Build 23 kind of the built-in default font lanes).
 - `clampSize(value)` → whole px from 16 to 96, 44 for a bad value.
 - `cleanSample(text)` → one trimmed line of at most 120 characters;
   `SAMPLE` when empty.

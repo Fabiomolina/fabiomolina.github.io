@@ -63,6 +63,24 @@
     };
   }
 
+  /* A grid reference for a font: lines every `step` font units, with a
+   * stronger line every `major` units. The step gives 16 to 32 rows in the
+   * em: 50 units for 1000 upm (major 200), 128 for 2048 upm (major 512), 64
+   * for 1024 upm, 256 for 4096 upm. A font with an unusual em gets a step of
+   * about em / 16. Returns { step, major }. */
+  const GRID_STEPS = [10, 20, 25, 32, 40, 50, 64, 100, 128, 160, 200, 250, 256, 320, 400, 500, 512, 640, 1000, 1024, 1280, 2048, 4096];
+
+  function gridStep(unitsPerEm) {
+    const upm = Number.isFinite(unitsPerEm) && unitsPerEm > 0 ? unitsPerEm : 1000;
+    let step = 0;
+    for (const s of GRID_STEPS) {
+      const rows = upm / s;
+      if (rows >= 16 && rows <= 32) step = Math.max(step, s);
+    }
+    if (!step) step = Math.max(1, Math.round(upm / 16));
+    return { step: step, major: step * 4 };
+  }
+
   /* New pan so the font unit under screen point (px, py) stays under the
    * pointer when the view scale changes from `scale` to `nextScale`. */
   function panForZoom(pan, px, py, cssW, cssH, scale, nextScale) {
@@ -92,6 +110,7 @@
     zoomStep: zoomStep,
     zoomWheel: zoomWheel,
     percent: percent,
+    gridStep: gridStep,
     layout: layout,
     panForZoom: panForZoom,
     panBy: panBy

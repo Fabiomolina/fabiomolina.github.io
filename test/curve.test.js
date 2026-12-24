@@ -307,3 +307,74 @@ test('moveHandle sets a handle by angle and length around its anchor', () => {
   assert.equal(Curve.moveHandle(nodes, 1, NaN, 100), null);
   assert.equal(Curve.moveHandle(nodes, 1, 45, Infinity), null);
 });
+
+// Build 23: shape anchors and designer-style point moves.
+test('anchorOf: the centre of the bounding box of an outline', () => {
+  assert.deepEqual(Curve.anchorOf([{ x: 100, y: 0, on: true }, { x: 500, y: 0, on: true }, { x: 300, y: 700, on: true }]), { x: 300, y: 350 });
+  assert.deepEqual(Curve.anchorOf([{ x: -50, y: -10, on: false }, { x: 10, y: 40, on: true }]), { x: -20, y: 15 });
+  assert.deepEqual(Curve.anchorOf([{ x: 20, y: 30, on: true }]), { x: 20, y: 30 });
+  assert.equal(Curve.anchorOf([]), null);
+  assert.equal(Curve.anchorOf(null), null);
+});
+
+test('movePoint: a smooth on-curve point takes both handles along', () => {
+  const nodes = [
+    { x: 100, y: 0, on: true },
+    { x: 200, y: 50, on: false },
+    { x: 300, y: 0, on: true },
+    { x: 200, y: -50, on: false }
+  ];
+  const out = Curve.movePoint(nodes, 2, 320, 10);
+  assert.deepEqual(out[2], { x: 320, y: 10, on: true });
+  assert.deepEqual(out[1], { x: 220, y: 60, on: false });
+  assert.deepEqual(out[3], { x: 220, y: -40, on: false });
+  assert.deepEqual(nodes[2], { x: 300, y: 0, on: true }); // the input is not changed
+  // A corner (one neighbour on-curve) moves alone.
+  const corner = [
+    { x: 0, y: 0, on: true },
+    { x: 100, y: 0, on: false },
+    { x: 200, y: 0, on: true },
+    { x: 200, y: 200, on: true }
+  ];
+  const moved = Curve.movePoint(corner, 2, 230, 30);
+  assert.deepEqual(moved[2], { x: 230, y: 30, on: true });
+  assert.deepEqual(moved[1], { x: 100, y: 0, on: false });
+  // Bad index: a copy of the list.
+  const copy = Curve.movePoint(nodes, 9, 0, 0);
+  assert.deepEqual(copy, nodes);
+  assert.notEqual(copy, nodes);
+});
+
+test('movePoint: a handle keeps its smooth anchor smooth (opposite handle turns)', () => {
+  // P (index 0) is smooth: the handle before it (300, 0) and after it (500, 0)
+  // lie on one line, opposite sides.
+  const nodes = [
+    { x: 400, y: 0, on: true },
+    { x: 500, y: 0, on: false },
+    { x: 600, y: 100, on: true },
+    { x: 400, y: 300, on: false },
+    { x: 200, y: 100, on: true },
+    { x: 300, y: 0, on: false }
+  ];
+  // Drag the outgoing handle up: the incoming handle turns to stay opposite,
+  // with its length (100) kept.
+  const out = Curve.movePoint(nodes, 1, 520, 40);
+  assert.deepEqual(out[1], { x: 520, y: 40, on: false });
+  const h = out[5];
+  const dx = h.x - 400;
+  const dy = h.y - 0;
+  assert.ok(Math.abs(Math.hypot(dx, dy) - 100) < 1.5, 'length ' + Math.hypot(dx, dy));
+  // Cross product with the dragged handle is near zero and the dot is negative.
+  const cross = 120 * dy - 40 * dx;
+  assert.ok(Math.abs(cross) / (Math.hypot(120, 40) * Math.hypot(dx, dy)) < 0.01);
+  assert.ok(120 * dx + 40 * dy < 0);
+  // Other nodes stay where they are.
+  assert.deepEqual(out[0], nodes[0]);
+  assert.deepEqual(out[2], nodes[2]);
+
+  // A corner anchor keeps its other handle in place.
+  const corner = nodes.map((n, i) => i === 5 ? { x: 300, y: 80, on: false } : n);
+  const kept = Curve.movePoint(corner, 1, 520, 40);
+  assert.deepEqual(kept[1], { x: 520, y: 40, on: false });
+  assert.deepEqual(kept[5], { x: 300, y: 80, on: false });
+});

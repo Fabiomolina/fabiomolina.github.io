@@ -564,6 +564,89 @@
     return out;
   }
 
+  /* The anchor of one outline: the centre of its bounding box, in whole
+   * font units. It is the handle that picks and drags the whole shape.
+   * Returns null for an empty outline. */
+  function anchorOf(nodes) {
+    if (!Array.isArray(nodes) || !nodes.length) return null;
+    let xMin = Infinity;
+    let yMin = Infinity;
+    let xMax = -Infinity;
+    let yMax = -Infinity;
+    for (const n of nodes) {
+      if (n.x < xMin) xMin = n.x;
+      if (n.x > xMax) xMax = n.x;
+      if (n.y < yMin) yMin = n.y;
+      if (n.y > yMax) yMax = n.y;
+    }
+    return { x: round((xMin + xMax) / 2), y: round((yMin + yMax) / 2) };
+  }
+
+  /* Move one point to (x, y) the way a designer expects:
+   * - an on-curve point between two off-curve handles takes both handles with
+   *   it, so the curve near the point keeps its shape; a corner stays alone;
+   * - an off-curve handle whose own on-curve anchor (the first on-curve point
+   *   before it) is smooth stays opposite its other handle: that handle turns
+   *   around the anchor and keeps its length. A corner anchor leaves the other
+   *   handle where it is.
+   * x and y are whole font units. Returns a new node list; the caller clamps
+   * the result to the font limits. */
+  function movePoint(nodes, index, x, y) {
+    const n = nodes ? nodes.length : 0;
+    if (!n || index < 0 || index >= n) return (nodes || []).map(copyNode);
+    const out = nodes.map(copyNode);
+    const node = out[index];
+    const nx = round(x);
+    const ny = round(y);
+    const dx = nx - node.x;
+    const dy = ny - node.y;
+    if (node.on) {
+      node.x = nx;
+      node.y = ny;
+      if (n >= 3) {
+        const prev = out[(index - 1 + n) % n];
+        const next = out[(index + 1) % n];
+        if (!prev.on && !next.on) {
+          prev.x += dx;
+          prev.y += dy;
+          next.x += dx;
+          next.y += dy;
+        }
+      }
+      return out;
+    }
+    let owner = -1;
+    for (let k = 1; k < n; k++) {
+      const j = (index - k + n) % n;
+      if (out[j].on) { owner = j; break; }
+    }
+    if (owner < 0) return out;
+    const other = out[(owner - 1 + n) % n];
+    if (other === node || other.on) return out;
+    const a = out[owner];
+    // Was the anchor smooth before this move? Then the other handle lies on
+    // the same line, on the far side of the anchor.
+    const oldInX = node.x - a.x;
+    const oldInY = node.y - a.y;
+    const outX = other.x - a.x;
+    const outY = other.y - a.y;
+    const oldLen = Math.hypot(oldInX, oldInY);
+    const l2 = Math.hypot(outX, outY);
+    if (oldLen < 1e-6 || l2 < 1e-6) return out;
+    const cross = Math.abs(oldInX * outY - oldInY * outX) / (oldLen * l2);
+    const dot = oldInX * outX + oldInY * outY;
+    node.x = nx;
+    node.y = ny;
+    if (cross > 0.05 || dot >= 0) return out;
+    const inX = node.x - a.x;
+    const inY = node.y - a.y;
+    const l1 = Math.hypot(inX, inY);
+    if (l1 < 1e-6) return out;
+    other.x = round(a.x - (inX / l1) * l2);
+    other.y = round(a.y - (inY / l1) * l2);
+    return out;
+  }
+
   return {
     normalize: normalize,
     segments: segments,
@@ -583,6 +666,8 @@
     rotateQuarter: rotateQuarter,
     translate: translate,
     countNodes: countNodes,
+    anchorOf: anchorOf,
+    movePoint: movePoint,
     handleOf: handleOf,
     moveHandle: moveHandle
   };
