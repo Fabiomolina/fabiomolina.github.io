@@ -1501,7 +1501,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | 16 | `097d13a` | Font Manager metadata, licence and character map search tools from Font Manager (`FontManager/font-manager`): licence type and extra source font facts in Font properties (`js/fontinfo.js`, `js/sfnt.js`), and the Find field of the character map (`js/cmfind.js`); `build.json` revision 17, build 16. Tests 235 |
 | docs | `b088c5e` | Build 16 row, the Build 16 checks and the docs for the Font Manager metadata tools |
 | 17 | `fd60527` | ZFontManager organize and compare tools from ZFontManager (`TheHolyOneZ/ZFontManager`): tags, favorite star and notes with Export / Import data (`js/organize.js`), the compare view of two to four fonts (`js/compare.js`), and Copy buttons for the family and PostScript names in Font properties; `build.json` revision 18, build 17. Tests 251 |
-| docs | `PENDING` | Build 17 row, the Build 17 checks and the docs for the organizer and compare view |
+| docs | `15402f5` | Build 17 row, the Build 17 checks and the docs for the organizer and compare view |
 
 ## Docs index
 
