@@ -50,7 +50,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
 - The page still opens offline by double-click on `index.html` (classic
   scripts, no ES modules; no network calls on load). The first download of a
   Craft Fonts entry and the **Library…** dialog need a network link.
-- Module `?v=` marks: `js/app.js` at `?v=23` (bumped by the Build 22 fixes);
+- Module `?v=` marks: `js/app.js` at `?v=24` (bumped by the Build 22 fixes);
   `js/ufo.js`, `js/zip.js` at `?v=22`;
   `css/fontcraft.css`, `js/quicklook.js` at `?v=21`; `js/appfont.js` at
   `?v=20`; `js/compare.js`, `js/pairing.js` at `?v=19`; `js/category.js`,
@@ -70,7 +70,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
   - Tests: 319 pass (`test/ufo.test.js` 11 new; `test/zip.test.js` 7, 2 new).
   - Page: 38 scripts, 0 modules; `#build-rev` ` · 23`, `#status-build` and
     `#about-build` `Build 22`; `js/ufo.js?v=22`, `js/zip.js?v=22`,
-    `js/app.js?v=23`, CSS `?v=21`; `FontCraftUFO` loaded on `file://`; the
+    `js/app.js?v=24`, CSS `?v=21`; `FontCraftUFO` loaded on `file://`; the
     ribbon Export group ends with TTF, WOFF, WOFF2, `UFO`, Send to Craft
     Fonts….
   - Project fixture `b22-demo.fontcraft.json` (B22 Demo Regular; 5 glyphs
@@ -115,6 +115,33 @@ site. `index.html` must stay at the repo root for Pages to find it.
       `.glif` files (`A.glif`, `B.glif`, `O.glif`, `notdef.glif`,
       `space.glif`) and `A.glif` keeps its contour; Open on that zip gives
       B22 Demo with 5 glyphs.
+- Real collection test (Build 22, after shipping; Chromium in the VM on
+  `file://`; no page errors, no console errors): `wqy-zenhei.ttc` from the
+  Debian `fonts-wqy-zenhei` package (16.8 MB, a real TrueType collection):
+  - Import font `wqy-zenhei.ttc`: `#ttc-dialog` opens in 0.09 s; 3 rows:
+    `WenQuanYi Zen Hei · Regular` / `WenQuanYi Zen Hei Mono · Regular` /
+    `WenQuanYi Zen Hei Sharp · Regular`, each `44,960 glyphs · TrueType`;
+    status `This collection holds 3 faces. Pick one to import.`; face 1
+    picked at start.
+  - Pick face 2 → Import face: project `WenQuanYi Zen Hei Mono` Regular in
+    0.27 s; flash `Imported WenQuanYi Zen Hei Mono Regular · 44,960 glyphs
+    · 1024 units per em. TrueType vector nodes stay exact.`; project holds
+    `notdef` only, source link `wqy-zenhei.ttc · face 2`, 44,960 glyphs,
+    1024 upm.
+  - Grid: A–Z, a–z, 0–9, Punctuation and `More in this font (42,573)`,
+    215 cells; search `U+4E2D` finds 1 cell and picks it (canvas 708×520).
+  - TTF export: `wenquanyi-zen-hei-mono.ttf` · 11,006,184 bytes · 10
+    tables · 0 glyphs, 44,960 source glyphs · Font check: pass (0.3 s).
+  - UFO export: `wenquanyi-zen-hei-mono.ufo.zip` · 15,355,665 bytes · 4,097
+    glyphs in .glif files and 5 plists under `wenquanyi-zen-hei-mono.ufo/`
+    (4,096 from the source font) · the source font has 38,572 more glyphs;
+    the package stops at 4,096 source glyphs · Read-back check: pass (1.6
+    s). The zip has 4,102 entries (4,097 `.glif` + 5 plists); all 4,097
+    GLIF files parse (294,652 nodes).
+  - Found and fixed: the read-back check compared a `UFO.fromZip` font,
+    which the model limits to 1,024 glyphs, so a larger package flashed
+    `Read-back check: FAILED`; the check now parses the zip files directly
+    (see the Build 22 fixes in the history).
 - Build 21 check (history, at Build 21; real Chromium in the VM on the local
   server, 1280×800 and 600×900; `file://` offline; no page errors, no
   console errors): 75 checks pass.
@@ -1335,10 +1362,11 @@ Built so far:
      project has no glyph for (by code point, at most `UFO_MAX_SOURCE`
      4096); `UFO.toFiles(..., { folder: fileNameFor(font, '.ufo') })` and
      `UFO.zipOf(...)` (stored zip) are saved as `fileNameFor(font,
-     '.ufo.zip')`; the zip is read back with `UFO.fromZip` (or, when no
-     glyph has a Unicode value, through `Zip.readZip` and
-     `glyphs/contents.plist`) and the flash says `Read-back check: pass`
-     when the glyph count matches. When a source-backed project has no
+     '.ufo.zip')`; the zip is read back through `Zip.readZip`,
+     `UFO.parsePlist` and `UFO.parseGlif` (every plist and `.glif` parses;
+     the file count and the glyph count match; the model's 1,024-glyph
+     limit does not cut the check) and the flash says `Read-back check:
+     pass`. When a source-backed project has no
      source bytes in this browser, the package holds only the project
      glyphs and the flash says `only the project glyphs are in the
      package: the source font is not in this browser (Import font… with
@@ -1885,7 +1913,7 @@ The live repo root is the app folder.
 
 1. Make the change in this folder. If a script or stylesheet changed, bump its
    `?v=` mark in `index.html` (see the marks list under State of the work
-   above; Build 22 is `?v=23` for `app.js` and `?v=22` for `ufo.js` and `zip.js`, CSS `?v=21`). `AGENTS.md` has the same notes in short form.
+   above; Build 22 is `?v=24` for `app.js` and `?v=22` for `ufo.js` and `zip.js`, CSS `?v=21`). `AGENTS.md` has the same notes in short form.
 2. Bump `"revision"` in `build.json`, add a line at the top of `VERSION`, and
    update `README.md` and `docs/SPEC.md` where the change is described.
 3. Run the checks above and `npm test`.
@@ -1949,6 +1977,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | fix | `1a27f82` | Build 22 fix: the UFO export of a source-backed project merges the source font's glyphs (`ufoFontForExport`, at most `UFO_MAX_SOURCE` 4096) and the read-back check also passes for a font with no Unicode glyph; 43 VM checks |
 | fix | `4b76310` | Build 22 fix: a source-backed project whose source bytes are not in this browser exports only the project glyphs and the flash says so; the read-back check passes through the file list |
 | fix | `3bc5282` | Build 22 fix: `app.js` mark bumped to `?v=23` after the two fixes, so browsers load the fixed file |
+| fix | `PENDING` | Build 22 fix: the UFO export read-back check parses the zip files directly (`Zip.readZip`, `UFO.parsePlist`, `UFO.parseGlif`; counts match), so a package with more than the model's 1,024 glyphs passes; `app.js` mark `?v=24`; real TTC `wqy-zenhei.ttc` (3 faces, 44,960 glyphs each) tested: dialog, import, CJK pick, TTF export (11 MB), UFO export (4,097 glyphs, 15 MB) all pass |
 
 ## Docs index
 

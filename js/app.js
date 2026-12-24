@@ -1781,24 +1781,30 @@
       return;
     }
     downloadBlob(new Blob([bytes], { type: 'application/zip' }), name);
-    // Read the zip back to check that the package makes the same font.
+    // Read the zip back: every file must parse and the counts must match.
+    // (The font model holds at most Model.LIMITS.glyphs glyphs, so a package
+    // with more glyphs than that is checked file by file, not through fromZip.)
     const want = Object.keys(built.font.glyphs).length;
+    const total = Object.keys(files).length;
     let check = 'not checked';
     try {
-      const got = UFO.fromZip(bytes);
-      check = Object.keys(got.font.glyphs).length === want ? 'pass' : 'FAILED';
-    } catch (err) {
-      // No glyph with a Unicode value (for example a font that is only
-      // notdef): check the file list and glyphs/contents.plist instead.
-      try {
-        const z = Zip.readZip(bytes);
-        const glifCount = z.names.filter(function (n) { return /\.glif$/.test(n); }).length;
-        const c = z.files[folder + '/glyphs/contents.plist'];
-        const keys = c ? (new TextDecoder().decode(c).match(/<key>/g) || []).length : 0;
-        check = glifCount === want && keys === want ? 'pass' : 'FAILED';
-      } catch (err2) {
-        check = 'FAILED';
+      const z = Zip.readZip(bytes);
+      const dec = new TextDecoder('utf-8');
+      const meta = UFO.parsePlist(dec.decode(z.files[folder + '/metainfo.plist']));
+      UFO.parsePlist(dec.decode(z.files[folder + '/fontinfo.plist']));
+      UFO.parsePlist(dec.decode(z.files[folder + '/lib.plist']));
+      const contents = UFO.parsePlist(dec.decode(z.files[folder + '/glyphs/contents.plist']));
+      const names = Object.keys(contents);
+      let glifs = 0;
+      for (let i = 0; i < names.length; i++) {
+        const data = z.files[folder + '/glyphs/' + contents[names[i]]];
+        if (!data) continue;
+        UFO.parseGlif(dec.decode(data));
+        glifs += 1;
       }
+      check = meta && meta.formatVersion === UFO.FORMAT_VERSION && z.names.length === total && names.length === want && glifs === want ? 'pass' : 'FAILED';
+    } catch (err) {
+      check = 'FAILED';
     }
     const glyphs = Object.keys(files).filter(function (k) { return /\.glif$/.test(k); }).length;
     const plists = Object.keys(files).length - glyphs;
