@@ -7,7 +7,7 @@
 <meta name="description" content="FontCraft is an offline font studio in the browser: import TTF and OTF fonts, edit vector outlines, and export real TrueType fonts.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c2185b'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23fff'%3EA%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/fontcraft.css?v=22">
+<link rel="stylesheet" href="css/fontcraft.css?v=23">
 </head>
 <body>
 <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true"><div class="drop-box">Drop a font or a FontCraft project to open it</div></div>
@@ -24,7 +24,7 @@
     <div class="top-actions">
       <button class="btn top-cmd" type="button" id="palette-btn" title="Command palette (Ctrl+K): type to find and run any command or theme">Commands <kbd>Ctrl K</kbd></button>
       <span class="pill" title="The project stays in this browser">Offline</span>
-      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 24</span></span>
+      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 25</span></span>
     </div>
   </header>
 
@@ -38,7 +38,7 @@
     </div>
     <div class="ribbon-group">
       <span class="ribbon-label">Characters</span>
-      <button class="btn" type="button" id="add-char-btn" title="Add a character to the font">+ Character</button>
+      <button class="btn" type="button" id="add-char-btn" title="Add characters to the font: type them, or use codes and ranges like U+2700–U+27BF">+ Character</button>
       <button class="btn" type="button" id="import-picture-btn" title="Import a picture to trace over. It is a guide, never part of the font.">Import picture…</button>
       <button class="btn" type="button" id="langs-btn" title="Language coverage: required characters and missing glyphs (Shift Languages)">Languages…</button>
     </div>
@@ -220,7 +220,7 @@
       <button class="zbtn" type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
       <button class="zbtn zfit" type="button" id="zoom-fit" title="Fit the glyph box on screen (F)" aria-label="Fit the glyph box on screen">Fit</button>
     </div>
-    <span id="status-build">Build 23</span>
+    <span id="status-build">Build 24</span>
   </footer>
 </div>
 
@@ -263,7 +263,7 @@
   <form method="dialog">
     <h2 id="about-title">FontCraft</h2>
     <p class="hint">An offline font studio and creation tool. Import <code>.ttf</code>, <code>.otf</code>, <code>.ttc</code> and <code>.otc</code> collections, <code>.woff</code> and <code>.woff2</code> fonts, draw outlines with the Pen, Curve and point tools, trace a picture into outlines, set spacing and kerning by eye (with auto-spacing help), preview the font in words and at sizes, export <code>.ttf</code>, <code>.woff</code> and <code>.woff2</code> fonts with OpenType <code>GPOS</code> kerning, and send it to the Craft Fonts store. Like ZFontManager, it has a command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>), a specimen sheet PNG export, a character map, and an accent colour and interface font for the chosen theme; it also keeps <b>tags</b>, a <b>favorite</b> star and <b>notes</b> on each font family with Export and Import of that data, compares two to four fonts side by side, and copies a font name from Font properties. Like Font Manager, it sorts this font into <b>Categories</b> (Weight, Width, Slant, Spacing), lists its metadata in <b>Font properties</b>, names the <b>licence type</b>, shows the extra facts of an imported font (copyright, description, vendor, URLs, embedding, family kind), and filters and searches the character map by language, character, code point or glyph name. Like Typestash, it has <b>preview presets</b> with script samples, a <b>Scripts</b> coverage list, and glyph details in the character map. Like FontWizard, it keeps <b>Backups</b> of the project, runs preflight <b>Checks</b> before export, and copies characters from the source font into the project. The <b>Library…</b> dialog lists the fonts and emoji packs of the FontLib library (used by the FontCraft app for Android) with previews and downloads; a font opens for editing. The project stays in this browser.</p>
-    <p class="about-build" id="about-build">Build 23</p>
+    <p class="about-build" id="about-build">Build 24</p>
     <p class="hint">Fonts for the Craft apps live in <code>xoxide101/craft-fonts</code>. The plan is in <code>docs/SPEC.md</code>.</p>
     <menu><button class="btn" value="close">Close</button></menu>
   </form>
@@ -411,6 +411,53 @@
   <div class="defaults-list" id="defaults-list"></div>
   <p class="hint" id="defaults-source"></p>
   <menu><button class="btn" type="button" id="defaults-close">Close</button></menu>
+</dialog>
+
+<dialog class="dialog dialog-wide" id="chars-dialog" aria-labelledby="chars-title">
+  <h2 id="chars-title">Add characters</h2>
+  <p class="hint">Type the characters to add, or their codes. Ranges work too: <code>U+2700–U+27BF</code> adds every Dingbat. Any Unicode code point works, from <code>U+0000</code> to <code>U+10FFFF</code>: the Basic Multilingual Plane, emoji and other pictures, Private Use, and blocks added by later Unicode versions. New characters are empty glyphs: draw them, trace a picture, or use <b>Image to font…</b>.</p>
+  <label class="field"><span>Characters or codes</span><textarea id="chars-input" rows="2" spellcheck="false" autocomplete="off" placeholder="✁ ✂ ❤ 😀  U+2700–U+27BF  u1F600  uniE000"></textarea></label>
+  <p class="hint chars-hint">A single character, <code>U+2701</code>, <code>0x2701</code>, <code>uni2701</code>, <code>u1F600</code>, or a bare hex code (<code>2701</code>, <code>1F600</code>). Separate items with a space, a comma or a semicolon; a range may hold up to 20,000 characters.</p>
+  <h3 class="chars-h">Unicode blocks</h3>
+  <div class="chars-blocks" id="chars-blocks" role="group" aria-label="Unicode blocks (click to add the range, click again to take it out)"></div>
+  <p class="hint" id="chars-status" aria-live="polite">Type at least one character or code.</p>
+  <menu>
+    <button class="btn" type="button" id="chars-close">Close</button>
+    <button class="btn primary" type="button" id="chars-add" disabled>Add</button>
+  </menu>
+</dialog>
+
+<dialog class="dialog dialog-wide" id="imgfont-dialog" aria-labelledby="imgfont-title">
+  <h2 id="imgfont-title">Image to font</h2>
+  <p class="hint">Turn pictures into glyph outlines. FontCraft traces each picture with the Image Trace engine and writes the result to a character of this font. The pictures are not stored in the font: only the outlines. Undo takes the whole batch back in one step.</p>
+  <div class="imgfont-modes" role="radiogroup" aria-label="How pictures map to characters">
+    <label class="check"><input type="radio" name="imgfont-mode" value="files" checked><span>One picture for each character</span></label>
+    <label class="check"><input type="radio" name="imgfont-mode" value="sheet"><span>One sheet split into cells</span></label>
+  </div>
+  <div class="imgfont-pane" id="imgfont-pane-files">
+    <p class="hint">Choose PNG, JPG, WebP, GIF, SVG or BMP pictures. FontCraft takes the character from the file name: <code>A.png</code>, <code>✁.png</code>, <code>😀.png</code>, <code>2701.png</code>, <code>U+2701.png</code>, <code>uni2701.png</code> or <code>u1F600.png</code>. You can change the character of each picture in its field.</p>
+    <div class="btn-row"><button class="btn" type="button" id="imgfont-pick">Choose pictures…</button></div>
+    <div class="imgfont-list" id="imgfont-list"></div>
+  </div>
+  <div class="imgfont-pane" id="imgfont-pane-sheet" hidden>
+    <p class="hint">Choose one picture with many glyphs in a grid. FontCraft cuts the picture into cells (left to right, then down) and gives each cell the next character, starting at the first character. Any Unicode code point works, also Dingbats and emoji.</p>
+    <div class="imgfont-sheet-fields">
+      <label class="field"><span>Rows</span><input id="imgfont-rows" type="number" min="1" max="64" step="1" value="4" inputmode="numeric"></label>
+      <label class="field"><span>Columns</span><input id="imgfont-cols" type="number" min="1" max="64" step="1" value="6" inputmode="numeric"></label>
+      <label class="field"><span>First character</span><input id="imgfont-first" type="text" maxlength="16" spellcheck="false" autocomplete="off" placeholder="U+2701"></label>
+      <div class="btn-row"><button class="btn" type="button" id="imgfont-sheet-pick">Choose sheet…</button></div>
+    </div>
+    <canvas id="imgfont-sheet-preview" class="imgfont-sheet-preview" width="400" height="200" aria-label="Sheet preview with the cell lines"></canvas>
+  </div>
+  <div class="imgfont-options">
+    <label class="field"><span>Trace preset</span><select id="imgfont-preset" class="field-select" aria-label="Trace preset for the conversion"><option value="current">Picture panel settings (current)</option></select></label>
+    <label class="check"><input id="imgfont-replace" type="checkbox"><span>Replace outlines of characters that already have one</span></label>
+  </div>
+  <p class="hint" id="imgfont-status" aria-live="polite">Choose pictures to convert.</p>
+  <menu>
+    <button class="btn" type="button" id="imgfont-close">Close</button>
+    <button class="btn primary" type="button" id="imgfont-go" disabled>Convert to glyphs</button>
+  </menu>
 </dialog>
 
 <dialog class="dialog dialog-wide" id="send-dialog" aria-labelledby="send-title">
@@ -738,7 +785,9 @@
 <input type="file" id="open-file" accept=".json,.fontcraft.json,.ttf,.otf,.ttc,.otc,.woff,.woff2,.zip,.ufo.zip,application/json,font/ttf,font/otf,font/collection,font/woff,font/woff2,application/zip" hidden>
 <input type="file" id="font-file" accept=".ttf,.otf,.ttc,.otc,.woff,.woff2,font/ttf,font/otf,font/collection,font/woff,font/woff2,application/octet-stream" hidden>
 <input type="file" id="picture-file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/bmp" hidden>
-<script src="js/model.js?v=3"></script>
+<input type="file" id="imgfont-files" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/bmp" multiple hidden>
+<input type="file" id="imgfont-sheet-file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/bmp" hidden>
+<script src="js/model.js?v=4"></script>
 <script src="js/sfnt.js?v=5"></script>
 <script src="js/ttf.js?v=8"></script>
 <script src="js/vendor/craft-polyclip.js?v=3"></script>
@@ -776,6 +825,8 @@
 <script src="js/category.js?v=18"></script>
 <script src="js/collection.js?v=18"></script>
 <script src="js/builtin.js?v=23"></script>
-<script src="js/app.js?v=25"></script>
+<script src="js/unicode.js?v=24"></script>
+<script src="js/imgfont.js?v=24"></script>
+<script src="js/app.js?v=26"></script>
 </body>
 </html>

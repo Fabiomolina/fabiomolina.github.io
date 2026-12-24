@@ -67,6 +67,9 @@
   const UFO = window.FontCraftUFO;
   // Build 23: built-in default fonts (real font files inside the app).
   const Builtin = window.FontCraftBuiltin;
+  // Build 24: the whole Unicode range (codes, ranges, blocks) and pictures to glyphs.
+  const Unicode = window.FontCraftUnicode;
+  const ImgFont = window.FontCraftImgFont;
   // Build 18: font collections, the category of a font file and its GSUB features (tuna-fonts).
   const Collection = window.FontCraftCollection;
   const Category = window.FontCraftCategory;
@@ -438,6 +441,7 @@
         { sep: true },
         { label: 'Import font…', cmd: 'import-font', hint: 'Open a .ttf, .otf, .ttc, .otc, .woff or .woff2 font for editing in vector mode' },
         { label: 'Import picture…', cmd: 'import-picture', hint: 'Load a picture as a guide for the picked character and trace it' },
+        { label: 'Image to font…', cmd: 'image-font', hint: 'Turn pictures into glyph outlines: one picture for each character, or one sheet split into cells (any Unicode character)' },
         { label: 'Craft Fonts', cmd: 'craft-fonts', hint: 'Fonts used by the other Craft apps' },
         { label: 'Default fonts…', cmd: 'defaults', hint: 'Built-in fonts that work offline: load one as a project, use it as a drawing reference, or open it in QuickLook' },
         { label: 'Font library…', cmd: 'library', hint: 'Fonts and emoji packs from FontLib (RipperHybrid/FontCraft): previews, downloads and import' },
@@ -457,7 +461,7 @@
         { label: 'Undo', keys: 'Ctrl+Z', cmd: 'undo', need: 'undo' },
         { label: 'Redo', keys: 'Ctrl+Shift+Z', cmd: 'redo', need: 'redo' },
         { sep: true },
-        { label: 'Add character…', cmd: 'add-char' },
+        { label: 'Add characters…', cmd: 'add-char', hint: 'Add characters to the font: type them, or use codes and ranges like U+2700-U+27BF; any Unicode code point works' },
         { label: 'Delete picked point', keys: 'Del', cmd: 'delete-point', need: 'selection' },
         { sep: true },
         { label: 'Copy outline', cmd: 'copy-outline', need: 'outline', hint: 'Copy the outlines of this glyph to paste into another glyph (Shift Copy and Paste between glyphs)' },
@@ -654,7 +658,8 @@
       case 'spacing': openSpacing(); break;
       case 'undo': undo(); break;
       case 'redo': redo(); break;
-      case 'add-char': addCharacter(); break;
+      case 'add-char': openChars(); break;
+      case 'image-font': openImgFont(); break;
       case 'copy-outline': copyOutline(); break;
       case 'paste-outline': pasteOutline(); break;
       case 'delete-point': deleteSelectedNode(); break;
@@ -2811,6 +2816,36 @@
     return { x: (adv - pw) / 2, y: (cap - ph) / 2, width: pw, height: ph };
   }
 
+  /* Read a picture file into a working canvas: black ink on white paper,
+   * never bigger than `max` pixels on its long side. Resolves to null when
+   * the file is not a picture the browser can read. */
+  function pictureCanvas(file, max) {
+    return new Promise(function (resolve) {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        URL.revokeObjectURL(url);
+        if (!w || !h) { resolve(null); return; }
+        const k = Math.min(1, max / Math.max(w, h));
+        const work = document.createElement('canvas');
+        work.width = Math.max(1, Math.round(w * k));
+        work.height = Math.max(1, Math.round(h * k));
+        const cctx = work.getContext('2d', { willReadFrequently: true });
+        cctx.fillStyle = '#ffffff';
+        cctx.fillRect(0, 0, work.width, work.height);
+        cctx.drawImage(img, 0, 0, work.width, work.height);
+        resolve(work);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      };
+      img.src = url;
+    });
+  }
+
   function importPictureFile(input) {
     const file = input.files && input.files[0];
     input.value = '';
@@ -2820,37 +2855,18 @@
       flash('Choose a picture file (PNG, JPG, WebP, GIF, SVG or BMP).');
       return;
     }
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = function () {
-      const w = img.naturalWidth || img.width;
-      const h = img.naturalHeight || img.height;
-      if (!w || !h) {
-        URL.revokeObjectURL(url);
-        flash('That picture is empty.');
+    pictureCanvas(file, PICTURE_MAX).then(function (work) {
+      if (!work) {
+        flash('Could not read that picture.');
         return;
       }
-      const k = Math.min(1, PICTURE_MAX / Math.max(w, h));
-      const work = document.createElement('canvas');
-      work.width = Math.max(1, Math.round(w * k));
-      work.height = Math.max(1, Math.round(h * k));
-      const cctx = work.getContext('2d', { willReadFrequently: true });
-      cctx.fillStyle = '#ffffff';
-      cctx.fillRect(0, 0, work.width, work.height);
-      cctx.drawImage(img, 0, 0, work.width, work.height);
-      URL.revokeObjectURL(url);
       state.guides[state.picked] = { canvas: work, name: file.name || 'picture', width: work.width, height: work.height };
       state.tracePreview = null;
       updatePictureBlock();
       drawGlyphCanvas();
       flash('Picture ' + (file.name || '') + ' is a guide for ' + charText(state.picked) + ' (' + work.width + '×' + work.height + ' working size). Use Trace to turn it into outlines.', 6000);
       scheduleTracePreview();
-    };
-    img.onerror = function () {
-      URL.revokeObjectURL(url);
-      flash('Could not read that picture.');
-    };
-    img.src = url;
+    });
   }
 
   function removePicture() {
@@ -4713,28 +4729,530 @@
     afterChange();
   }
 
-  function addCharacter() {
-    const answer = window.prompt('Add a character (type one character):');
-    if (!answer) return;
-    const chars = Array.from(answer.trim());
-    if (!chars.length) return;
-    const cp = chars[0].codePointAt(0);
-    if (glyphExists(cp)) {
-      pickCharacter(cp);
-      flash('That character is already in the font.');
+  // ---- Build 24: the whole Unicode range (Add characters) ----
+
+  /* The "Add characters" dialog: literal characters, codes and ranges in any
+   * plane. New characters are empty glyphs; draw them, trace a picture or
+   * use Image to font. */
+  const chars = { cps: [], fresh: [], existing: 0 };
+
+  function freeSlots() {
+    return Math.max(0, Model.LIMITS.glyphs - Object.keys(state.font.glyphs).length);
+  }
+
+  /* "U+2701 ✁" when the character can be shown, else just the code. */
+  function charLabel(cp) {
+    const ch = Unicode.printable(cp);
+    return ch ? ch + ' (' + Unicode.label(cp) + ')' : Unicode.label(cp);
+  }
+
+  /* A range label for a run of code points without gaps, else up to three
+   * codes and an ellipsis. */
+  function codesText(cps) {
+    if (!cps.length) return '';
+    if (cps.length > 1 && Unicode.count(cps[0], cps[cps.length - 1]) === cps.length) return Unicode.rangeLabel(cps[0], cps[cps.length - 1]);
+    const parts = cps.slice(0, 3).map(Unicode.label);
+    if (cps.length > 3) parts.push('…');
+    return parts.join(', ');
+  }
+
+  function openChars(prefill) {
+    const input = $('chars-input');
+    if (input) input.value = typeof prefill === 'string' ? prefill : '';
+    renderCharsBlocks();
+    openDialog('chars-dialog');
+    updateCharsPreview();
+    if (input) {
+      input.focus();
+      try { input.setSelectionRange(input.value.length, input.value.length); } catch (err) { /* not a text field */ }
+    }
+  }
+
+  /* One chip per Unicode block. A click adds the block's range to the list;
+   * a second click takes it out. */
+  function renderCharsBlocks() {
+    const host = $('chars-blocks');
+    if (!host || host.childElementCount) return;
+    Unicode.BLOCKS.forEach(function (b) {
+      const n = Unicode.count(b.from, b.to);
+      const token = Unicode.label(b.from) + '-' + Unicode.label(b.to);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn chip';
+      btn.dataset.block = b.id;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = b.name + ' · ' + n;
+      btn.title = Unicode.rangeLabel(b.from, b.to) + ' · ' + n.toLocaleString('en-US') + ' code points';
+      btn.addEventListener('click', function () {
+        const input = $('chars-input');
+        const have = String(input.value).split(/[\s,;]+/).filter(Boolean);
+        const at = have.indexOf(token);
+        if (at >= 0) { have.splice(at, 1); btn.setAttribute('aria-pressed', 'false'); }
+        else { have.push(token); btn.setAttribute('aria-pressed', 'true'); }
+        input.value = have.join(' ');
+        updateCharsPreview();
+        input.focus();
+      });
+      host.appendChild(btn);
+    });
+  }
+
+  function updateCharsPreview() {
+    const input = $('chars-input');
+    const status = $('chars-status');
+    const add = $('chars-add');
+    if (!input || !status || !add) return;
+    const found = Unicode.parse(input.value);
+    const fresh = found.cps.filter(function (cp) { return !glyphExists(cp); });
+    const free = freeSlots();
+    chars.cps = found.cps;
+    chars.fresh = fresh;
+    chars.existing = found.cps.length - fresh.length;
+    add.disabled = fresh.length === 0;
+    let text = '';
+    if (found.bad.length) {
+      text += 'Not understood (or a range above ' + Unicode.RANGE_MAX.toLocaleString('en-US') + '): ' + found.bad.slice(0, 4).map(function (t) { return '"' + t + '"'; }).join(', ') + (found.bad.length > 4 ? ', …' : '') + '. ';
+    }
+    if (!found.cps.length) {
+      text += found.bad.length ? '' : 'Type a character or code, or pick a block. Any Unicode code point works, from U+0000 to U+10FFFF (also emoji, dingbats and Private Use).';
+    } else {
+      text += 'Found ' + found.cps.length.toLocaleString('en-US') + ' code point' + (found.cps.length === 1 ? '' : 's') + ' · ' +
+        fresh.length.toLocaleString('en-US') + ' new · ' + chars.existing.toLocaleString('en-US') + ' already in this font.';
+      if (fresh.length > free) {
+        text += free === 0
+          ? ' The font is full (' + Model.LIMITS.glyphs.toLocaleString('en-US') + ' glyphs).'
+          : ' Only ' + free.toLocaleString('en-US') + ' fit: the font is full at ' + Model.LIMITS.glyphs.toLocaleString('en-US') + ' glyphs.';
+      }
+      text += ' Free glyph slots: ' + free.toLocaleString('en-US') + ' of ' + Model.LIMITS.glyphs.toLocaleString('en-US') + '.';
+    }
+    status.textContent = text;
+  }
+
+  function addCharacters() {
+    updateCharsPreview();
+    const status = $('chars-status');
+    const found = chars.cps;
+    const free = freeSlots();
+    const room = chars.fresh.slice(0, free);
+    if (!room.length) {
+      if (status) status.textContent = found.length ? 'No new characters to add: they are all in this font, or the font is full.' : 'Type at least one character or code.';
       return;
     }
-    let added = null;
-    mutate(function () { added = Model.addGlyph(state.font, cp); });
+    let added = 0;
+    let first = null;
+    mutate(function () {
+      for (const cp of room) {
+        if (Model.addGlyph(state.font, cp)) { added++; if (first === null) first = cp; }
+      }
+    });
     if (!added) {
-      flash('That character could not be added.');
+      if (status) status.textContent = 'No glyphs were added.';
       return;
     }
     leavePen();
-    state.picked = cp;
+    state.picked = first;
     state.selected = null;
+    state.selectedShape = null;
+    state.tracePreview = null;
+    pan = { x: 0, y: 0 };
+    const dlg = $('chars-dialog');
+    if (dlg && dlg.open) dlg.close();
     afterChange();
-    flash('Added ' + chars[0] + ' (' + codeLabel(cp) + ').');
+    const done = chars.fresh.slice(0, added);
+    let text = added === 1
+      ? 'Added ' + charLabel(first) + '. It is empty: draw it, trace a picture, or use Image to font…'
+      : 'Added ' + added.toLocaleString('en-US') + ' empty glyphs (' + codesText(room.slice(0, added)) + '). Pick one under More in this font, or search for its code.';
+    const left = [];
+    if (chars.existing) left.push(chars.existing.toLocaleString('en-US') + ' already in the font');
+    const full = chars.fresh.length - done.length;
+    if (full > 0) left.push(full.toLocaleString('en-US') + ' left out: the font is full at ' + Model.LIMITS.glyphs.toLocaleString('en-US') + ' glyphs');
+    if (left.length) text += ' (' + left.join('; ') + ').';
+    flash(text, 8000);
+  }
+
+  // ---- Build 24: Image to font (pictures to glyph outlines) ----
+
+  /* The dialog turns pictures into glyph outlines with the Image Trace
+   * engine: one picture for each character, or one sheet cut into cells.
+   * The pictures stay out of the font; only the outlines are stored. */
+  const SHEET_PIXELS = 2048;
+  const imgfont = { mode: 'files', files: [], nextKey: 1, sheet: null, busy: false, skipped: [], rows: [], cut: null };
+
+  const IMG_STATE_TEXT = {
+    add: 'New glyph',
+    fill: 'Empty glyph: outlines will be added',
+    replace: 'Outlines will be replaced',
+    skip: 'Kept: it already has outlines (turn on Replace to change it)',
+    dup: 'Same character as an earlier one: left out',
+    nopick: 'Type a character or code',
+    full: 'The font is full: no free glyph slot'
+  };
+
+  function imgfontSettings() {
+    const id = $('imgfont-preset') ? $('imgfont-preset').value : 'current';
+    if (id && id !== 'current') return Trace.presetSettings(id);
+    const t = state.trace;
+    return { threshold: t.threshold, paths: t.paths, corners: t.corners, noise: t.noise, snap: t.snap };
+  }
+
+  function imgfontSettingsText() {
+    const id = $('imgfont-preset') ? $('imgfont-preset').value : 'current';
+    const p = id && id !== 'current' ? Trace.PRESETS.find(function (x) { return x.id === id; }) : null;
+    return p ? p.name + ' preset' : 'Picture panel settings';
+  }
+
+  function renderImgFontPresets() {
+    const sel = $('imgfont-preset');
+    if (!sel || sel.options.length > 1) return;
+    Trace.PRESETS.forEach(function (p) {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.name + ' preset';
+      sel.appendChild(o);
+    });
+  }
+
+  function imgfontEntries() {
+    if (imgfont.mode === 'sheet') {
+      const cut = ImgFont.sheet($('imgfont-rows').value, $('imgfont-cols').value, Unicode.single($('imgfont-first').value));
+      imgfont.cut = imgfont.sheet ? cut : null;
+      return imgfont.sheet ? cut.cells.map(function (cell, i) { return { key: i, cp: cell.cp }; }) : [];
+    }
+    return imgfont.files.map(function (f) { return { key: f.key, cp: f.cp }; });
+  }
+
+  function imgfontPlan() {
+    return ImgFont.plan(imgfontEntries(), {
+      hasGlyph: glyphExists,
+      hasOutline: glyphHasOutline,
+      replace: !!($('imgfont-replace') && $('imgfont-replace').checked),
+      free: freeSlots()
+    });
+  }
+
+  function renderImgFontList() {
+    const host = $('imgfont-list');
+    if (!host) return;
+    host.textContent = '';
+    imgfont.files.forEach(function (f) {
+      const row = document.createElement('div');
+      row.className = 'imgfont-row';
+      row.dataset.key = String(f.key);
+      const thumb = document.createElement('img');
+      thumb.className = 'imgfont-thumb';
+      thumb.alt = '';
+      thumb.src = f.url;
+      const name = document.createElement('span');
+      name.className = 'imgfont-name';
+      name.textContent = f.file.name || 'picture';
+      name.title = f.file.name || 'picture';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'imgfont-cp';
+      input.spellcheck = false;
+      input.autocomplete = 'off';
+      input.setAttribute('aria-label', 'Character for ' + (f.file.name || 'picture'));
+      input.value = Unicode.isCode(f.cp) ? (Unicode.printable(f.cp) || Unicode.label(f.cp)) : '';
+      input.placeholder = 'U+2701';
+      input.addEventListener('input', function () {
+        f.cp = Unicode.single(input.value);
+        updateImgFontPlan();
+      });
+      const note = document.createElement('span');
+      note.className = 'imgfont-note';
+      row.appendChild(thumb);
+      row.appendChild(name);
+      row.appendChild(input);
+      row.appendChild(note);
+      host.appendChild(row);
+      f.noteEl = note;
+    });
+  }
+
+  function setImgFontFiles(input) {
+    const list = Array.from(input.files || []);
+    input.value = '';
+    imgfont.files.forEach(function (f) { URL.revokeObjectURL(f.url); });
+    imgfont.files = [];
+    imgfont.skipped = [];
+    list.forEach(function (file) {
+      if (!(ImgFont.isImage(file.name || '') || /^image\//.test(file.type || ''))) { imgfont.skipped.push(file.name || 'file'); return; }
+      imgfont.files.push({ key: imgfont.nextKey++, file: file, url: URL.createObjectURL(file), cp: ImgFont.cpFromName(file.name || ''), noteEl: null });
+    });
+    renderImgFontList();
+    updateImgFontPlan();
+  }
+
+  function imgfontSheetNote(text) {
+    const s = $('imgfont-status');
+    if (s) s.textContent = text;
+  }
+
+  function setImgFontSheet(input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (!(ImgFont.isImage(file.name || '') || /^image\//.test(file.type || ''))) {
+      imgfontSheetNote('Choose a picture file (PNG, JPG, WebP, GIF, SVG or BMP).');
+      return;
+    }
+    if (imgfont.sheet && imgfont.sheet.url) URL.revokeObjectURL(imgfont.sheet.url);
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    const sheet = { file: file, url: url, img: img, loaded: false };
+    imgfont.sheet = sheet;
+    img.onload = function () {
+      if (imgfont.sheet !== sheet) return;
+      sheet.loaded = true;
+      renderImgFontSheet();
+      updateImgFontPlan();
+    };
+    img.onerror = function () {
+      if (imgfont.sheet !== sheet) return;
+      imgfont.sheet = null;
+      renderImgFontSheet();
+      updateImgFontPlan();
+      imgfontSheetNote('Could not read that picture.');
+    };
+    img.src = url;
+    renderImgFontSheet();
+    updateImgFontPlan();
+  }
+
+  /* The sheet picture with cell lines over it: check the rows and columns
+   * before the conversion. */
+  function renderImgFontSheet() {
+    const cvs = $('imgfont-sheet-preview');
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    const w = cvs.width, h = cvs.height;
+    ctx.clearRect(0, 0, w, h);
+    const sheet = imgfont.sheet;
+    if (!sheet || !sheet.loaded) return;
+    const iw = sheet.img.naturalWidth || sheet.img.width;
+    const ih = sheet.img.naturalHeight || sheet.img.height;
+    if (!iw || !ih) return;
+    const k = Math.min(w / iw, h / ih);
+    const dw = iw * k, dh = ih * k, dx = Math.round((w - dw) / 2), dy = Math.round((h - dh) / 2);
+    ctx.drawImage(sheet.img, dx, dy, dw, dh);
+    const rows = clamp(Math.round(Number($('imgfont-rows').value) || 1), 1, ImgFont.MAX_ROWS);
+    const cols = clamp(Math.round(Number($('imgfont-cols').value) || 1), 1, ImgFont.MAX_COLS);
+    const css = getComputedStyle(document.documentElement);
+    const accent = (css.getPropertyValue('--accent') || '').trim() || '#c2185b';
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1;
+    for (let c = 1; c < cols; c++) {
+      const x = Math.round(dx + dw * c / cols) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, dy); ctx.lineTo(x, dy + dh); ctx.stroke();
+    }
+    for (let r = 1; r < rows; r++) {
+      const y = Math.round(dy + dh * r / rows) + 0.5;
+      ctx.beginPath(); ctx.moveTo(dx, y); ctx.lineTo(dx + dw, y); ctx.stroke();
+    }
+    ctx.strokeStyle = accent;
+    ctx.strokeRect(Math.round(dx) + 0.5, Math.round(dy) + 0.5, Math.round(dw) - 1, Math.round(dh) - 1);
+  }
+
+  function updateImgFontPlan() {
+    const status = $('imgfont-status');
+    const go = $('imgfont-go');
+    if (!status || !go || imgfont.busy) return;
+    const rows = imgfontPlan();
+    imgfont.rows = rows;
+    const sum = ImgFont.summary(rows);
+    if (imgfont.mode === 'files') {
+      const byKey = {};
+      rows.forEach(function (r) { byKey[r.key] = r; });
+      imgfont.files.forEach(function (f) {
+        if (!f.noteEl) return;
+        const r = byKey[f.key];
+        let text = r ? IMG_STATE_TEXT[r.state] : '';
+        if (r && r.state !== 'nopick' && Unicode.isCode(r.cp)) text += ' · ' + Unicode.label(r.cp);
+        f.noteEl.textContent = text;
+        f.noteEl.dataset.state = r ? r.state : '';
+      });
+    }
+    let text = '';
+    if (imgfont.mode === 'sheet') {
+      if (!imgfont.sheet) text = 'Choose a sheet picture, then set the rows, the columns and the first character.';
+      else if (imgfont.cut && imgfont.cut.cells.length) {
+        const valid = rows.filter(function (r) { return Unicode.isCode(r.cp); }).map(function (r) { return r.cp; });
+        let span = '';
+        if (valid.length) {
+          const a = valid[0], b = valid[valid.length - 1];
+          span = ' (' + (Unicode.count(a, b) === valid.length ? Unicode.rangeLabel(a, b) : codesText([a, b])) + ')';
+        }
+        text = imgfont.cut.cells.length + ' cell' + (imgfont.cut.cells.length === 1 ? '' : 's') + span + '. ';
+      }
+    } else if (!rows.length) text = 'Choose one or more pictures. FontCraft takes the character from each file name; you can change it.';
+    if (rows.length) {
+      const bits = [];
+      if (sum.add) bits.push(sum.add + ' new');
+      if (sum.fill) bits.push(sum.fill + ' empty glyph' + (sum.fill === 1 ? '' : 's') + ' to fill');
+      if (sum.replace) bits.push(sum.replace + ' replaced');
+      text += 'To convert: ' + (sum.writes ? sum.writes + ' (' + bits.join(', ') + ')' : 'none') + '.';
+      const left = [];
+      if (sum.skip) left.push(sum.skip + ' already ' + (sum.skip === 1 ? 'has' : 'have') + ' outlines');
+      if (sum.dup) left.push(sum.dup + ' same character as an earlier one');
+      if (sum.nopick) left.push(sum.nopick + ' without a character');
+      if (sum.full) left.push(sum.full + ' with the font full');
+      if (left.length) text += ' Left out: ' + left.join(', ') + '.';
+      text += ' Free glyph slots: ' + freeSlots().toLocaleString('en-US') + ' of ' + Model.LIMITS.glyphs.toLocaleString('en-US') + '.';
+    }
+    if (imgfont.mode === 'files' && imgfont.skipped.length) text += ' Not a picture file: ' + imgfont.skipped.slice(0, 3).join(', ') + (imgfont.skipped.length > 3 ? ', …' : '') + '.';
+    status.textContent = text;
+    go.disabled = sum.writes === 0; 
+  }
+
+  function syncImgFontMode() {
+    document.querySelectorAll('#imgfont-dialog input[name="imgfont-mode"]').forEach(function (r) { r.checked = r.value === imgfont.mode; });
+    $('imgfont-pane-files').hidden = imgfont.mode !== 'files';
+    $('imgfont-pane-sheet').hidden = imgfont.mode !== 'sheet';
+  }
+
+  function openImgFont() {
+    renderImgFontPresets();
+    imgfont.mode = 'files';
+    imgfont.skipped = [];
+    syncImgFontMode();
+    renderImgFontList();
+    const first = $('imgfont-first');
+    if (first && !first.value && Unicode.isCode(state.picked)) first.value = Unicode.label(state.picked);
+    renderImgFontSheet();
+    openDialog('imgfont-dialog');
+    updateImgFontPlan();
+  }
+
+  function closeImgFont() {
+    const dlg = $('imgfont-dialog');
+    if (dlg && dlg.open) dlg.close();
+  }
+
+  /* Trace one picture (pixels of width × height) into contours for a
+   * character. The placement is the Image Trace rule: baseline to cap
+   * height, across the advance width, centred, aspect kept. */
+  function tracePixels(data, w, h, cp, options) {
+    const g = Model.glyphFor(state.font, cp);
+    const adv = g ? g.advance : Model.defaultAdvance(cp);
+    const place = placementFor({ advance: adv }, { canvas: { width: w, height: h } });
+    return Trace.trace(data, place, options);
+  }
+
+  function imageDataOf(canvas) {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    return ctx.getImageData(0, 0, canvas.width, canvas.height);
+  }
+
+  async function convertImages() {
+    if (imgfont.busy) return;
+    const status = $('imgfont-status');
+    const go = $('imgfont-go');
+    const mode = imgfont.mode;
+    const files = imgfont.files.slice();
+    const sheetFile = imgfont.sheet ? imgfont.sheet.file : null;
+    const rows = imgfontPlan();
+    const jobs = rows.filter(function (r) { return ImgFont.writable(r.state); });
+    if (!jobs.length) { updateImgFontPlan(); return; }
+    const cut = ImgFont.sheet($('imgfont-rows').value, $('imgfont-cols').value, Unicode.single($('imgfont-first').value));
+    if (mode === 'sheet' && !sheetFile) { updateImgFontPlan(); return; }
+    const options = imgfontSettings();
+    const what = imgfontSettingsText();
+    const pause = function () { return new Promise(function (r) { setTimeout(r, 0); }); };
+    imgfont.busy = true;
+    if (go) go.disabled = true;
+    const made = [];
+    const failed = [];
+    try {
+      if (mode === 'files') {
+        for (let i = 0; i < jobs.length; i++) {
+          const job = jobs[i];
+          const f = files.find(function (x) { return x.key === job.key; });
+          const nm = f && f.file ? (f.file.name || 'picture') : 'picture';
+          if (status) status.textContent = 'Converting picture ' + (i + 1) + ' of ' + jobs.length + ' (' + nm + ')…';
+          await pause();
+          const canvas = f ? await pictureCanvas(f.file, PICTURE_MAX) : null;
+          if (!canvas) { failed.push({ name: nm, why: 'not a readable picture' }); continue; }
+          let result = null;
+          try { result = tracePixels(imageDataOf(canvas), canvas.width, canvas.height, job.cp, options); } catch (err) { result = null; }
+          if (!result) { failed.push({ name: nm, why: 'the trace failed' }); continue; }
+          if (!result.contours.length) { failed.push({ name: nm, why: 'no dark areas' }); continue; }
+          made.push({ cp: job.cp, contours: result.contours, name: nm });
+        }
+      } else {
+        const sheetCanvas = await pictureCanvas(sheetFile, SHEET_PIXELS);
+        if (!sheetCanvas) {
+          if (status) status.textContent = 'Could not read that sheet picture.';
+          return;
+        }
+        const W = sheetCanvas.width, H = sheetCanvas.height;
+        for (let i = 0; i < jobs.length; i++) {
+          const job = jobs[i];
+          const cell = cut.cells[job.key];
+          const x0 = Math.round(cell.col * W / cut.cols), x1 = Math.round((cell.col + 1) * W / cut.cols);
+          const y0 = Math.round(cell.row * H / cut.rows), y1 = Math.round((cell.row + 1) * H / cut.rows);
+          const cw = Math.max(1, x1 - x0), ch = Math.max(1, y1 - y0);
+          if (status) status.textContent = 'Converting cell ' + (i + 1) + ' of ' + jobs.length + ' (' + Unicode.label(job.cp) + ')…';
+          await pause();
+          const cellCanvas = document.createElement('canvas');
+          cellCanvas.width = cw;
+          cellCanvas.height = ch;
+          const cctx = cellCanvas.getContext('2d', { willReadFrequently: true });
+          cctx.fillStyle = '#ffffff';
+          cctx.fillRect(0, 0, cw, ch);
+          cctx.drawImage(sheetCanvas, x0, y0, cw, ch, 0, 0, cw, ch);
+          let result = null;
+          try { result = tracePixels(imageDataOf(cellCanvas), cw, ch, job.cp, options); } catch (err) { result = null; }
+          if (!result || !result.contours.length) { failed.push({ name: 'cell ' + (job.key + 1) + ' (' + Unicode.label(job.cp) + ')', why: 'no dark areas' }); continue; }
+          made.push({ cp: job.cp, contours: result.contours, name: 'cell ' + (job.key + 1) });
+        }
+      }
+    } finally {
+      imgfont.busy = false;
+    }
+    if (!made.length) {
+      updateImgFontPlan();
+      if (status) status.textContent = 'No outlines were made. ' + (failed.length ? failed.map(function (f) { return f.name + ' (' + f.why + ')'; }).join('; ') + '.' : 'Check the pictures.');
+      return;
+    }
+    /* One undo step for the whole batch. */
+    let added = 0, filled = 0, replaced = 0, dropped = 0;
+    let first = null;
+    mutate(function () {
+      for (const m of made) {
+        let g = Model.glyphFor(state.font, m.cp);
+        if (!g) {
+          if (Object.keys(state.font.glyphs).length >= Model.LIMITS.glyphs) { dropped++; continue; }
+          g = Model.addGlyph(state.font, m.cp);
+          if (!g) { dropped++; continue; }
+          added++;
+        } else if (g.contours.length) replaced++;
+        else filled++;
+        g.contours = m.contours;
+        if (first === null) first = m.cp;
+      }
+    });
+    if (first === null) {
+      updateImgFontPlan();
+      if (status) status.textContent = 'No outlines were made: the font is full (' + Model.LIMITS.glyphs.toLocaleString('en-US') + ' glyphs).';
+      return;
+    }
+    leavePen();
+    clearEditState();
+    state.picked = first;
+    pan = { x: 0, y: 0 };
+    closeImgFont();
+    afterChange();
+    const total = added + filled + replaced;
+    const parts = [];
+    if (added) parts.push(added + ' new');
+    if (filled) parts.push(filled + ' filled');
+    if (replaced) parts.push(replaced + ' replaced');
+    let text = 'Made ' + total + ' glyph' + (total === 1 ? '' : 's') + ' from pictures (' + what + '): ' + parts.join(', ') + '.';
+    if (dropped) text += ' ' + dropped + ' left out: the font is full.';
+    const kept = rows.length - jobs.length;
+    if (kept > 0) text += ' ' + kept + ' left out (kept, without a character, or the same one twice).';
+    if (failed.length) text += ' No outline from: ' + failed.map(function (f) { return f.name + ' (' + f.why + ')'; }).join(', ') + '.';
+    flash(text, 10000);
   }
 
   // ---- right panel: inspector ----
@@ -7268,7 +7786,37 @@
     input.value = '';
     if (file) openAnyFile(file);
   });
-  $('add-char-btn').addEventListener('click', addCharacter);
+  $('add-char-btn').addEventListener('click', function () { openChars(); });
+  $('chars-close').addEventListener('click', function () { $('chars-dialog').close(); });
+  $('chars-add').addEventListener('click', addCharacters);
+  $('chars-input').addEventListener('input', updateCharsPreview);
+  $('imgfont-close').addEventListener('click', closeImgFont);
+  $('imgfont-go').addEventListener('click', convertImages);
+  $('imgfont-pick').addEventListener('click', function () { $('imgfont-files').click(); });
+  $('imgfont-files').addEventListener('change', function () { setImgFontFiles($('imgfont-files')); });
+  $('imgfont-sheet-pick').addEventListener('click', function () { $('imgfont-sheet-file').click(); });
+  $('imgfont-sheet-file').addEventListener('change', function () { setImgFontSheet($('imgfont-sheet-file')); });
+  $('imgfont-replace').addEventListener('change', updateImgFontPlan);
+  $('imgfont-preset').addEventListener('change', updateImgFontPlan);
+  document.querySelectorAll('#imgfont-dialog input[name="imgfont-mode"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      if (!r.checked) return;
+      imgfont.mode = r.value === 'sheet' ? 'sheet' : 'files';
+      syncImgFontMode();
+      updateImgFontPlan();
+    });
+  });
+  ['imgfont-rows', 'imgfont-cols', 'imgfont-first'].forEach(function (id) {
+    $(id).addEventListener('input', function () { renderImgFontSheet(); updateImgFontPlan(); });
+  });
+  $('imgfont-dialog').addEventListener('cancel', function (e) { if (imgfont.busy) e.preventDefault(); });
+  $('imgfont-dialog').addEventListener('close', function () {
+    imgfont.files.forEach(function (f) { URL.revokeObjectURL(f.url); });
+    imgfont.files = [];
+    if (imgfont.sheet && imgfont.sheet.url) URL.revokeObjectURL(imgfont.sheet.url);
+    imgfont.sheet = null;
+    imgfont.skipped = [];
+  });
   $('import-picture-btn').addEventListener('click', function () { $('picture-file').click(); });
   $('picture-btn').addEventListener('click', function () { $('picture-file').click(); });
   $('picture-file').addEventListener('change', function () { importPictureFile($('picture-file')); });

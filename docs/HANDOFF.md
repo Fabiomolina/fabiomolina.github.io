@@ -1,6 +1,6 @@
 # FontCraft — handoff and project map
 
-Last update: December 24, 2026 (Build 23).
+Last update: December 24, 2026 (Build 24).
 
 This page is the short way into the project. It says where the work lives, what
 the app does now, how to check a change, how to ship it, and what comes next.
@@ -32,38 +32,95 @@ GitHub Pages serves the same folder that holds the code. There is no build
 output and no second copy to keep in step. A push to `main` changes the live
 site. `index.html` must stay at the repo root for Pages to find it.
 
-## State of the work (Build 23)
+## State of the work (Build 24)
 
-- `build.json`: app `fontcraft`, version 1, revision 24, build 23. The bottom
-  bar reads `Build <build>` (23); the badge reads `v1 · 24`. `#build-rev` has
-  a static fallback (` · 24`), so the revision also shows on `file://`.
-- Tests: 327, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
+- `build.json`: app `fontcraft`, version 1, revision 25, build 24. The bottom
+  bar reads `Build <build>` (24); the badge reads `v1 · 25`. `#build-rev` has
+  a static fallback (` · 25`), so the revision also shows on `file://`.
+- Tests: 348, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
   `ttf` 14, `vector` 8, `curve` 15, `trace` 7, `woff` 9, `spacing` 12,
   `zip` 7, `starter` 5, `send` 6, `fontlib` 20, `clean` 23, `snap` 7,
   `langs` 5, `palette` 5, `specimen` 6, `style` 5, `classify` 8, `scripts` 8,
   `backup` 6, `preflight` 6, `sourcecopy` 6, `fontinfo` 8, `cmfind` 8,
   `organize` 9, `compare` 12, `category` 9, `collection` 7, `features` 4,
-  `pairing` 9, `appfont` 10, `quicklook` 11, `ufo` 11, `builtin` 4, `view` 8.
+  `pairing` 9, `appfont` 10, `quicklook` 11, `ufo` 11, `builtin` 4, `view` 8,
+  `unicode` 14, `imgfont` 7.
 - No build step, no backend, no API keys. Static HTML, CSS and classic JS.
   `AGENTS.md` at the repo root tells coding agents the layout, rules and ship
   steps.
 - The page still opens offline by double-click on `index.html` (classic
   scripts, no ES modules; no network calls on load). The first download of a
   Craft Fonts entry and the **Library…** dialog need a network link.
-- Module `?v=` marks: `js/app.js` at `?v=25`;
-  `js/builtin.js` at `?v=23`; `css/fontcraft.css`, `js/quicklook.js`,
-  `js/ufo.js`, `js/zip.js` at `?v=22`; `js/appfont.js` at
-  `?v=20`; `js/compare.js`, `js/pairing.js` at `?v=19`; `js/category.js`,
-  `js/collection.js` at `?v=18`; `js/fontinfo.js`, `js/organize.js` at
-  `?v=17`; `js/cmfind.js` at `?v=16`; `js/backup.js`, `js/preflight.js`,
-  `js/sourcecopy.js` at `?v=15`; `js/scripts.js` at `?v=14`;
-  `js/classify.js` at `?v=13`; `js/curve.js`, `js/palette.js`,
+- Module `?v=` marks: `js/app.js` at `?v=26`; `js/unicode.js`,
+  `js/imgfont.js` at `?v=24`; `css/fontcraft.css` at `?v=23`;
+  `js/builtin.js` at `?v=23`; `js/quicklook.js`, `js/ufo.js`, `js/zip.js` at
+  `?v=22`; `js/appfont.js` at `?v=20`; `js/compare.js`, `js/pairing.js` at
+  `?v=19`; `js/category.js`, `js/collection.js` at `?v=18`; `js/fontinfo.js`,
+  `js/organize.js` at `?v=17`; `js/cmfind.js` at `?v=16`; `js/backup.js`,
+  `js/preflight.js`, `js/sourcecopy.js` at `?v=15`; `js/scripts.js` at
+  `?v=14`; `js/classify.js` at `?v=13`; `js/curve.js`, `js/palette.js`,
   `js/specimen.js`, `js/style.js` at `?v=12`; `js/snap.js`, `js/langs.js` at
   `?v=11`; `js/clean.js` at `?v=10`; `js/fontlib.js` at `?v=9`; `js/ttf.js`,
   `js/woff.js`, `js/spacing.js`, `js/vendor/brotli-encode.js` at `?v=8`;
   `js/starter.js`, `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js`,
-  `js/sfnt.js` at `?v=5`; `js/view.js` at `?v=5`; the rest at `?v=3`.
-  39 classic scripts.
+  `js/sfnt.js`, `js/view.js` at `?v=5`; `js/model.js` at `?v=4`; the rest at
+  `?v=3`. 41 classic scripts.
+- Build 24 check (real Chromium in the VM on `file://`, fresh context,
+  1280×800, no network; 87 checks pass): 41 classic scripts, 0 modules,
+  `unicode.js?v=24`, `imgfont.js?v=24`, `model.js?v=4`, `app.js?v=26`, CSS
+  `?v=23`; `FontCraftUnicode` and `FontCraftImgFont` loaded; Edit menu `Add
+  characters…`, File menu `Image to font…`; caps starter (28 glyphs).
+  Add characters: 19 block chips (`Dingbats · 192`); the Dingbats chip fills
+  `U+2700-U+27BF` (`Found 192 code points · 192 new · 0 already in this
+  font`), a second click takes it out; mixed input `U+2701–U+2703 ✂ 😀 U+E000
+  hello` gives `Not understood (or a range above 20,000): "hello". Found 5
+  code points · 5 new · 0 already in this font. Free glyph slots: 4,068 of
+  4,096.`; Add flashes `Added 5 empty glyphs (U+2701, U+2702, U+2703, …).
+  Pick one under More in this font, or search for its code.`, picks U+2701
+  (`uni2701`), one undo step; `u1F600` and `uniE000` stored with their cp;
+  the grid lists the emoji cell (`U+1F600` / `u1F600`, character 😀 in the
+  inspector); Undo takes the 5 back, Redo returns them. Whole Dingbats block:
+  `Found 192 code points · 189 new · 3 already in this font. Free glyph slots:
+  4,063 of 4,096.`; Add flashes `Added 189 empty glyphs (U+2700, U+2704,
+  U+2705, …). … (3 already in the font).`; the project holds `uni2700` …
+  `uni27BF` (222 glyphs); picked U+2700. Image to font (files): 7 presets
+  (current + 6); 5 files chosen (`u1F601.png`, `2700.png`, `uni2602.png`,
+  `home.png`, `notes.txt`): 4 rows, notes `New glyph · U+1F601`, `Empty
+  glyph: outlines will be added · U+2700`, `New glyph · U+2602`, `Type a
+  character or code`; the status line shows `To convert: 3 (2 new, 1 empty
+  glyph to fill). Left out: 1 without a character.` and `Not a picture file:
+  notes.txt.`; typing `263A` in the home.png field makes it `New glyph ·
+  U+263A` (`To convert: 4 (3 new, 1 empty glyph to fill).`); Convert flashes
+  `Made 4 glyphs from pictures (Picture panel settings): 3 new, 1 filled.`;
+  `u1F601` (outlines from the circle), `uni2700` (filled), `uni2602`,
+  `uni263A`; picked U+1F601 / `u1F601`, 1 shape, the canvas draws the traced
+  circle in the accent colour; one Undo takes the whole batch back, Redo
+  returns it. Keep or replace: `2700.png` again shows `Kept: it already has
+  outlines (turn on Replace to change it)`, `To convert: none. Left out: 1
+  already has outlines.`; Replace on → `Outlines will be replaced · U+2700`;
+  Convert flashes `Made 1 glyph from pictures (Picture panel settings): 1
+  replaced.`; the glyph count stays. Sheet: 2 rows × 3 columns, first
+  `U+1F610`, `sheet.png` (96×64, 1 to 6 bars): preview canvas draws the ink
+  and the accent cell lines; status `6 cells (U+1F610–U+1F615). To convert: 6
+  (6 new). Free glyph slots: 3,871 of 4,096.`; Convert flashes `Made 6
+  glyphs from pictures (Picture panel settings): 6 new.`; `u1F610` … `u1F615`
+  hold 1, 2, … 6 contours; picked U+1F610. Reload: 230 glyphs kept, picked
+  U+1F610 kept, 41 scripts, 0 modules, no start dialog, search `U+1F610`
+  finds the cell (`Matches (1)`). Export TTF: `Exported untitled-font.ttf ·
+  3,412 bytes · 10 tables · 230 glyphs · Font check: pass.`; the download
+  parsed with `js/sfnt.js`: 231 glyphs, cmap format 12, U+2602, U+263A,
+  U+2700, U+1F601 with 1 contour, U+1F610 … U+1F615 with 1, 2, … 6 contours,
+  empty glyphs (U+2701, U+2703, U+2700's block, U+E000, U+1F600) mapped with
+  0 contours. No page errors, no console messages. Screenshots viewed: Add
+  characters (mixed input; Dingbats block), Image to font (files list), the
+  traced U+1F601 on the canvas, the sheet dialog with its preview, the
+  U+1F610 bar glyph.
+  - Not checked in the VM check: SVG, JPEG, WebP, GIF or BMP pictures (the
+    check used PNG files); a picture with no dark areas, an unreadable file
+    and a font that is full during a conversion (plan states are covered by
+    `test/imgfont.test.js`); a first character that starts on a surrogate or
+    at U+10FFFE (Node test); the 64 × 64 sheet limit in the browser (Node
+    test); a source-backed project (all glyphs were project glyphs).
 - Build 23 check (real Chromium in the VM on `file://`, 1280×800 at 1× and 2×
   HiDPI, and again after a reload; 67 checks pass): 39 classic scripts, 0
   modules, `Default fonts…` on the start screen; canvas backing store = CSS
@@ -1207,7 +1264,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
   - Noto Sans Arabic Regular (1,711 glyphs) imported, U+0628 opened
     (3 shapes, 51 points), exported 155,596 bytes, Font check pass.
 
-## What the app is (Build 23)
+## What the app is (Build 24)
 
 FontCraft is an offline font studio and creation tool. The full spec and the
 short plan are in [SPEC.md](SPEC.md); export/import notes are in
@@ -1385,6 +1442,31 @@ Built so far:
      fonts, watched folders, the Google Fonts catalog, collections,
      substitutions, desktop settings, its orthography data files and the
      Unicode name table.
+   - **The whole Unicode range and Image to font (Build 24):** `js/unicode.js`
+     (`FontCraftUnicode`) holds `isCode`, `label`, `rangeLabel`, `next`,
+     `printable`, `single`, `count`, `parse` and `BLOCKS` (19 blocks).
+     `Model.glyphName` gives `uniXXXX` in the BMP and `uXXXXX` above it
+     (`u1F600`); `Model.LIMITS.glyphs` is 4,096 and `Model.isCodepoint` is
+     exported. In `js/app.js` the Add characters dialog (`#chars-dialog`:
+     `openChars`, `renderCharsBlocks`, `updateCharsPreview`,
+     `addCharacters`; `chars` state; `+ Character` and Edit › `Add
+     characters…`) parses the input with `Unicode.parse`, shows what is new,
+     what is already in the font and the free slots, adds the new glyphs in
+     one `mutate` step (at most 4,096) and picks the first. `js/imgfont.js`
+     (`FontCraftImgFont`) holds `isImage`, `stemOf`, `cpFromName`, `plan`,
+     `summary`, `writable` and `sheet`. File › `Image to font…`
+     (`#imgfont-dialog`: `openImgFont`, `setImgFontFiles`, `setImgFontSheet`,
+     `renderImgFontSheet`, `updateImgFontPlan`, `convertImages`,
+     `tracePixels`, `pictureCanvas`; `imgfont` state) plans each picture
+     (`ImgFont.plan` with `glyphExists`, `glyphHasOutline`, Replace and the
+     free slots), traces each writable picture with `Trace.trace` and the
+     Image Trace placement (`placementFor`) using the Picture panel settings
+     or one of `Trace.PRESETS`, crops sheet cells from a 2048 px working
+     copy, and writes every glyph in one `mutate` step. `pictureCanvas(file,
+     max)` is shared with Import picture. The TTF writer needed no change:
+     it already writes a format 12 `cmap` when a code point is above U+FFFF
+     (`buildCmap`); UFO writes `<unicode hex="1F600"/>` and
+     `glyphs/u1F600.glif` through `Model.glyphName`.
    - **Direct editing, grid, hi-res canvas and built-in fonts (Build 23):**
      `Curve.anchorOf(nodes)` gives the anchor of a shape (bounding-box
      centre) and `Curve.movePoint(nodes, index, x, y)` moves a point the way
@@ -1805,6 +1887,8 @@ saved in the project file.
     js/vector.js            curve flattening, Remove overlap, Subtract, Intersect, Exclude
     js/curve.js             curve and path math: Curve tool, Add/Convert/Delete point, Simplify, Flip, Rotate, shape anchors (anchorOf, movePoint)
     js/builtin.js           built-in default fonts catalogue and loader; data in js/builtin/hack-*.js (base64 TrueType, loaded on demand)
+    js/unicode.js           Unicode code points, codes, ranges and the block list for Add characters (Build 24)
+    js/imgfont.js           picture file names to characters, plans and sheet cells for Image to font (Build 24)
     js/trace.js             Image Trace: mask, denoise, edge loops, presets, trace
     js/woff.js              writes .woff (zlib per table) and .woff2 (Brotli) from the TTF; unpacks .woff/.woff2 to sfnt
     js/spacing.js           spacing and kerning math: pairs, sample layout, auto-spacing (bearings, equal sides, source advances)
@@ -1961,8 +2045,8 @@ sample text, the size) and its `FontCraftLook<N>` `FontFace`s in memory.
     cd apps/fontcraft
     open index.html                  # double-click works offline
     python3 -m http.server 8000      # or open http://localhost:8000/
-    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/builtin.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/compare.js js/pairing.js js/appfont.js js/quicklook.js js/ufo.js js/app.js; do node --check "$f"; done
-    npm test                         # node --test: 327 tests
+    for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/builtin.js js/unicode.js js/imgfont.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/category.js js/collection.js js/compare.js js/pairing.js js/appfont.js js/quicklook.js js/ufo.js js/app.js; do node --check "$f"; done
+    npm test                         # node --test: 348 tests
 
 Optional external check of an exported file (fontTools):
 
@@ -1974,7 +2058,7 @@ The live repo root is the app folder.
 
 1. Make the change in this folder. If a script or stylesheet changed, bump its
    `?v=` mark in `index.html` (see the marks list under State of the work
-   above; Build 23 is `?v=25` for `app.js`, `?v=23` for `builtin.js`, `?v=22` for `ufo.js`, `zip.js`, `quicklook.js` and the CSS, `?v=12` for `curve.js` and `?v=5` for `view.js`). `AGENTS.md` has the same notes in short form.
+   above; Build 24 is `?v=26` for `app.js`, `?v=24` for `unicode.js` and `imgfont.js`, `?v=4` for `model.js`, `?v=23` for `builtin.js` and the CSS, `?v=22` for `ufo.js`, `zip.js` and `quicklook.js`, `?v=12` for `curve.js`, `?v=5` for `view.js`). `AGENTS.md` has the same notes in short form.
 2. Bump `"revision"` in `build.json`, add a line at the top of `VERSION`, and
    update `README.md` and `docs/SPEC.md` where the change is described.
 3. Run the checks above and `npm test`.
@@ -2040,6 +2124,8 @@ root git is a different repo: never stage or commit FontCraft there.
 | fix | `3bc5282` | Build 22 fix: `app.js` mark bumped to `?v=23` after the two fixes, so browsers load the fixed file |
 | 23 | `bd063bb` | Direct editing, grid reference, hi-res canvas and built-in default fonts: shape anchors and whole-shape dragging (`Curve.anchorOf`, `Curve.movePoint`, Select `hitShape`), smooth-point and opposite-handle tweaks, the View › Grid reference grid (`View.gridStep`, `G`, saved `grid`), crisp device-pixel canvas drawing with pixel-density and frame-size redraw, and the built-in Hack styles (`js/builtin.js`, `js/builtin/hack-*.js`; MIT) for Load, Reference and QuickLook trials (`#defaults-dialog`, saved `ref`) |
 | docs | `f64db48` | Build 23 row, the Build 23 checks and the docs for direct editing, the grid, hi-res canvas and built-in fonts |
+| 24 | `PENDING` | The whole Unicode range and Image to font: `js/unicode.js` (`FontCraftUnicode`: `isCode`, `label`, `rangeLabel`, `next`, `printable`, `single`, `parse`, `BLOCKS` 19 blocks), `js/imgfont.js` (`FontCraftImgFont`: `cpFromName`, `plan`, `summary`, `writable`, `sheet`), `Model.glyphName` `uniXXXX` / `uXXXXX` (`u1F600`), `LIMITS.glyphs` 4,096, `isCodepoint`; Add characters dialog (characters, codes, ranges, block chips, 19 blocks, one undo step); Image to font dialog (one picture per character or one sheet cut into rows × columns cells, plan, Replace, presets, one undo step); tests 348 (`unicode` 14, `imgfont` 7). |
+| docs | `PENDING` | Build 24 row, the Build 24 checks and the docs for the Unicode range and Image to font |
 | fix | `8282cc1` | Build 22 fix: the UFO export read-back check parses the zip files directly (`Zip.readZip`, `UFO.parsePlist`, `UFO.parseGlif`; counts match), so a package with more than the model's 1,024 glyphs passes; `app.js` mark `?v=24`; real TTC `wqy-zenhei.ttc` (3 faces, 44,960 glyphs each) tested: dialog, import, CJK pick, TTF export (11 MB), UFO export (4,097 glyphs, 15 MB) all pass |
 
 ## Docs index

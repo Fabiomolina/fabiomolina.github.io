@@ -63,13 +63,11 @@ Load, Reference and QuickLook trials) live in `js/curve.js`, `js/view.js`,
 `js/builtin.js`, `js/builtin/hack-*.js`, `js/quicklook.js` and `js/app.js`.
 Default fonts load their data script (`js/builtin/<id>.js`, base64 of the
 TrueType file) on demand; nothing comes from the network.
-The direct-editing and built-in font tools (Build 23: shape anchors and
-whole-shape dragging, smooth-point tweaks, the View › Grid reference grid,
-crisp device-pixel canvas drawing at 2×/3×, and the built-in Hack styles for
-Load, Reference and QuickLook trials) live in `js/curve.js`, `js/view.js`,
-`js/builtin.js`, `js/builtin/hack-*.js`, `js/quicklook.js` and `js/app.js`.
-Default fonts load their data script (`js/builtin/<id>.js`, base64 of the
-TrueType file) on demand; nothing comes from the network.
+The Unicode range and picture-to-glyph tools (Build 24: Add characters
+with codes, ranges and 19 block chips; 4,096 glyph slots; `uniXXXX` and
+`uXXXXX` glyph names; Image to font with one picture per character or a sheet
+cut into cells) live in `js/unicode.js`, `js/imgfont.js`, `js/model.js` and
+`js/app.js`. The tracer stays in `js/trace.js`.
 This file is the short guide for an agent that changes code here. Read
 [docs/HANDOFF.md](docs/HANDOFF.md) first for the state and history. The
 product spec is [docs/SPEC.md](docs/SPEC.md); the module API is
@@ -85,7 +83,8 @@ from the root. There is no build step — plain HTML, CSS and classic JavaScript
     js/model.js ... app.js  classic UMD-style scripts (browser global window.FontCraft*,
                             Node require); tests load the same files
     js/builtin/             built-in default font data (base64 TrueType, one script per style; loaded on demand)
-    js/builtin/             built-in default font data (base64 TrueType, one script per style; loaded on demand)
+    js/unicode.js           Unicode code points, codes, ranges and block list (Build 24)
+    js/imgfont.js           picture file names to characters, plans and sheet cells (Build 24)
     js/vendor/              vendored code (polygon clipper, Brotli encoder) — do not edit by hand
     test/*.test.js          node --test tests, one file per module
     docs/                   SPEC, HANDOFF, API-MAP, TTF-PLAN
@@ -136,7 +135,7 @@ try the flow; in your report say what you checked and what you did not.
 - localStorage `fontcraft.appfont.v1` — app font mapping: `{ app, category, weights, roles }` (Build 20)
 - No localStorage key (Build 21): QuickLook keeps its state and its `FontCraftLook<N>` `FontFace`s in memory
 - No localStorage key (Build 23): the grid on/off (`grid`) and the reference font id (`ref`) ride in `fontcraft.ui.v1`; the built-in font bytes are scripts in `js/builtin/` (no setting, no download)
-- No localStorage key (Build 23): the grid on/off (`grid`) and the reference font id (`ref`) ride in `fontcraft.ui.v1`; the built-in font bytes are scripts in `js/builtin/` (no setting, no download)
+- No localStorage key (Build 24): the Add characters and Image to font dialogs keep their lists in memory (`chars`, `imgfont` in `js/app.js`); new characters and converted glyphs are ordinary project glyphs. The model holds at most 4,096 glyphs.
 - No localStorage key (Build 22): a UFO import replaces the project like Open (it is saved at once as `fontcraft.project.v1`); UFO export has no setting
 - IndexedDB `fontcraft` → object store `sources` — imported source font bytes
 

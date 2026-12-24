@@ -998,6 +998,31 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     the picked character behind the canvas (saved as `ref`), and **Try**
     opens QuickLook on the font; QuickLook lists the built-in fonts too.
 
+40. ✓ **The whole Unicode range and Image to font (Build 24):** fonts are
+    Unicode: any code point from U+0000 to U+10FFFF works, in every plane.
+    `js/unicode.js` reads a character, `U+2701`, `0x2701`, `2701`, `uni2701`,
+    `u1F600`, `#9985`, `&#x2701;`, and lists and ranges (`U+2701–U+2703`,
+    `U+2700-U+27BF`, `U+2700..U+27BF`, a range up to 20,000 code points);
+    `BLOCKS` lists 19 symbol blocks (Arrows to Legacy computing, Dingbats,
+    Emoticons, Private use and more) as chips. Edit › Add characters… (and
+    **+ Character**) adds the new code points as empty glyphs in one undo
+    step, up to 4,096 glyphs (`Model.LIMITS.glyphs`), and reports what it
+    could not read, what is already in the font and the free slots. Glyph
+    names are `uniXXXX` in the BMP and `uXXXXX` above it (`u1F600`); an old
+    `uni1F600` project loads as `u1F600`. TrueType writes a format 12 `cmap`
+    when a code point is above U+FFFF; UFO writes `<unicode hex="1F600"/>`
+    and `u1F600.glif`. File › Image to font… (`js/imgfont.js`,
+    `#imgfont-dialog`) turns pictures into glyph outlines through
+    `Trace.trace` with the Image Trace placement and preset: one picture for
+    each character (the character from the file name — a single character,
+    `2701.png`, `U+2701.png`, `0x2701.png`, `uni2701.png`, `u1F600.png` — or
+    typed in the row) or one sheet cut into rows × columns cells (1 to 64
+    each) from a first character, row by row, over the surrogate gap. The
+    plan states each picture (new, empty glyph filled, replaced when Replace
+    is on, kept, same character twice, no character, font full); Convert
+    traces every writable picture, writes the glyphs in one undo step, picks
+    the first and flashes what was made and left out.
+
 ## 6. Export
 
 - **UFO package (Build 22, built):** `js/ufo.js` writes the plists and

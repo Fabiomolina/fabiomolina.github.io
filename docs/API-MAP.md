@@ -59,14 +59,15 @@ classify, scripts, backup, preflight, sourcecopy, fontinfo, cmfind, organize, co
 | `DEFAULT_METRICS` | `{ ascender: 800, capHeight: 700, xHeight: 500, descender: -200 }` | Default metric lines (at 1000 upm) |
 | `DEFAULT_ADVANCE` | `600` | Advance width of a new glyph |
 | `SPACE_ADVANCE` | `300` | Advance width of space |
-| `LIMITS` | `family 64`, `style 32`, `designer 80`, `licence 240`, `glyphs 1024`, `contours 128`, `nodesPerContour 2048`, `advance 16384`, `coordinate 16384`, `unitsPerEm { min: 16, max: 16384 }`, `kerningPairs 2048`, `kerningValue 2000`, `note 2000` | Hard caps on load and edit |
+| `LIMITS` | `family 64`, `style 32`, `designer 80`, `licence 240`, `glyphs 4096`, `contours 128`, `nodesPerContour 2048`, `advance 16384`, `coordinate 16384`, `unitsPerEm { min: 16, max: 16384 }`, `kerningPairs 2048`, `kerningValue 2000`, `note 2000` | Hard caps on load and edit |
 | `CHAR_GROUPS` | `[{ id, label, chars }]` | Rows of the Characters panel (A–Z, a–z, 0–9, punctuation) |
 
 ### Functions
 
 | Function | Returns | What it does |
 | --- | --- | --- |
-| `glyphName(cp)` | string | Standard glyph name: `A`, `z`, `zero`…`nine`, `space`, `period`, `uni20AC`; `notdef` for a bad codepoint |
+| `glyphName(cp)` | string | Glyph name: `A`, `z`, `zero`…`nine`, `space`, `period`; `uniXXXX` in the rest of the BMP (`uni20AC`, `uni2701`, `uniE000`); `uXXXXX` above it (`u1F600`, `u10FFFD`); `notdef` for a bad codepoint |
+| `isCodepoint(cp)` | boolean | True for an integer code point 0…0x10FFFF that is not a UTF-16 surrogate (U+D800…U+DFFF) |
 | `defaultAdvance(cp)` | number | 300 for space, 600 for everything else |
 | `createGlyph(cp, advance?)` | glyph | Empty glyph `{ name, cp, advance, contours: [] }` |
 | `createFont({ family?, style? }?)` | font | New project with `.notdef` and the default characters |
@@ -316,6 +317,73 @@ demand; they fill `globalThis.FontCraftBuiltinData[id]`). Browser global
   unknown id or a script error.
 - `loadSync(id)` → `Uint8Array` now (Node requires the data script; throws for
   an unknown id or missing data).
+
+## `js/unicode.js`
+
+The whole Unicode range (Build 24): code points, codes, ranges and block
+chips for the Add characters dialog. Browser global `window.FontCraftUnicode`;
+Node `require('./js/unicode.js')`. No dependencies.
+
+- Constants: `MAX` = 0x10FFFF; `RANGE_MAX` = 20000 (the most code points one
+  range token may name); `BLOCKS` = 19 `{ id, name, from, to }` blocks in
+  code order (Arrows 2190, Math operators 2200, Misc technical 2300, Box
+  drawing 2500, Block elements 2580, Geometric shapes 25A0, Misc symbols
+  2600, Dingbats 2700–27BF, Braille patterns 2800, Misc symbols and arrows
+  2B00, Private use E000–F8FF, Playing cards 1F0A0, Symbols and pictographs
+  1F300, Emoticons 1F600, Transport and map 1F680, Geometric shapes extended
+  1F780, Supplemental symbols 1F900, Symbols extended-A 1FA70, Legacy
+  computing 1FB00).
+- `isCode(cp)` → true for an integer 0…0x10FFFF that is not a surrogate.
+- `label(cp)` → `'U+2701'`, `'U+1F600'` (4 digits minimum, uppercase hex);
+  `rangeLabel(from, to)` → `'U+2701–U+27BF'` (en dash), or the single label
+  when `from === to`.
+- `next(cp)` → the next valid code point over the surrogate gap (U+D7FF →
+  U+E000); `null` after U+10FFFF or for a bad code.
+- `printable(cp)` → the character when it shows in a text field (`A`, `✁`,
+  `😀`); `''` for space, controls (C0, DEL, C1), U+00A0 and U+00AD.
+- `single(text)` → one code point or `null`. Accepts a single literal
+  character; `uniXXXX` (case-insensitive); `uXXXX[XX]`; `U+hex`, `0xhex`,
+  `&#xhex;`, `#xhex` (1 to 6 hex digits); `#decimal`, `&#decimal;`; and a
+  bare 3 to 6 digit hex code (`2701`, `1F600`, `0041`). Surrogates and codes
+  above U+10FFFF give `null`.
+- `count(from, to)` → how many valid code points lie in the range.
+- `parse(text)` → `{ cps, bad }`: tokens separated by spaces, commas or
+  semicolons; each token is one code (`single`), a range (`A-Z`,
+  `U+2700-U+27BF`, `U+2700–U+27BF`, `U+2700—U+27BF`, `U+2700..U+27BF`, ends
+  in either order, up to `RANGE_MAX` code points), or a run of literal
+  symbols or emoji (`✁✂❤`). `cps` is sorted and unique; `bad` lists the
+  tokens not understood (words with ASCII letters or digits, unknown codes,
+  surrogates, ranges above `RANGE_MAX`).
+
+## `js/imgfont.js`
+
+Pictures to glyphs (Build 24): the rules of the Image to font dialog.
+Browser global `window.FontCraftImgFont`; Node `require('./js/imgfont.js')`;
+uses `js/unicode.js`.
+
+- Constants: `EXT` (`.png .jpg .jpeg .webp .gif .svg .bmp`), `MAX_ROWS` 64,
+  `MAX_COLS` 64.
+- `isImage(name)` → the name ends in a picture extension; `stemOf(name)` →
+  the file name without folder and extension.
+- `cpFromName(name)` → the code point a picture file name stands for, or
+  `null`: `X.png` (one character: `A`, `✁`, `😀`), four to six hex digits
+  (`2701.png`, `0041.png`, `1F600.png`), `U+2701.png`, `0x2701.png`,
+  `uni2701.png`, `u1F600.png` (prefixes case-insensitive). Names like
+  `home.png`, `AB.png`, `123.png`, `1.png` is `1` (one character) and
+  invalid codes give `null`.
+- `plan(entries, opts)` → one row `{ key, cp, state }` per entry
+  `{ key, cp }`. `opts` = `{ hasGlyph(cp), hasOutline(cp), replace, free }`.
+  States: `add` (new glyph; uses one free slot), `fill` (the glyph is in the
+  font, empty), `replace` (it has outlines and `replace` is on), `skip` (it
+  has outlines and `replace` is off), `dup` (same character as an earlier
+  entry), `nopick` (no valid code point), `full` (no free slot left).
+- `summary(rows)` → `{ total, add, fill, replace, skip, dup, nopick, full,
+  writes }` with `writes = add + fill + replace`; `writable(state)` → true
+  for `add`, `fill`, `replace`.
+- `sheet(rows, cols, start)` → `{ rows, cols, cells }`, `cells` =
+  `[{ row, col, cp }]`, row by row from the top left, cell *i* gets the
+  *i*-th code point from `start` over the surrogate gap (`null` past
+  U+10FFFF); rows and columns are kept in 1…64.
 
 ## `js/view.js`
 
@@ -1207,3 +1275,10 @@ layers (`compare.view`, `compare.hidden`), stay in memory. Build 20 adds
 the `FontCraftApp<N>` `FontFace`s stay in memory. Build 21 adds no key:
 the QuickLook font, sample text and size, and the `FontCraftLook<N>`
 `FontFace`s, stay in memory.
+
+Build 23 adds no key: `grid` (the grid reference on/off) and `ref` (the
+reference font id) ride in `fontcraft.ui.v1`. Build 24 adds no key either:
+the Add characters dialog state (`chars`), the Image to font lists, sheet
+picture, plan and busy flag (`imgfont`) stay in memory; added characters and
+converted glyphs are ordinary project glyphs (up to `Model.LIMITS.glyphs`
+4,096).

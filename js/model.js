@@ -29,7 +29,9 @@
     style: 32,
     designer: 80,
     licence: 240,
-    glyphs: 1024,
+    /* Build 24: the whole Unicode range is allowed, so the slot count fits
+     * several symbol and picture blocks (Dingbats, Emoticons, PUA and so on). */
+    glyphs: 4096,
     contours: 128,
     nodesPerContour: 2048,
     advance: 16384,
@@ -77,12 +79,16 @@
     return s || fallback;
   }
 
+  /* Glyph name of a code point, by the Adobe glyph-list convention: A, z,
+   * zero, period; uniXXXX for the rest of the Basic Multilingual Plane
+   * (uni03A9, uni2701, uniE000); uXXXXX or uXXXXXX above it (u1F600). */
   function glyphName(cp) {
     if (!isCodepoint(cp)) return 'notdef';
     if (cp >= 65 && cp <= 90) return String.fromCharCode(cp);
     if (cp >= 97 && cp <= 122) return String.fromCharCode(cp);
     if (cp >= 48 && cp <= 57) return DIGIT_NAMES[cp - 48];
     if (PUNCT_NAMES[cp]) return PUNCT_NAMES[cp];
+    if (cp > 0xFFFF) return 'u' + cp.toString(16).toUpperCase();
     return 'uni' + cp.toString(16).toUpperCase().padStart(4, '0');
   }
 
@@ -369,6 +375,7 @@
     DEFAULT_ADVANCE: DEFAULT_ADVANCE,
     SPACE_ADVANCE: SPACE_ADVANCE,
     CHAR_GROUPS: CHAR_GROUPS,
+    isCodepoint: isCodepoint,
     glyphName: glyphName,
     defaultAdvance: defaultAdvance,
     createGlyph: createGlyph,
