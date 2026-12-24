@@ -7818,6 +7818,7 @@
     imgfont.skipped = [];
   });
   $('import-picture-btn').addEventListener('click', function () { $('picture-file').click(); });
+  $('imgfont-btn').addEventListener('click', openImgFont);
   $('picture-btn').addEventListener('click', function () { $('picture-file').click(); });
   $('picture-file').addEventListener('change', function () { importPictureFile($('picture-file')); });
   $('picture-remove-btn').addEventListener('click', removePicture);
@@ -8167,6 +8168,10 @@
   $('start-defaults').addEventListener('click', function () {
     closeStartScreen();
     openDefaults();
+  });
+  $('start-imgfont').addEventListener('click', function () {
+    closeStartScreen();
+    openImgFont();
   });
   $('defaults-close').addEventListener('click', function () { $('defaults-dialog').close(); });
   $('start-close').addEventListener('click', closeStartScreen);

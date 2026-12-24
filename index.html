@@ -24,7 +24,7 @@
     <div class="top-actions">
       <button class="btn top-cmd" type="button" id="palette-btn" title="Command palette (Ctrl+K): type to find and run any command or theme">Commands <kbd>Ctrl K</kbd></button>
       <span class="pill" title="The project stays in this browser">Offline</span>
-      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 25</span></span>
+      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 26</span></span>
     </div>
   </header>
 
@@ -40,6 +40,7 @@
       <span class="ribbon-label">Characters</span>
       <button class="btn" type="button" id="add-char-btn" title="Add characters to the font: type them, or use codes and ranges like U+2700–U+27BF">+ Character</button>
       <button class="btn" type="button" id="import-picture-btn" title="Import a picture to trace over. It is a guide, never part of the font.">Import picture…</button>
+      <button class="btn" type="button" id="imgfont-btn" title="Turn pictures into glyph outlines: one picture for each character, or one sheet split into cells">Image to font…</button>
       <button class="btn" type="button" id="langs-btn" title="Language coverage: required characters and missing glyphs (Shift Languages)">Languages…</button>
     </div>
     <div class="ribbon-group">
@@ -154,6 +155,7 @@
       <section class="insp-block" id="picture-block">
         <h3>Picture and Image Trace</h3>
         <p class="hint" id="picture-line">No picture in this character. Import a picture to trace over it; the picture is a guide, never part of the font.</p>
+        <p class="hint">To turn one picture for each character, or one sheet picture, into glyphs, use <b>Image to font…</b> (ribbon, or File › Image to font…).</p>
         <div class="btn-row">
           <button class="btn" type="button" id="picture-btn" title="Choose a picture for this character">Import picture…</button>
           <button class="btn" type="button" id="picture-remove-btn" disabled title="Take the picture off this character">Remove picture</button>
@@ -220,7 +222,7 @@
       <button class="zbtn" type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
       <button class="zbtn zfit" type="button" id="zoom-fit" title="Fit the glyph box on screen (F)" aria-label="Fit the glyph box on screen">Fit</button>
     </div>
-    <span id="status-build">Build 24</span>
+    <span id="status-build">Build 25</span>
   </footer>
 </div>
 
@@ -263,7 +265,7 @@
   <form method="dialog">
     <h2 id="about-title">FontCraft</h2>
     <p class="hint">An offline font studio and creation tool. Import <code>.ttf</code>, <code>.otf</code>, <code>.ttc</code> and <code>.otc</code> collections, <code>.woff</code> and <code>.woff2</code> fonts, draw outlines with the Pen, Curve and point tools, trace a picture into outlines, set spacing and kerning by eye (with auto-spacing help), preview the font in words and at sizes, export <code>.ttf</code>, <code>.woff</code> and <code>.woff2</code> fonts with OpenType <code>GPOS</code> kerning, and send it to the Craft Fonts store. Like ZFontManager, it has a command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>), a specimen sheet PNG export, a character map, and an accent colour and interface font for the chosen theme; it also keeps <b>tags</b>, a <b>favorite</b> star and <b>notes</b> on each font family with Export and Import of that data, compares two to four fonts side by side, and copies a font name from Font properties. Like Font Manager, it sorts this font into <b>Categories</b> (Weight, Width, Slant, Spacing), lists its metadata in <b>Font properties</b>, names the <b>licence type</b>, shows the extra facts of an imported font (copyright, description, vendor, URLs, embedding, family kind), and filters and searches the character map by language, character, code point or glyph name. Like Typestash, it has <b>preview presets</b> with script samples, a <b>Scripts</b> coverage list, and glyph details in the character map. Like FontWizard, it keeps <b>Backups</b> of the project, runs preflight <b>Checks</b> before export, and copies characters from the source font into the project. The <b>Library…</b> dialog lists the fonts and emoji packs of the FontLib library (used by the FontCraft app for Android) with previews and downloads; a font opens for editing. The project stays in this browser.</p>
-    <p class="about-build" id="about-build">Build 24</p>
+    <p class="about-build" id="about-build">Build 25</p>
     <p class="hint">Fonts for the Craft apps live in <code>xoxide101/craft-fonts</code>. The plan is in <code>docs/SPEC.md</code>.</p>
     <menu><button class="btn" value="close">Close</button></menu>
   </form>
@@ -394,6 +396,7 @@
     <button class="btn" type="button" id="start-craft">Import from Craft Fonts…</button>
     <button class="btn" type="button" id="start-library">Browse the font library…</button>
     <button class="btn" type="button" id="start-defaults">Default fonts…</button>
+    <button class="btn" type="button" id="start-imgfont">Image to font…</button>
   </div>
   <h3 class="sp-h">How to make a first font</h3>
   <ol class="start-steps">
@@ -827,6 +830,6 @@
 <script src="js/builtin.js?v=23"></script>
 <script src="js/unicode.js?v=24"></script>
 <script src="js/imgfont.js?v=24"></script>
-<script src="js/app.js?v=26"></script>
+<script src="js/app.js?v=27"></script>
 </body>
 </html>

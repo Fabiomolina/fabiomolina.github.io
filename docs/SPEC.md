@@ -1022,6 +1022,10 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     is on, kept, same character twice, no character, font full); Convert
     traces every writable picture, writes the glyphs in one undo step, picks
     the first and flashes what was made and left out.
+    Build 25: the same dialog opens from an **Image to font…** button in the
+    Characters ribbon group (next to Import picture…), from the start screen's
+    button row, and from File › Image to font…; the Picture and Image Trace
+    panel names it.
 
 ## 6. Export
 

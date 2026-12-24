@@ -1282,3 +1282,6 @@ the Add characters dialog state (`chars`), the Image to font lists, sheet
 picture, plan and busy flag (`imgfont`) stay in memory; added characters and
 converted glyphs are ordinary project glyphs (up to `Model.LIMITS.glyphs`
 4,096).
+Build 25 adds no module and no key: `#imgfont-btn` (Characters ribbon group)
+and `#start-imgfont` (start screen) call the same `openImgFont` (the start
+screen closes first).
