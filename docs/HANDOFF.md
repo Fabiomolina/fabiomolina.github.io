@@ -1583,7 +1583,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `b088c5e` | Build 16 row, the Build 16 checks and the docs for the Font Manager metadata tools |
 | 17 | `fd60527` | ZFontManager organize and compare tools from ZFontManager (`TheHolyOneZ/ZFontManager`): tags, favorite star and notes with Export / Import data (`js/organize.js`), the compare view of two to four fonts (`js/compare.js`), and Copy buttons for the family and PostScript names in Font properties; `build.json` revision 18, build 17. Tests 251 |
 | docs | `15402f5` | Build 17 row, the Build 17 checks and the docs for the organizer and compare view |
-| 18 | `PENDING` | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it |
+| 18 | `2d49dd3` | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it |
 | docs | `PENDING` | Build 18 row, the Build 18 checks and the docs for the collection, category and feature tools |
 
 ## Docs index
