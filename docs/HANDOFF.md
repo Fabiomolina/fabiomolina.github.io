@@ -1925,7 +1925,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `8e9fd4f` | Build 20 row, the Build 20 checks and the docs for the app font, weights and text styles |
 | 21 | `4ce204f` | yunatype QuickLook from yunatype (`yunatype/yunatype`): View › QuickLook… shows one font large, with sample text and presets, the weights of the family, the character set and details; ↑↓ moves through the fonts and ←→ through the weights (`js/quicklook.js`, `#quicklook-dialog`) |
 | docs | `721f984` | Build 21 row, the Build 21 checks and the docs for QuickLook |
-| 22 | `PENDING` | UFO (Unified Font Object) packages from FontForge (`fontforge/fontforge`, Edit Many Formats: UFO; UFO 3 specification at unifiedfontobject.org): `js/ufo.js` writes and reads UFO packages (plists, GLIF format 2, kerning, cubic to quadratic), `js/zip.js` gains `readZip` (stored and deflate entries, CRC check) and `inflateRaw` (RFC 1951), the ribbon `UFO` button and File › Export UFO (.zip) export with a read-back check, and File › Open… reads a UFO zip through `openAnyFile`; `build.json` revision 23, build 22. Tests 319 |
+| 22 | `9314a1c` | UFO (Unified Font Object) packages from FontForge (`fontforge/fontforge`, Edit Many Formats: UFO; UFO 3 specification at unifiedfontobject.org): `js/ufo.js` writes and reads UFO packages (plists, GLIF format 2, kerning, cubic to quadratic), `js/zip.js` gains `readZip` (stored and deflate entries, CRC check) and `inflateRaw` (RFC 1951), the ribbon `UFO` button and File › Export UFO (.zip) export with a read-back check, and File › Open… reads a UFO zip through `openAnyFile`; `build.json` revision 23, build 22. Tests 319 |
 | docs | `PENDING` | Build 22 row, the Build 22 checks and the docs for UFO packages |
 
 ## Docs index
