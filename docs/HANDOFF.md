@@ -1337,7 +1337,11 @@ Built so far:
      '.ufo.zip')`; the zip is read back with `UFO.fromZip` (or, when no
      glyph has a Unicode value, through `Zip.readZip` and
      `glyphs/contents.plist`) and the flash says `Read-back check: pass`
-     when the glyph count matches.
+     when the glyph count matches. When a source-backed project has no
+     source bytes in this browser, the package holds only the project
+     glyphs and the flash says `only the project glyphs are in the
+     package: the source font is not in this browser (Import font… with
+     the same file to add the other glyphs)`.
      `openAnyFile` sees a zip signature (`PK`) and calls `Zip.readZip`; a
      zip without `metainfo.plist` (`UFO.looksLikeUFO`) flashes `that zip
      file is not a UFO package`. `UFO.fromFiles` makes the font
@@ -1942,6 +1946,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | 22 | `9314a1c` | UFO (Unified Font Object) packages from FontForge (`fontforge/fontforge`, Edit Many Formats: UFO; UFO 3 specification at unifiedfontobject.org): `js/ufo.js` writes and reads UFO packages (plists, GLIF format 2, kerning, cubic to quadratic), `js/zip.js` gains `readZip` (stored and deflate entries, CRC check) and `inflateRaw` (RFC 1951), the ribbon `UFO` button and File › Export UFO (.zip) export with a read-back check, and File › Open… reads a UFO zip through `openAnyFile`; `build.json` revision 23, build 22. Tests 319 |
 | docs | `e296ae2` | Build 22 row, the Build 22 checks and the docs for UFO packages |
 | fix | `1a27f82` | Build 22 fix: the UFO export of a source-backed project merges the source font's glyphs (`ufoFontForExport`, at most `UFO_MAX_SOURCE` 4096) and the read-back check also passes for a font with no Unicode glyph; 43 VM checks |
+| fix | `PENDING` | Build 22 fix: a source-backed project whose source bytes are not in this browser exports only the project glyphs and the flash says so; the read-back check passes through the file list |
 
 ## Docs index
 

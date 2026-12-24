@@ -1804,6 +1804,7 @@
     const plists = Object.keys(files).length - glyphs;
     let parts = glyphs + (glyphs === 1 ? ' glyph' : ' glyphs') + ' in .glif files and ' + plists + ' plists under ' + folder + '/';
     if (built.fromSource) parts += ' (' + built.fromSource + ' from the source font)';
+    if (!built.fromSource && state.font.source && !state.source) parts += ' \u00b7 only the project glyphs are in the package: the source font is not in this browser (Import font\u2026 with the same file to add the other glyphs)';
     if (built.left) parts += ' \u00b7 the source font has ' + built.left.toLocaleString('en-US') + ' more glyphs; the package stops at ' + UFO_MAX_SOURCE.toLocaleString('en-US') + ' source glyphs';
     flash('Exported ' + name + ' \u00b7 ' + bytes.length.toLocaleString('en-US') + ' bytes \u00b7 ' + parts + ' \u00b7 Read-back check: ' + check + '. Open the zip with File \u203a Open\u2026 to import it.', 12000);
   }
