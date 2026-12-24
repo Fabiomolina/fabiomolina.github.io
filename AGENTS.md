@@ -69,6 +69,7 @@ with codes, ranges and 19 block chips; 4,096 glyph slots; `uniXXXX` and
 cut into cells) live in `js/unicode.js`, `js/imgfont.js`, `js/model.js` and
 `js/app.js`. The tracer stays in `js/trace.js`.
 Image to font opens from the ribbon (#imgfont-btn), the start screen (#start-imgfont) and File (Build 25), all through openImgFont.
+Build 26 (UI details): `.glyph-group h3` has no uppercase transform, so the lowercase group reads `a–z`; `loadBuild` sets `#build-rev` to ` · Build N` (the same number as `#status-build`); the top pill reads `Works offline` in muted colors.
 This file is the short guide for an agent that changes code here. Read
 [docs/HANDOFF.md](docs/HANDOFF.md) first for the state and history. The
 product spec is [docs/SPEC.md](docs/SPEC.md); the module API is

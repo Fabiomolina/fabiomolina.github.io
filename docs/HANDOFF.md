@@ -1,6 +1,6 @@
 # FontCraft — handoff and project map
 
-Last update: December 24, 2026 (Build 25).
+Last update: December 24, 2026 (Build 26).
 
 This page is the short way into the project. It says where the work lives, what
 the app does now, how to check a change, how to ship it, and what comes next.
@@ -32,11 +32,12 @@ GitHub Pages serves the same folder that holds the code. There is no build
 output and no second copy to keep in step. A push to `main` changes the live
 site. `index.html` must stay at the repo root for Pages to find it.
 
-## State of the work (Build 25)
+## State of the work (Build 26)
 
-- `build.json`: app `fontcraft`, version 1, revision 26, build 25. The bottom
-  bar reads `Build <build>` (25); the badge reads `v1 · 26`. `#build-rev` has
-  a static fallback (` · 26`), so the revision also shows on `file://`.
+- `build.json`: app `fontcraft`, version 1, revision 27, build 26. The bottom
+  bar reads `Build <build>` (26); the badge reads `v1 · Build 26`. `#build-rev`
+  has a static fallback (` · Build 26`), so the revision also shows on
+  `file://`; both numbers are the build number now.
 - Tests: 348, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
   `ttf` 14, `vector` 8, `curve` 15, `trace` 7, `woff` 9, `spacing` 12,
   `zip` 7, `starter` 5, `send` 6, `fontlib` 20, `clean` 23, `snap` 7,
@@ -51,9 +52,9 @@ site. `index.html` must stay at the repo root for Pages to find it.
 - The page still opens offline by double-click on `index.html` (classic
   scripts, no ES modules; no network calls on load). The first download of a
   Craft Fonts entry and the **Library…** dialog need a network link.
-- Module `?v=` marks: `js/app.js` at `?v=27`; `js/unicode.js`,
-  `js/imgfont.js` at `?v=24`; `css/fontcraft.css` at `?v=23`;
-  `js/builtin.js` at `?v=23`; `js/quicklook.js`, `js/ufo.js`, `js/zip.js` at
+- Module `?v=` marks: `js/app.js` at `?v=28`; `css/fontcraft.css` at `?v=24`;
+  `js/unicode.js`, `js/imgfont.js` at `?v=24`; `js/builtin.js` at `?v=23`;
+  `js/quicklook.js`, `js/ufo.js`, `js/zip.js` at
   `?v=22`; `js/appfont.js` at `?v=20`; `js/compare.js`, `js/pairing.js` at
   `?v=19`; `js/category.js`, `js/collection.js` at `?v=18`; `js/fontinfo.js`,
   `js/organize.js` at `?v=17`; `js/cmfind.js` at `?v=16`; `js/backup.js`,
@@ -65,6 +66,18 @@ site. `index.html` must stay at the repo root for Pages to find it.
   `js/starter.js`, `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js`,
   `js/sfnt.js`, `js/view.js` at `?v=5`; `js/model.js` at `?v=4`; the rest at
   `?v=3`. 41 classic scripts.
+- Build 26 check (real Chromium in the VM, 1280×800; 20 checks pass): offline
+  `file://` — badge `FontCraft v1 · Build 26`, bottom `Build 26`, about
+  `Build 26`, no revision number in the badge; pill `Works offline` in muted
+  text on the panel color, not the accent; 41 scripts, 0 modules,
+  `app.js?v=28`, CSS `?v=24`; caps starter (28 glyphs) then the four headings
+  are `A–Z`, `a–z`, `0–9`, `Punctuation` as shown text, `text-transform` none,
+  and the first two differ; no page or console errors. Over a local HTTP
+  server: `build.json` (revision 27, build 26) sets the badge to
+  `FontCraft v1 · Build 26`, the bottom bar to `Build 26` and About to
+  `FontCraft v1 · Build 26`; no page or console errors. Screenshot viewed:
+  the main window with `A–Z` and `a–z` headings, the `Works offline` pill,
+  `FontCraft v1 · Build 26` and `Build 26`.
 - Build 25 check (real Chromium in the VM on `file://`, fresh context,
   1280×800; 16 checks pass): ` · 26`, `Build 25`, 41 scripts, 0 modules,
   `app.js?v=27`; the start screen shows `Image to font…` (`#start-imgfont`);
@@ -1276,7 +1289,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
   - Noto Sans Arabic Regular (1,711 glyphs) imported, U+0628 opened
     (3 shapes, 51 points), exported 155,596 bytes, Font check pass.
 
-## What the app is (Build 25)
+## What the app is (Build 26)
 
 FontCraft is an offline font studio and creation tool. The full spec and the
 short plan are in [SPEC.md](SPEC.md); export/import notes are in
@@ -1483,6 +1496,10 @@ Built so far:
      group, next to Import picture…) and on the start screen (`#start-imgfont`),
      adds a hint in the Picture and Image Trace panel, and opens the same
      dialog from all three; File › Image to font… stays.
+     Build 26 (UI details): `.glyph-group h3` loses `text-transform: uppercase`
+     so the lowercase group reads `a–z`; `loadBuild` writes ` · Build <build>`
+     into `#build-rev` (same number as `#status-build`); the `.pill` element
+     reads `Works offline` in muted panel colors with a line border.
    - **Direct editing, grid, hi-res canvas and built-in fonts (Build 23):**
      `Curve.anchorOf(nodes)` gives the anchor of a shape (bounding-box
      centre) and `Curve.movePoint(nodes, index, x, y)` moves a point the way
@@ -2074,7 +2091,7 @@ The live repo root is the app folder.
 
 1. Make the change in this folder. If a script or stylesheet changed, bump its
    `?v=` mark in `index.html` (see the marks list under State of the work
-   above; Build 25 is `?v=27` for `app.js`, `?v=24` for `unicode.js` and `imgfont.js`, `?v=4` for `model.js`, `?v=23` for `builtin.js` and the CSS, `?v=22` for `ufo.js`, `zip.js` and `quicklook.js`, `?v=12` for `curve.js`, `?v=5` for `view.js`). `AGENTS.md` has the same notes in short form.
+   above; Build 26 is `?v=28` for `app.js`, `?v=24` for the CSS, `unicode.js` and `imgfont.js`, `?v=4` for `model.js`, `?v=23` for `builtin.js`, `?v=22` for `ufo.js`, `zip.js` and `quicklook.js`, `?v=12` for `curve.js`, `?v=5` for `view.js`). `AGENTS.md` has the same notes in short form.
 2. Bump `"revision"` in `build.json`, add a line at the top of `VERSION`, and
    update `README.md` and `docs/SPEC.md` where the change is described.
 3. Run the checks above and `npm test`.
@@ -2144,6 +2161,8 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `d1bed4c` | Build 24 row, the Build 24 checks and the docs for the Unicode range and Image to font |
 | 25 | `7a125ee` | Image to font on the ribbon (`#imgfont-btn`, Characters group) and the start screen (`#start-imgfont`), a hint in the Picture panel; `app.js` `?v=27`; tests stay 348. |
 | docs | `f449d12` | Build 25 row, the Build 25 checks and the docs for the Image to font buttons |
+| 26 | `PENDING` | Clearer chrome: lowercase heading shows `a–z` (no uppercase transform on `.glyph-group h3`); the top badge shows the build number (`v1 · Build 26`, `#build-rev` from `loadBuild`) like the bottom bar; the pill reads `Works offline` in muted colors; `app.js` `?v=28`, CSS `?v=24`; tests stay 348. |
+| docs | `PENDING` | Build 26 row, the Build 26 checks and the docs for the label, badge and pill fixes |
 | fix | `8282cc1` | Build 22 fix: the UFO export read-back check parses the zip files directly (`Zip.readZip`, `UFO.parsePlist`, `UFO.parseGlif`; counts match), so a package with more than the model's 1,024 glyphs passes; `app.js` mark `?v=24`; real TTC `wqy-zenhei.ttc` (3 faces, 44,960 glyphs each) tested: dialog, import, CJK pick, TTF export (11 MB), UFO export (4,097 glyphs, 15 MB) all pass |
 
 ## Docs index

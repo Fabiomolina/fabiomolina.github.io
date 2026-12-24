@@ -361,7 +361,7 @@ glyphs appended).
 
 ## 4. The studio
 
-- **Top bar:** logo, project name, Offline pill, build badge.
+- **Top bar:** logo, project name, **Works offline** pill (muted, Build 26), build badge (`v1 · Build N`, the same build number as the bottom bar).
 - **Menu bar:** File (Start screen…, New font, Open…, Save, Import font…,
   Craft Fonts, Font library…, Import picture…, Export TTF, Export WOFF, Export
   WOFF2, Send to Craft Fonts…), Edit (Undo, Redo,
@@ -1026,6 +1026,8 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     Characters ribbon group (next to Import picture…), from the start screen's
     button row, and from File › Image to font…; the Picture and Image Trace
     panel names it.
+
+41. ✓ **Clearer chrome (Build 26):** the character list headings show the labels as written — `A–Z`, `a–z`, `0–9`, `Punctuation`, `More in this font (N)` — with no uppercase transform, so the lowercase group no longer reads `A–Z`. The top-right badge shows the build number (`FontCraft v1 · Build 26`) like the bottom bar and the About dialog, not the revision. The top-right pill reads **Works offline** (it means the app needs no internet link) and uses muted text on the panel color with a thin border, not the accent pink.
 
 ## 6. Export
 

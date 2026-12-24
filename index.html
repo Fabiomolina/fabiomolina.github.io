@@ -7,7 +7,7 @@
 <meta name="description" content="FontCraft is an offline font studio in the browser: import TTF and OTF fonts, edit vector outlines, and export real TrueType fonts.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c2185b'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23fff'%3EA%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/fontcraft.css?v=23">
+<link rel="stylesheet" href="css/fontcraft.css?v=24">
 </head>
 <body>
 <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true"><div class="drop-box">Drop a font or a FontCraft project to open it</div></div>
@@ -23,8 +23,8 @@
     <div class="project-name" id="project-name" title="The font project in this browser">Untitled font</div>
     <div class="top-actions">
       <button class="btn top-cmd" type="button" id="palette-btn" title="Command palette (Ctrl+K): type to find and run any command or theme">Commands <kbd>Ctrl K</kbd></button>
-      <span class="pill" title="The project stays in this browser">Offline</span>
-      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 26</span></span>
+      <span class="pill" title="No internet link is needed. The project stays in this browser.">Works offline</span>
+      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · Build 26</span></span>
     </div>
   </header>
 
@@ -222,7 +222,7 @@
       <button class="zbtn" type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
       <button class="zbtn zfit" type="button" id="zoom-fit" title="Fit the glyph box on screen (F)" aria-label="Fit the glyph box on screen">Fit</button>
     </div>
-    <span id="status-build">Build 25</span>
+    <span id="status-build">Build 26</span>
   </footer>
 </div>
 
@@ -265,7 +265,7 @@
   <form method="dialog">
     <h2 id="about-title">FontCraft</h2>
     <p class="hint">An offline font studio and creation tool. Import <code>.ttf</code>, <code>.otf</code>, <code>.ttc</code> and <code>.otc</code> collections, <code>.woff</code> and <code>.woff2</code> fonts, draw outlines with the Pen, Curve and point tools, trace a picture into outlines, set spacing and kerning by eye (with auto-spacing help), preview the font in words and at sizes, export <code>.ttf</code>, <code>.woff</code> and <code>.woff2</code> fonts with OpenType <code>GPOS</code> kerning, and send it to the Craft Fonts store. Like ZFontManager, it has a command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>), a specimen sheet PNG export, a character map, and an accent colour and interface font for the chosen theme; it also keeps <b>tags</b>, a <b>favorite</b> star and <b>notes</b> on each font family with Export and Import of that data, compares two to four fonts side by side, and copies a font name from Font properties. Like Font Manager, it sorts this font into <b>Categories</b> (Weight, Width, Slant, Spacing), lists its metadata in <b>Font properties</b>, names the <b>licence type</b>, shows the extra facts of an imported font (copyright, description, vendor, URLs, embedding, family kind), and filters and searches the character map by language, character, code point or glyph name. Like Typestash, it has <b>preview presets</b> with script samples, a <b>Scripts</b> coverage list, and glyph details in the character map. Like FontWizard, it keeps <b>Backups</b> of the project, runs preflight <b>Checks</b> before export, and copies characters from the source font into the project. The <b>Library…</b> dialog lists the fonts and emoji packs of the FontLib library (used by the FontCraft app for Android) with previews and downloads; a font opens for editing. The project stays in this browser.</p>
-    <p class="about-build" id="about-build">Build 25</p>
+    <p class="about-build" id="about-build">Build 26</p>
     <p class="hint">Fonts for the Craft apps live in <code>xoxide101/craft-fonts</code>. The plan is in <code>docs/SPEC.md</code>.</p>
     <menu><button class="btn" value="close">Close</button></menu>
   </form>
@@ -830,6 +830,6 @@
 <script src="js/builtin.js?v=23"></script>
 <script src="js/unicode.js?v=24"></script>
 <script src="js/imgfont.js?v=24"></script>
-<script src="js/app.js?v=27"></script>
+<script src="js/app.js?v=28"></script>
 </body>
 </html>

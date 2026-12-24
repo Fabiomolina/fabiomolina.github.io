@@ -7767,7 +7767,7 @@
       state.build = build;
       const label = build.build || build.revision || '?';
       $('build-name').textContent = 'v' + (build.version || 1);
-      $('build-rev').textContent = build.revision ? ' · ' + build.revision : '';
+      $('build-rev').textContent = ' · Build ' + label;
       $('status-build').textContent = 'Build ' + label;
       const about = $('about-build');
       if (about) about.textContent = 'FontCraft v' + (build.version || 1) + ' · Build ' + label;

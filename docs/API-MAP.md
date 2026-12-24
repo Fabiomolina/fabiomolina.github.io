@@ -1285,3 +1285,7 @@ converted glyphs are ordinary project glyphs (up to `Model.LIMITS.glyphs`
 Build 25 adds no module and no key: `#imgfont-btn` (Characters ribbon group)
 and `#start-imgfont` (start screen) call the same `openImgFont` (the start
 screen closes first).
+Build 26 changes no key either: `loadBuild` writes ` · Build <build>` into
+`#build-rev` (the static fallback in `index.html` is ` · Build 26`), matching
+`#status-build`; the `.pill` element reads `Works offline`; `.glyph-group h3`
+loses its uppercase transform.
