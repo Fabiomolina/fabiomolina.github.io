@@ -856,6 +856,41 @@ section). Browser global `window.FontCraftPairing`; Node
 - `clampTitleSize(value)` → 20–96 px, 40 for a non-number; `clampBodySize(value)`
   → 12–32 px, 18 for a non-number.
 
+## `js/appfont.js`
+
+App font, weights and text styles (Build 20, from mtpFontManager's
+`FontManager`, `AppFont` and Dynamic Types). Browser global
+`window.FontCraftAppFont`; Node `require('./js/appfont.js')`.
+
+- `KEY` `fontcraft.appfont.v1`, `DEFAULT_APP` `'project'`, `DEFAULT_CATEGORY`
+  `'l'`.
+- `WEIGHTS` — the nine weights `{ id, name }`: `ultraLight` Ultra Light,
+  `thin` Thin, `light` Light, `regular` Regular, `medium` Medium, `semibold`
+  Semibold, `bold` Bold, `heavy` Heavy, `black` Black.
+- `STYLES` — the eleven text styles `{ id, name, size, weight, sample }`
+  (Large sizes 34, 28, 22, 20, 17, 17, 16, 15, 13, 12, 11; default weight
+  `semibold` for `headline`, `regular` for the rest).
+- `CATEGORIES` — the twelve content sizes `{ id, name, scale }`: `xs`, `s`,
+  `m`, `l` (scale 1), `xl`, `xxl`, `xxxl`, `ax-m`, `ax-l`, `ax-xl`, `ax-xxl`,
+  `ax-xxxl` (factors 0.82 to 2).
+- `weightById(id)`, `styleById(id)`, `categoryById(id)` → the entry or `null`;
+  `weightName(id)` → the title or `''`.
+- `cleanWeight(id, fallback)` → a weight id, else `fallback` when it is a
+  weight, else `'regular'`; `cleanCategory(id)` → a category id, else `'l'`;
+  `defaultRole(styleId)` → the default weight of the style.
+- `cleanWeights(raw)` → all nine weights → a trimmed font id or `''`;
+  `cleanRoles(raw)` → all eleven styles → a weight id (the default weight for
+  a bad value).
+- `defaults()` → `{ app: 'project', category: 'l', weights, roles }`;
+  `clean(raw)` → a usable mapping from an object or JSON text (`app` is a
+  non-empty string or `'project'`).
+- `roleOf(styleId, roles)` → the weight id of the style; `resolve(styleId,
+  mapping)` → the font id: the font of the style's weight, else `mapping.app`,
+  else `''`; `used(mapping)` → the font ids the styles draw with, once each,
+  in style order.
+- `scaledSize(styleId, categoryId)` → `round(size × scale)`, at least 1 px;
+  `0` for an unknown style; an unknown category counts as Large.
+
 ## `js/category.js`
 
 Category of a font file (Build 18, from tuna-fonts' `categoria.rs`). Browser
@@ -1043,4 +1078,6 @@ collection bytes, face list and pick (`collection`) and the drop depth stay in
 memory; an imported face is stored as a source font under its own key in
 IndexedDB, like any imported font. Build 19 adds no key: the pair state and
 its `FontCraftPair<N>` `FontFace`s, and the compare view and hidden overlay
-layers (`compare.view`, `compare.hidden`), stay in memory.
+layers (`compare.view`, `compare.hidden`), stay in memory. Build 20 adds
+`fontcraft.appfont.v1` (`FontCraftAppFont.KEY`) for the app font mapping;
+the `FontCraftApp<N>` `FontFace`s stay in memory.

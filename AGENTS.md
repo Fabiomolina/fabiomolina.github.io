@@ -43,6 +43,10 @@ Pair fonts… sets a heading font with a body font, with Suggest and Swap roles;
 the compare dialog adds the Rows and Overlay views and metric bars; and four
 more Appearance themes: GitHub Light, Tokyo Night, Catppuccin Mocha, Rosé Pine
 Dawn) live in `js/pairing.js`, `js/compare.js` and `js/app.js`.
+The mtpFontManager app font tools (Build 20, from mtpFontManager: View › App
+font… sets one font for the whole app, a font for each of the nine weights, a
+weight for each of the eleven text styles, and the Dynamic Type content
+sizes) live in `js/appfont.js` and `js/app.js`.
 This file is the short guide for an agent that changes code here. Read
 [docs/HANDOFF.md](docs/HANDOFF.md) first for the state and history. The
 product spec is [docs/SPEC.md](docs/SPEC.md); the module API is
@@ -86,7 +90,7 @@ from the root. There is no build step — plain HTML, CSS and classic JavaScript
     for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js \
              js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js \
              js/palette.js js/specimen.js js/style.js js/classify.js js/scripts.js \
-             js/backup.js js/preflight.js js/sourcecopy.js js/fontinfo.js js/cmfind.js js/organize.js js/compare.js js/pairing.js js/category.js js/collection.js \
+             js/backup.js js/preflight.js js/sourcecopy.js js/fontinfo.js js/cmfind.js js/organize.js js/compare.js js/pairing.js js/appfont.js js/category.js js/collection.js \
              js/view.js js/woff.js \
              js/spacing.js js/zip.js js/starter.js js/send.js js/app.js; do node --check "$f"; done
     npm test
@@ -104,6 +108,7 @@ try the flow; in your report say what you checked and what you did not.
 - localStorage `fontcraft.appearance.v1` — accent colour and interface font: `{ accent: null | '#rrggbb', font: 'default' | 'serif' | 'mono' }` (Build 12)
 - localStorage `fontcraft.backups.v1` — project backups: array of `{ id, at, family, style, glyphs, chars, size, text }`, newest first, at most 3 (Build 15)
 - localStorage `fontcraft.organize.v1` — organizer data: map of family → `{ favorite, tags, note, at }` (at most 12 tags of 24 characters, 1000 characters of notes) (Build 17)
+- localStorage `fontcraft.appfont.v1` — app font mapping: `{ app, category, weights, roles }` (Build 20)
 - IndexedDB `fontcraft` → object store `sources` — imported source font bytes
 
 ## Ship

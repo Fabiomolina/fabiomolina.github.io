@@ -575,6 +575,45 @@ canvas follows the accent (`theme()`).
   (registry, WinSxS, admin rights, restart), the style-slot weight cards,
   the Local Fonts folder, the Fetch Fonts cloud catalog and identity
   transplant.
+- **mtpFontManager app font, weights and text styles (Build 20, from mtpFontManager):**
+  `js/appfont.js` (`FontCraftAppFont`; View › `App font…`, `#appfont-dialog`):
+  `KEY` `fontcraft.appfont.v1`, `WEIGHTS` (the nine `UIFont.Weight` weights
+  with the titles of mtpFontManager: `ultraLight` Ultra Light, `thin` Thin,
+  `light` Light, `regular` Regular, `medium` Medium, `semibold` Semibold,
+  `bold` Bold, `heavy` Heavy, `black` Black), `STYLES` (the eleven
+  `UIFont.TextStyle` text styles with their point size at the Large content
+  size: `largeTitle` 34, `title1` 28, `title2` 22, `title3` 20, `headline`
+  17, `body` 17, `callout` 16, `subheadline` 15, `footnote` 13, `caption1`
+  12, `caption2` 11; default weight `semibold` for `headline` and `regular`
+  for the rest, as in mtpFontManager `applyFontToDynamicTypes`), `CATEGORIES`
+  (the twelve content size categories: `xs`, `s`, `m`, `l` Large = 1, `xl`,
+  `xxl`, `xxxl`, `ax-m`, `ax-l`, `ax-xl`, `ax-xxl`, `ax-xxxl`; factors 0.82
+  to 2), `weightById`, `styleById`, `categoryById`, `weightName`,
+  `cleanWeight(id, fallback)`, `cleanCategory`, `defaultRole`, `cleanWeights`
+  (the nine weights → a font id or `''` = the app font), `cleanRoles`
+  (style → weight, the default weight for a bad value), `defaults()`,
+  `clean(raw)` (a saved mapping or its JSON text → `{ app, category,
+  weights, roles }`), `roleOf`, `resolve(styleId, mapping)` (the font of the
+  style's weight, else the app font), `used` (the font ids the styles draw
+  with, once each) and `scaledSize(styleId, categoryId)` (Large size ×
+  factor, whole px, at least 1). FontCraft uses one factor per content size
+  for every style (UIKit has its own sizes, which mtpFontManager takes from
+  it). The dialog: `#af-app` (the app font: project, source font or backup),
+  `#af-category` (content size), `#af-reset` (the defaults), `#af-weights`
+  with a `.af-wrow` per weight (`.af-wname`, a `.af-wsel` with `App font` and
+  the lanes), `#af-styles` with a `.af-srow` per style (`.af-sname`,
+  `.af-smeta` `17 px · Regular`, a `.af-sweight` select and `.af-sample`
+  drawn at the scaled size in the face of the resolved font), `#af-status`
+  (`App font: … · Content size: … .`), `#af-close`. `renderAppFont`
+  loads one `FontFace` (`FontCraftApp<N>`) per lane in use through
+  `laneBytes`, keeps the faces of lanes still in use and deletes the others;
+  the faces are deleted when the dialog closes. The mapping is saved in
+  `fontcraft.appfont.v1` and read at start by `loadAppFont`; a lane that is
+  no longer here falls back to the project or to the app font. Not from
+  mtpFontManager: iOS system font swizzling, a navigation bar and bar button
+  fonts, UIKit views (labels, buttons, text fields, text views), custom text
+  styles from `DynamicFontRegistry`, plist files for the font declaration,
+  and the iOS app or CocoaPods package.
 - **Typestash pairing, compare views and four more themes (Build 19, from Typestash):**
   `js/pairing.js` (`FontCraftPairing`; View › `Pair fonts…`, `#pair-dialog`):
   `MIN` 2, `TITLE_SIZE` 40 (20–96), `BODY_SIZE` 18 (12–32), `TITLE` and `TEXT`
@@ -879,6 +918,13 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     Overlay views and metric bars (x-height, cap height, ascender, descender,
     average width as fractions of the em); Appearance lists 12 themes with
     GitHub Light, Tokyo Night, Catppuccin Mocha and Rosé Pine Dawn.
+36. ✓ **App font, weights and text styles (Build 20, from mtpFontManager):**
+    View › App font… sets the font for the whole app, a font for each of the
+    nine weights (Ultra Light to Black; no font falls back to the app font),
+    a weight for each of the eleven text styles (Headline Semibold and the
+    rest Regular at start), and shows every style at its size for the twelve
+    Dynamic Type content sizes (Extra Small to Accessibility Extra Extra
+    Extra Large).
 
 ## 6. Export
 
@@ -955,7 +1001,8 @@ glyphs are not in the font are skipped. No table when there are no pairs.
 | **17** | ZFontManager organize and compare tools from ZFontManager (`TheHolyOneZ/ZFontManager`): tags, favorite star and notes on each family with Export / Import data (`fontcraft.organize.v1`, `fontcraft-organize.json`); a compare view of two to four fonts (project, source font, backups) with sample text, size slider and coverage note per lane; Copy buttons for the Family and PostScript names in Font properties | A test project, source TTF and 3 backups pass the organizer, compare and name copy checks in the VM; the page still opens offline; 251 tests pass |
 
 | 18 | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it | A test collection (`.ttc`), broken and empty collections, dropped files and a source face pass the collection, category, feature and drop checks in the VM; the page still opens offline; 271 tests pass |
-| **19** (this build) | Typestash pairing and compare views (`jatinkrmalik/typestash`): heading and body font pairing with Suggest and Swap roles (`js/pairing.js`, `#pair-dialog`), compare Rows and Overlay views with metric bars (`js/compare.js`), and four more themes (GitHub Light, Tokyo Night, Catppuccin Mocha, Rosé Pine Dawn) | A pairing preview with your own text, the three compare views and the 12 themes pass the VM checks; 285 tests pass |
+| 19 | Typestash pairing and compare views (`jatinkrmalik/typestash`): heading and body font pairing with Suggest and Swap roles (`js/pairing.js`, `#pair-dialog`), compare Rows and Overlay views with metric bars (`js/compare.js`), and four more themes (GitHub Light, Tokyo Night, Catppuccin Mocha, Rosé Pine Dawn) | A pairing preview with your own text, the three compare views and the 12 themes pass the VM checks; 285 tests pass |
+| **20** (this build) | mtpFontManager app font, weights and text styles (`MostafaTaghipour/mtpFontManager`): View › App font… sets one font for the whole app, a font for each of the nine weights, a weight for each of the eleven text styles, and the twelve Dynamic Type content sizes (`js/appfont.js`, `#appfont-dialog`, `fontcraft.appfont.v1`) | The app font dialog passes the VM checks at 1280×800 and 600×900; 295 tests pass |
 
 ## 9. Open questions
 

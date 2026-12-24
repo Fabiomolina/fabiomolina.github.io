@@ -1161,3 +1161,21 @@ select.btn { padding: 4px 6px; }
 .pair-heading { margin: 0 0 8px; line-height: 1.15; font-weight: 400; overflow-wrap: anywhere; }
 .pair-para { margin: 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 #pair-dialog menu { gap: 6px; }
+
+/* Build 20: app font, weights and text styles (mtpFontManager). */
+.af-top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; margin: 6px 0 8px; }
+.af-field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); min-width: 0; }
+.af-field select, .af-wsel, .af-sweight { font: inherit; font-size: 12px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); max-width: 100%; }
+.af-top .btn { padding: 3px 10px; font-size: 12px; }
+.af-cols { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 640px) { .af-cols { grid-template-columns: minmax(0, 1fr); } }
+.af-h { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.af-weights-list, .af-styles-list { display: flex; flex-direction: column; gap: 5px; max-height: min(44vh, 350px); overflow: auto; padding-right: 2px; }
+.af-wrow { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 6px; font-size: 11px; }
+.af-wname { color: var(--muted); }
+.af-srow { border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); padding: 5px 9px 7px; min-width: 0; }
+.af-shead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11px; margin-bottom: 2px; }
+.af-sname { font-weight: 600; }
+.af-smeta { color: var(--muted); flex: 1 1 auto; }
+.af-sample { line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#appfont-dialog menu { gap: 6px; }

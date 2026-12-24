@@ -59,6 +59,8 @@
   const Compare = window.FontCraftCompare;
   // Build 19: pairing of a heading font with a body font (Typestash pairing).
   const Pairing = window.FontCraftPairing;
+  // Build 20: app font, weights and text styles (mtpFontManager).
+  const AppFont = window.FontCraftAppFont;
   // Build 18: font collections, the category of a font file and its GSUB features (tuna-fonts).
   const Collection = window.FontCraftCollection;
   const Category = window.FontCraftCategory;
@@ -482,6 +484,7 @@
         { label: 'Font properties…', cmd: 'properties', hint: 'Metadata of this font and its source font, with the automatic categories (Font Manager Properties)' },
         { label: 'Compare fonts…', cmd: 'compare', hint: 'Two to four fonts side by side with the same sample text: this project, its source font and backups (ZFontManager Compare)' },
         { label: 'Pair fonts…', cmd: 'pair', hint: 'A heading font with a body font, in the same place, with your own text: this project, its source font and backups, Suggest for contrast, and Swap roles (Typestash pairing)' },
+        { label: 'App font…', cmd: 'appfont', hint: 'One font for the whole app, the nine weights mapped to fonts, a weight for each text style, and Dynamic Type content sizes (mtpFontManager AppFont and Dynamic Types)' },
         { label: 'Organize…', cmd: 'organize', hint: 'Tags, favorite star and notes for each font family in this browser, with Export and Import data (ZFontManager tags, favorites and notes)' },
         { sep: true },
         { label: 'Zoom in', keys: 'Ctrl++', cmd: 'zoom-in' },
@@ -640,6 +643,7 @@
       case 'properties': openProperties(); break;
       case 'compare': openCompare(); break;
       case 'pair': openPair(); break;
+      case 'appfont': openAppFont(); break;
       case 'organize': openOrganize(); break;
       case 'languages': openLanguages(); break;
       case 'appearance': openAppearance(); break;
@@ -5155,7 +5159,7 @@
 
   const pair = { lanes: [], heading: '', body: '', headingText: null, bodyText: null, titleSize: 40, bodySize: 18, faces: [], families: [], key: '', counter: 0, token: 0 };
 
-  function pairLanes() {
+  function fontLanes() {
     const font = state.font;
     const src = state.source;
     const srcCat = src ? Category.classify({ family: src.family, panose: src.panose, familyClass: src.familyClass, codepages: src.codepages, unicode: src.unicode }).id : '';
@@ -5212,7 +5216,7 @@
   }
 
   function openPair() {
-    pair.lanes = pairLanes();
+    pair.lanes = fontLanes();
     if (pair.headingText === null) pair.headingText = Pairing.TITLE;
     if (pair.bodyText === null) pair.bodyText = Pairing.TEXT;
     const norm = Pairing.ensure(pair.lanes, pair.heading, pair.body);
@@ -5301,6 +5305,225 @@
     $('pair-kicker').textContent = (got.heading.short || got.heading.label) + ' + ' + (got.body.short || got.body.label);
     applyPairSizes();
     $('pair-status').textContent = 'Paired ' + (got.heading.short || got.heading.label) + ' as heading, with ' + (got.body.short || got.body.label) + ' as body.';
+  }
+
+  // ---- app font: one font for the whole app, weights and text styles (Build 20, mtpFontManager) ----
+
+  const appFont = { data: null, lanes: [], faces: {}, families: {}, key: '', counter: 0, token: 0 };
+
+  function loadAppFont() {
+    try { appFont.data = AppFont.clean(localStorage.getItem(AppFont.KEY)); } catch (err) { appFont.data = AppFont.defaults(); }
+  }
+
+  function saveAppFont() {
+    try { localStorage.setItem(AppFont.KEY, JSON.stringify(appFont.data)); return true; } catch (err) { return false; }
+  }
+
+  function releaseAppFontFaces() {
+    Object.keys(appFont.faces).forEach(function (id) {
+      try { document.fonts.delete(appFont.faces[id].face); } catch (err) { /* old face */ }
+    });
+    appFont.faces = {};
+    appFont.families = {};
+  }
+
+  function shortLane(lanes, id) {
+    for (let i = 0; i < lanes.length; i++) if (lanes[i].id === id) return lanes[i].short || lanes[i].label;
+    return '';
+  }
+
+  /* A saved mapping against the lanes that are here now: an app font or
+   * weight font that is not a lane falls back to the project or to the app
+   * font. */
+  function fitAppFont(data, lanes) {
+    const has = function (id) { return lanes.some(function (l) { return l.id === id; }); };
+    data.app = has(data.app) ? data.app : 'project';
+    AppFont.WEIGHTS.forEach(function (w) {
+      if (data.weights[w.id] && !has(data.weights[w.id])) data.weights[w.id] = '';
+    });
+    return data;
+  }
+
+  function openAppFont() {
+    appFont.lanes = fontLanes();
+    appFont.data = fitAppFont(AppFont.clean(appFont.data || localStorage.getItem(AppFont.KEY)), appFont.lanes);
+    fillAppFontSelects();
+    appFont.key = '';
+    $('af-status').textContent = '';
+    openDialog('appfont-dialog');
+    renderAppFont();
+  }
+
+  function fillAppFontSelects() {
+    const data = appFont.data;
+    const appSel = $('af-app');
+    appSel.textContent = '';
+    appFont.lanes.forEach(function (l) {
+      const opt = document.createElement('option');
+      opt.value = l.id;
+      opt.textContent = l.label;
+      appSel.appendChild(opt);
+    });
+    appSel.value = data.app;
+    const catSel = $('af-category');
+    catSel.textContent = '';
+    AppFont.CATEGORIES.forEach(function (c) {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      catSel.appendChild(opt);
+    });
+    catSel.value = data.category;
+  }
+
+  function appFontKey(lanes) {
+    return JSON.stringify({ lanes: lanes.map(function (l) { return l.id; }), data: appFont.data, font: Model.serializeFont(state.font), src: state.source ? state.source.key : '', backups: backups.map(function (b) { return b.id; }) });
+  }
+
+  async function renderAppFont() {
+    const host = $('af-styles');
+    if (!host) return;
+    const token = ++appFont.token;
+    const lanes = appFont.lanes;
+    const data = appFont.data;
+    const key = appFontKey(lanes);
+    if (key !== appFont.key) {
+      appFont.key = '';
+      $('af-status').textContent = 'Preparing the app font\u2026';
+      const used = AppFont.used(data);
+      const fresh = {};
+      const freshFamilies = {};
+      try {
+        if (!used.length) throw new Error('no font is set for the app');
+        if (typeof FontFace === 'undefined' || !document.fonts) throw new Error('this browser has no FontFace');
+        for (let i = 0; i < used.length; i++) {
+          const id = used[i];
+          const lane = lanes.filter(function (l) { return l.id === id; })[0];
+          if (!lane) throw new Error('the font ' + id + ' is not here');
+          if (appFont.faces[id]) {
+            fresh[id] = appFont.faces[id];
+            freshFamilies[id] = appFont.families[id];
+            continue;
+          }
+          const part = await laneBytes(lane);
+          appFont.counter += 1;
+          const family = 'FontCraftApp' + appFont.counter;
+          const raw = part.bytes;
+          const copy = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+          const face = new FontFace(family, copy);
+          await face.load();
+          document.fonts.add(face);
+          fresh[id] = { face: face };
+          freshFamilies[id] = family;
+        }
+      } catch (err) {
+        Object.keys(fresh).forEach(function (id) {
+          if (!appFont.faces[id]) { try { document.fonts.delete(fresh[id].face); } catch (e) { /* old face */ } }
+        });
+        if (token === appFont.token) {
+          $('af-status').textContent = 'The app font could not be made: ' + (err && err.message ? err.message : 'unknown error') + '.';
+        }
+        return;
+      }
+      if (token !== appFont.token) {
+        Object.keys(fresh).forEach(function (id) {
+          if (!appFont.faces[id]) { try { document.fonts.delete(fresh[id].face); } catch (e) { /* stale */ } }
+        });
+        return;
+      }
+      Object.keys(appFont.faces).forEach(function (id) {
+        if (!fresh[id]) { try { document.fonts.delete(appFont.faces[id].face); } catch (e) { /* no longer used */ } }
+      });
+      appFont.faces = fresh;
+      appFont.families = freshFamilies;
+      appFont.key = key;
+    }
+    renderAppFontRows();
+    const cat = AppFont.categoryById(data.category);
+    $('af-status').textContent = 'App font: ' + shortLane(lanes, data.app) + ' \u00b7 Content size: ' + cat.name + '.';
+  }
+
+  function renderAppFontRows() {
+    const data = appFont.data;
+    const lanes = appFont.lanes;
+    const wHost = $('af-weights');
+    wHost.textContent = '';
+    AppFont.WEIGHTS.forEach(function (w) {
+      const row = document.createElement('label');
+      row.className = 'af-wrow';
+      const name = document.createElement('span');
+      name.className = 'af-wname';
+      name.textContent = w.name;
+      const sel = document.createElement('select');
+      sel.className = 'af-wsel';
+      sel.dataset.weight = w.id;
+      sel.setAttribute('aria-label', 'Font for ' + w.name);
+      const none = document.createElement('option');
+      none.value = '';
+      none.textContent = 'App font';
+      sel.appendChild(none);
+      lanes.forEach(function (l) {
+        const opt = document.createElement('option');
+        opt.value = l.id;
+        opt.textContent = l.label;
+        sel.appendChild(opt);
+      });
+      sel.value = data.weights[w.id] || '';
+      sel.addEventListener('change', function () {
+        data.weights[w.id] = sel.value;
+        saveAppFont();
+        renderAppFont();
+      });
+      row.appendChild(name);
+      row.appendChild(sel);
+      wHost.appendChild(row);
+    });
+    const sHost = $('af-styles');
+    sHost.textContent = '';
+    AppFont.STYLES.forEach(function (s) {
+      const role = AppFont.roleOf(s.id, data.roles);
+      const laneId = AppFont.resolve(s.id, data);
+      const size = AppFont.scaledSize(s.id, data.category);
+      const row = document.createElement('div');
+      row.className = 'af-srow';
+      row.dataset.style = s.id;
+      const head = document.createElement('div');
+      head.className = 'af-shead';
+      const name = document.createElement('span');
+      name.className = 'af-sname';
+      name.textContent = s.name;
+      const meta = document.createElement('span');
+      meta.className = 'af-smeta';
+      meta.textContent = size + ' px \u00b7 ' + AppFont.weightName(role);
+      const sel = document.createElement('select');
+      sel.className = 'af-sweight';
+      sel.dataset.style = s.id;
+      sel.setAttribute('aria-label', 'Weight of ' + s.name);
+      AppFont.WEIGHTS.forEach(function (w) {
+        const opt = document.createElement('option');
+        opt.value = w.id;
+        opt.textContent = w.name;
+        sel.appendChild(opt);
+      });
+      sel.value = role;
+      sel.addEventListener('change', function () {
+        data.roles[s.id] = AppFont.cleanWeight(sel.value, s.weight);
+        saveAppFont();
+        renderAppFont();
+      });
+      head.appendChild(name);
+      head.appendChild(meta);
+      head.appendChild(sel);
+      row.appendChild(head);
+      const sample = document.createElement('div');
+      sample.className = 'af-sample';
+      sample.textContent = s.sample;
+      sample.style.fontSize = size + 'px';
+      const family = appFont.families[laneId];
+      if (family) sample.style.fontFamily = '"' + family + '", serif';
+      row.appendChild(sample);
+      sHost.appendChild(row);
+    });
   }
 
   // ---- appearance: colour themes (Shift's Settings › Appearance) ----
@@ -6408,6 +6631,31 @@
     releasePairFaces();
   });
 
+  // Build 20: app font controls (mtpFontManager AppFont and Dynamic Types).
+  $('af-app').addEventListener('change', function () {
+    appFont.data.app = $('af-app').value || 'project';
+    saveAppFont();
+    renderAppFont();
+  });
+  $('af-category').addEventListener('change', function () {
+    appFont.data.category = AppFont.cleanCategory($('af-category').value);
+    saveAppFont();
+    renderAppFont();
+  });
+  $('af-reset').addEventListener('click', function () {
+    if (!appFont.data) return;
+    appFont.data = AppFont.defaults();
+    saveAppFont();
+    fillAppFontSelects();
+    renderAppFont();
+  });
+  $('af-close').addEventListener('click', function () { $('appfont-dialog').close(); });
+  $('appfont-dialog').addEventListener('close', function () {
+    appFont.token += 1;
+    appFont.key = '';
+    releaseAppFontFaces();
+  });
+
   // Build 18: font collection dialog (tuna-fonts reads every face of a .ttc).
   $('ttc-import').addEventListener('click', importCollectionFace);
   $('ttc-close').addEventListener('click', closeCollection);
@@ -6942,6 +7190,7 @@
   loadLibraryPrefs();
   loadBackups();
   loadOrganize();
+  loadAppFont();
   loadTheme();
   $('cell-size').value = String(state.gridCols);
   setTab(state.tab);
