@@ -1860,7 +1860,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | 20 | `c22299a` | mtpFontManager app font, weights and text styles from mtpFontManager (`MostafaTaghipour/mtpFontManager`): View › App font… sets one font for the whole app, a font for each of the nine weights, a weight for each of the eleven text styles, and the twelve Dynamic Type content sizes (`js/appfont.js`, `#appfont-dialog`, `fontcraft.appfont.v1`) |
 | docs | `8e9fd4f` | Build 20 row, the Build 20 checks and the docs for the app font, weights and text styles |
 | 21 | `4ce204f` | yunatype QuickLook from yunatype (`yunatype/yunatype`): View › QuickLook… shows one font large, with sample text and presets, the weights of the family, the character set and details; ↑↓ moves through the fonts and ←→ through the weights (`js/quicklook.js`, `#quicklook-dialog`) |
-| docs | `PENDING` | Build 21 row, the Build 21 checks and the docs for QuickLook |
+| docs | `721f984` | Build 21 row, the Build 21 checks and the docs for QuickLook |
 
 ## Docs index
 
