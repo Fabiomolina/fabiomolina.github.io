@@ -969,7 +969,10 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     File › Export UFO (.zip) write a UFO 3 package (`<family>.ufo.zip`):
     `metainfo.plist`, `fontinfo.plist`, `layercontents.plist`, `lib.plist`,
     `glyphs/contents.plist`, one `glyphs/<name>.glif` per glyph and
-    `kerning.plist`, all under `<family>.ufo/` in a stored zip. File ›
+    `kerning.plist`, all under `<family>.ufo/` in a stored zip; for a
+    source-backed project the package gets the source font's glyphs too (the
+    project glyphs and the source glyphs the project does not change, up to
+    4,096). File ›
     Open… reads a UFO zip (stored or deflate, UFO 1 to 3, root or `.ufo/`
     folder) as the project: code points, outlines (cubic `curve` segments
     become two quadratic segments) and kerning; glyphs without a Unicode
@@ -980,7 +983,9 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
 - **UFO package (Build 22, built):** `js/ufo.js` writes the plists and
   GLIF format 2 files of UFO 3 and zips them stored (the folder at the root
   of the zip); closed contours use `line`, `qcurve` and `offcurve` points and
-  no `move` point. Reading accepts stored and deflate zips (`js/zip.js`
+  no `move` point. A source-backed project exports the whole font: the
+  project glyphs and then each source glyph the project has no glyph for (at
+  most 4,096 from the source). Reading accepts stored and deflate zips (`js/zip.js`
   `readZip` and `inflateRaw`, RFC 1951), UFO 1 to 3 and a `.ufo/` folder
   around the files. A component or a glyph without a Unicode value is not
   imported; a cubic GLIF segment is split at its middle into two quadratic

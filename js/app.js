@@ -1733,33 +1733,79 @@
 
   // ---- UFO export: a package for FontForge and other font editors (Build 22, FontForge Edit Many Formats: UFO) ----
 
+  /* The font that goes into a UFO package. A project made from a source font
+   * keeps only the glyphs it changed; the other glyphs are in the source
+   * font in this browser. Like the TTF export, the package gets the whole
+   * font: the project glyphs, then each source glyph the project has no
+   * glyph for (by code point), with its advance and contours. At most
+   * UFO_MAX_SOURCE source glyphs are added; the message says when the
+   * source font has more. */
+  const UFO_MAX_SOURCE = 4096;
+
+  function ufoFontForExport() {
+    const font = state.font;
+    const src = state.source;
+    if (!src) return { font: font, fromSource: 0, left: 0 };
+    const glyphs = { notdef: font.glyphs.notdef || Model.createGlyph(null) };
+    Object.keys(font.glyphs).forEach(function (k) { if (k !== 'notdef') glyphs[k] = font.glyphs[k]; });
+    let fromSource = 0;
+    let left = 0;
+    sourceCodepoints().forEach(function (cp) {
+      if (!Number.isInteger(cp) || cp < 0 || cp > 0x10ffff || cp === 0xfffe || cp === 0xffff) return;
+      const name = Model.glyphName(cp);
+      if (name === 'notdef' || glyphs[name]) return;
+      const gid = src.gidForCp(cp);
+      if (!gid) return;
+      if (fromSource >= UFO_MAX_SOURCE) { left += 1; return; }
+      const advance = src.advance(gid);
+      const contours = src.hasOutline(gid) ? src.contours(gid) : [];
+      glyphs[name] = { name: name, cp: cp, advance: advance > 0 ? advance : Model.defaultAdvance(cp), contours: contours || [] };
+      fromSource += 1;
+    });
+    return { font: Object.assign({}, font, { glyphs: glyphs }), fromSource: fromSource, left: left };
+  }
+
   function exportUFO() {
     if (state.busy) return;
     const folder = fileNameFor(state.font, '.ufo');
     const name = fileNameFor(state.font, '.ufo.zip');
     let files;
     let bytes;
+    let built;
     try {
-      files = UFO.toFiles(state.font, { folder: folder });
-      bytes = UFO.zipOf(state.font, { folder: folder });
+      built = ufoFontForExport();
+      files = UFO.toFiles(built.font, { folder: folder });
+      bytes = UFO.zipOf(built.font, { folder: folder });
     } catch (err) {
       flash('UFO export failed: ' + (err && err.message ? err.message : 'unknown error') + '.', 10000);
       return;
     }
     downloadBlob(new Blob([bytes], { type: 'application/zip' }), name);
     // Read the zip back to check that the package makes the same font.
+    const want = Object.keys(built.font.glyphs).length;
     let check = 'not checked';
     try {
       const got = UFO.fromZip(bytes);
-      const edges = Object.keys(got.font.glyphs).length;
-      const want = Object.keys(state.font.glyphs).length;
-      check = edges === want ? 'pass' : 'FAILED';
+      check = Object.keys(got.font.glyphs).length === want ? 'pass' : 'FAILED';
     } catch (err) {
-      check = 'FAILED';
+      // No glyph with a Unicode value (for example a font that is only
+      // notdef): check the file list and glyphs/contents.plist instead.
+      try {
+        const z = Zip.readZip(bytes);
+        const glifCount = z.names.filter(function (n) { return /\.glif$/.test(n); }).length;
+        const c = z.files[folder + '/glyphs/contents.plist'];
+        const keys = c ? (new TextDecoder().decode(c).match(/<key>/g) || []).length : 0;
+        check = glifCount === want && keys === want ? 'pass' : 'FAILED';
+      } catch (err2) {
+        check = 'FAILED';
+      }
     }
     const glyphs = Object.keys(files).filter(function (k) { return /\.glif$/.test(k); }).length;
     const plists = Object.keys(files).length - glyphs;
-    flash('Exported ' + name + ' · ' + bytes.length.toLocaleString('en-US') + ' bytes · ' + glyphs + (glyphs === 1 ? ' glyph' : ' glyphs') + ' in .glif files and ' + plists + ' plists under ' + folder + '/ · Read-back check: ' + check + '. Open the zip with File \u203a Open\u2026 to import it.', 12000);
+    let parts = glyphs + (glyphs === 1 ? ' glyph' : ' glyphs') + ' in .glif files and ' + plists + ' plists under ' + folder + '/';
+    if (built.fromSource) parts += ' (' + built.fromSource + ' from the source font)';
+    if (built.left) parts += ' \u00b7 the source font has ' + built.left.toLocaleString('en-US') + ' more glyphs; the package stops at ' + UFO_MAX_SOURCE.toLocaleString('en-US') + ' source glyphs';
+    flash('Exported ' + name + ' \u00b7 ' + bytes.length.toLocaleString('en-US') + ' bytes \u00b7 ' + parts + ' \u00b7 Read-back check: ' + check + '. Open the zip with File \u203a Open\u2026 to import it.', 12000);
   }
 
   // ---- outline tools (vector) ----

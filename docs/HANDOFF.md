@@ -64,7 +64,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
   `js/sfnt.js` at `?v=5`; `js/view.js` at `?v=4`; the rest at `?v=3`.
   38 classic scripts.
 - Build 22 check (real Chromium in the VM on the local server, 1280×800 and
-  600×900; `file://` offline; no page errors, no console errors): 37 checks
+  600×900; `file://` offline; no page errors, no console errors): 43 checks
   pass.
   - Tests: 319 pass (`test/ufo.test.js` 11 new; `test/zip.test.js` 7, 2 new).
   - Page: 38 scripts, 0 modules; `#build-rev` ` · 23`, `#status-build` and
@@ -105,6 +105,15 @@ site. `index.html` must stay at the repo root for Pages to find it.
       `Read-back check: pass`.
     - Screenshots at 1280×800 and 600×900: the Export group shows TTF,
       WOFF, WOFF2, UFO, Send to Craft Fonts…; the flash fits on mobile.
+    - Source-backed project (fresh browser profile): Import font
+      `b22-demo.ttf` → project B22 Demo with `source: true` and only
+      `notdef` in the project → ribbon `UFO`: `Exported b22-demo.ufo.zip
+      · 4,449 bytes · 5 glyphs in .glif files and 5 plists under
+      b22-demo.ufo/ (4 from the source font) · Read-back check: pass.
+      Open the zip with File › Open… to import it.`; the zip has 5
+      `.glif` files (`A.glif`, `B.glif`, `O.glif`, `notdef.glif`,
+      `space.glif`) and `A.glif` keeps its contour; Open on that zip gives
+      B22 Demo with 5 glyphs.
 - Build 21 check (history, at Build 21; real Chromium in the VM on the local
   server, 1280×800 and 600×900; `file://` offline; no page errors, no
   console errors): 75 checks pass.
@@ -1320,10 +1329,15 @@ Built so far:
      (github.com/fontforge/fontforge, GPL-3.0; the feature list is read,
      the format from the UFO 3 specification; no code copied). Ribbon `UFO`
      (`#export-ufo-btn`), File › `Export UFO (.zip)` and the palette call
-     `exportUFO`: `UFO.toFiles(state.font, { folder: fileNameFor(font,
-     '.ufo') })` and `UFO.zipOf(...)` (stored zip) are saved as
-     `fileNameFor(font, '.ufo.zip')`; the zip is read back with `UFO.fromZip`
-     and the flash says `Read-back check: pass` when the glyph count matches.
+     `exportUFO`: `ufoFontForExport()` gives the project font, or for a
+     source-backed project the project glyphs plus every source glyph the
+     project has no glyph for (by code point, at most `UFO_MAX_SOURCE`
+     4096); `UFO.toFiles(..., { folder: fileNameFor(font, '.ufo') })` and
+     `UFO.zipOf(...)` (stored zip) are saved as `fileNameFor(font,
+     '.ufo.zip')`; the zip is read back with `UFO.fromZip` (or, when no
+     glyph has a Unicode value, through `Zip.readZip` and
+     `glyphs/contents.plist`) and the flash says `Read-back check: pass`
+     when the glyph count matches.
      `openAnyFile` sees a zip signature (`PK`) and calls `Zip.readZip`; a
      zip without `metainfo.plist` (`UFO.looksLikeUFO`) flashes `that zip
      file is not a UFO package`. `UFO.fromFiles` makes the font
@@ -1927,6 +1941,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `721f984` | Build 21 row, the Build 21 checks and the docs for QuickLook |
 | 22 | `9314a1c` | UFO (Unified Font Object) packages from FontForge (`fontforge/fontforge`, Edit Many Formats: UFO; UFO 3 specification at unifiedfontobject.org): `js/ufo.js` writes and reads UFO packages (plists, GLIF format 2, kerning, cubic to quadratic), `js/zip.js` gains `readZip` (stored and deflate entries, CRC check) and `inflateRaw` (RFC 1951), the ribbon `UFO` button and File › Export UFO (.zip) export with a read-back check, and File › Open… reads a UFO zip through `openAnyFile`; `build.json` revision 23, build 22. Tests 319 |
 | docs | `e296ae2` | Build 22 row, the Build 22 checks and the docs for UFO packages |
+| fix | `PENDING` | Build 22 fix: the UFO export of a source-backed project merges the source font's glyphs (`ufoFontForExport`, at most `UFO_MAX_SOURCE` 4096) and the read-back check also passes for a font with no Unicode glyph; 43 VM checks |
 
 ## Docs index
 
