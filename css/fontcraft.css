@@ -1034,3 +1034,49 @@ select.btn { padding: 4px 6px; }
 }
 .cm-search-field input::placeholder { color: var(--muted); }
 .cm-search-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Build 17: the organizer dialog, Copy name buttons and the compare view (ZFontManager). */
+.org-editor { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); padding: 8px 10px; margin: 6px 0 10px; }
+.org-who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.org-who b { font-size: 13px; }
+.org-fav { margin-left: auto; }
+.org-fav[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.org-tags { display: flex; gap: 5px 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; min-height: 22px; }
+.org-no-tags { margin: 0; }
+.org-tag, .org-chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px 1px 8px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); font-size: 12px; }
+.org-chip { padding: 1px 8px; }
+.org-tag-x { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; line-height: 1; padding: 0 3px; cursor: pointer; }
+.org-tag-x:hover, .org-tag-x:focus-visible { color: var(--accent); outline: none; }
+.org-tag-row, .org-filters { display: flex; align-items: flex-end; gap: 8px 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.org-field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); flex: 1 1 160px; min-width: 0; }
+.org-field input, .org-field select, .org-note-field textarea { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); padding: 5px 8px; font: inherit; font-size: 12px; width: 100%; box-sizing: border-box; }
+.org-field select { width: auto; min-width: 130px; }
+.org-note-field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+.org-note-field textarea { resize: vertical; min-height: 44px; }
+.org-status { margin: 6px 0 0; font-weight: 600; color: var(--fg); min-height: 1.3em; }
+.org-h { margin: 8px 0 4px; font-size: 13px; }
+.org-list { display: flex; flex-direction: column; gap: 4px; max-height: min(30vh, 240px); overflow: auto; padding-right: 2px; }
+.org-empty { margin: 0; padding: 8px; border: 1px dashed var(--line); border-radius: 7px; font-size: 12px; color: var(--muted); }
+.org-row { padding: 5px 8px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); font-size: 12px; }
+.org-row.current { border-color: var(--accent); }
+.org-row-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.org-row-star { color: var(--muted); }
+.org-row-star.on { color: var(--accent); }
+.org-row-tags { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.org-row-note { margin-top: 3px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.org-export-note { margin: 8px 0 0; }
+#organize-dialog menu { gap: 6px; }
+.prop-copy { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel-2); color: var(--fg); font: inherit; font-size: 11px; cursor: pointer; }
+.prop-copy:hover, .prop-copy:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.prop-copy-note { margin: 8px 0 0; min-height: 1.3em; font-weight: 600; color: var(--fg); }
+.cmp-pick-row { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 8px; }
+.cmp-pick { font-size: 12px; }
+.cmp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 640px) { .cmp-grid { grid-template-columns: minmax(0, 1fr); } }
+.cmp-lane { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); padding: 8px 10px; min-height: 110px; display: flex; flex-direction: column; gap: 6px; }
+.cmp-name { font-size: 12px; font-weight: 600; }
+.cmp-text { flex: 1 1 auto; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-wrap; overflow: hidden; max-height: 190px; }
+.cmp-note { font-size: 11px; color: var(--muted); }
+.cmp-empty { margin: 0; }
+.cmp-status { margin: 8px 0 0; }
+#compare-dialog menu { gap: 6px; }

@@ -1,6 +1,6 @@
 # FontCraft — handoff and project map
 
-Last update: December 24, 2026 (Build 16).
+Last update: December 24, 2026 (Build 17).
 
 This page is the short way into the project. It says where the work lives, what
 the app does now, how to check a change, how to ship it, and what comes next.
@@ -18,7 +18,7 @@ the app does now, how to check a change, how to ship it, and what comes next.
 | Element tools (read) | <https://github.com/fontforge/fontforge> — FontForge (GPL-3.0): its Element menu (Transform, Add Extrema, Cleanup Glyph, Correct Direction, Validate) is the model for the Build 10 tools; no code copied |
 | Fonts for the Craft apps | <https://github.com/xoxide101/craft-fonts> — 7 files, 6 families; the app lists them at commit `3d9ab3a132ed0eff457e424226a435a901da30d3` |
 | Shift (read) | <https://github.com/shift-editor/shift> — Shift, a cross-platform desktop font editor (Rust, TypeScript, React, Canvas 2D, Electron; Apache-2.0/MIT after its relicense; alpha releases 0.1.1 and 0.2.0; site `shift.graphics`). Release notes 0.1.1 and 0.2.0 read at <https://shift.graphics/releases>. Model for the Build 11 tools: Snap to metrics and points, the Handle section (angle and length), the Objects sidebar (outline direction and first point), Copy / Paste between glyphs, Languages coverage, and Settings › Appearance themes. No code copied; `js/snap.js`, `js/langs.js`, `js/curve.js` and `js/app.js` are fresh JavaScript. |
-| ZFontManager (read) | <https://github.com/TheHolyOneZ/ZFontManager> — ZFontManager, a desktop font manager (Tauri 2, Rust, React 19; GPL-3.0; site `zsync.eu/zfontmanager`). Model for the Build 12 tools: the command palette (`Ctrl+K`), Export specimen (PNG), Character map, and "Make a theme your own" (accent colour, interface font). No code copied; `js/palette.js`, `js/specimen.js`, `js/style.js` and `js/app.js` are fresh JavaScript. |
+| ZFontManager (read) | <https://github.com/TheHolyOneZ/ZFontManager> — ZFontManager, a desktop font manager (Tauri 2, Rust, React 19; GPL-3.0; site `zsync.eu/zfontmanager`). Model for the Build 12 tools: the command palette (`Ctrl+K`), Export specimen (PNG), Character map, and "Make a theme your own" (accent colour, interface font). Build 17 adds its organizer (tags, favorites, notes, Export / Import data), its compare view (two to four fonts side by side) and its click-to-copy font name. No code copied; `js/palette.js`, `js/specimen.js`, `js/style.js`, `js/organize.js`, `js/compare.js` and `js/app.js` are fresh JavaScript. |
 | Font Manager (read) | <https://github.com/FontManager/font-manager> — Font Manager, a GTK desktop font manager (C and Vala; GPL-3.0; site `fontmanager.github.io`). Model for the Build 13 tools: automatic font Categories (Weight, Width, Slant, Spacing), the Properties tab metadata and the Language Support filter of the character map. Build 16 takes its licence list (License tab), its OS/2 `fsType` embedding bits and PANOSE family kind, and its character map search bar. No code copied; `js/classify.js`, `js/fontinfo.js`, `js/cmfind.js` and `js/app.js` are fresh JavaScript. |
 | Typestash (read) | <https://github.com/jatinkrmalik/typestash> — Typestash, a self-hosted font library (Python standard-library server, plain JavaScript page; MIT; site `typestash.j47.in`). Model for the Build 14 tools: preview presets and the Scripts menu (script support of twelve writing systems) and the glyph map (click to inspect). No code copied; `js/scripts.js` and `js/app.js` are fresh JavaScript. |
 | FontWizard (read) | <https://github.com/karnyadavdev/FontWizard> — FontWizard, a Windows 10/11 system font changer (Python and Qt, MIT, about v6.0.0): style variant weight cards with closest-weight matching, Local Fonts folder, Fetch Fonts cloud catalog, preflight checks, glyph and identity transplant, backup and restore of the system fonts. Read: README and source; no code is copied |
@@ -28,33 +28,118 @@ GitHub Pages serves the same folder that holds the code. There is no build
 output and no second copy to keep in step. A push to `main` changes the live
 site. `index.html` must stay at the repo root for Pages to find it.
 
-## State of the work (Build 16)
+## State of the work (Build 17)
 
-- `build.json`: app `fontcraft`, version 1, revision 17, build 16. The bottom
-  bar reads `Build <build>` (16); the badge reads `v1 · 17`. `#build-rev` has
-  a static fallback (` · 17`), so the revision also shows on `file://`.
-- Tests: 235, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
+- `build.json`: app `fontcraft`, version 1, revision 18, build 17. The bottom
+  bar reads `Build <build>` (17); the badge reads `v1 · 18`. `#build-rev` has
+  a static fallback (` · 18`), so the revision also shows on `file://`.
+- Tests: 251, all pass (`npm test` in this folder): `model` 22, `sfnt` 7,
   `ttf` 14, `vector` 8, `curve` 12, `trace` 7, `woff` 10, `spacing` 11,
   `zip` 5, `starter` 5, `send` 6, `fontlib` 20, `clean` 23, `snap` 7,
   `langs` 5, `palette` 5, `specimen` 6, `style` 5, `classify` 8, `scripts` 8,
   `backup` 6, `preflight` 6, `sourcecopy` 6, `fontinfo` 8, `cmfind` 8,
-  `view` 7.
+  `organize` 8, `compare` 6, `view` 7.
 - No build step, no backend, no API keys. Static HTML, CSS and classic JS.
   `AGENTS.md` at the repo root tells coding agents the layout, rules and ship
   steps.
 - The page still opens offline by double-click on `index.html` (classic
   scripts, no ES modules; no network calls on load). The first download of a
   Craft Fonts entry and the **Library…** dialog need a network link.
-- Module `?v=` marks: `css/fontcraft.css`, `js/fontinfo.js`, `js/cmfind.js`,
-  `js/app.js` at `?v=16`; `js/backup.js`, `js/preflight.js`,
-  `js/sourcecopy.js` at `?v=15`; `js/scripts.js` at `?v=14`; `js/classify.js`
-  at `?v=13`; `js/palette.js`, `js/specimen.js`, `js/style.js` at `?v=12`;
-  `js/curve.js`, `js/snap.js`, `js/langs.js` at `?v=11`; `js/clean.js` at
-  `?v=10`; `js/fontlib.js` at `?v=9`; `js/ttf.js`, `js/woff.js`,
-  `js/spacing.js`, `js/vendor/brotli-encode.js` at `?v=8`; `js/zip.js`,
-  `js/starter.js`, `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js` at
-  `?v=5`; `js/sfnt.js`, `js/view.js` at `?v=4`; the rest at `?v=3`.
-  30 classic scripts.
+- Module `?v=` marks: `css/fontcraft.css`, `js/organize.js`, `js/compare.js`,
+  `js/app.js` at `?v=17`; `js/fontinfo.js`, `js/cmfind.js` at `?v=16`;
+  `js/backup.js`, `js/preflight.js`, `js/sourcecopy.js` at `?v=15`;
+  `js/scripts.js` at `?v=14`; `js/classify.js` at `?v=13`; `js/palette.js`,
+  `js/specimen.js`, `js/style.js` at `?v=12`; `js/curve.js`, `js/snap.js`,
+  `js/langs.js` at `?v=11`; `js/clean.js` at `?v=10`; `js/fontlib.js` at
+  `?v=9`; `js/ttf.js`, `js/woff.js`, `js/spacing.js`,
+  `js/vendor/brotli-encode.js` at `?v=8`; `js/zip.js`, `js/starter.js`,
+  `js/send.js` at `?v=7`; `js/vector.js`, `js/trace.js` at `?v=5`;
+  `js/sfnt.js`, `js/view.js` at `?v=4`; the rest at `?v=3`. 32 classic
+  scripts.
+- Build 17 check (real Chromium in the VM on the local server, 1280×800 and
+  600×900; `file://` offline; no page errors, no console errors): 33 checks
+  pass.
+  - Tests: 251 pass (`test/organize.test.js` 8, `test/compare.test.js` 6
+    new).
+  - Page: 32 scripts, 0 modules; badge `v1 · 18`, `#build-rev` ` · 18`,
+    `#status-build` `Build 17`, `#about-build` `FontCraft v1 · Build 17`
+    (the About text names tags, the favorite star, notes, the compare of two
+    to four fonts and copying a name); `js/organize.js?v=17`,
+    `js/compare.js?v=17`, `js/app.js?v=17`, CSS `?v=17`; `FontCraftOrganize`
+    and `FontCraftCompare` loaded; View menu `Compare fonts…` and
+    `Organize…`; `#organize-dialog` (`#org-family`, `#org-fav`, `#org-tags`,
+    `#org-tag-input`, `#org-tag-add`, `#org-note`, `#org-status`,
+    `#org-search`, `#org-tag-filter`, `#org-fav-only`, `#org-list`,
+    `#org-export`, `#org-import`, `#org-file`); `#compare-dialog`
+    (`#cmp-sample`, `#cmp-size`, `#cmp-size-out`, `#cmp-picks`, `#cmp-grid`,
+    `#cmp-status`); `#prop-copy-note`.
+  - Test project (B17 Test: family `B17 Test`, Regular, designer Grace
+    Hopper, licence MIT, 1 kerning pair A/V −60; 128 glyphs incl. notdef —
+    the 95 base characters plus U+0410–U+042F, a 4-point box and advance 600
+    in each of the 126 outlined characters; 127 characters, 62,550
+    characters of JSON), 3 backups and a source TTF (128 glyphs, 5,904
+    bytes, 127 characters):
+    - Organize: `#org-family` `B17 Test · Regular`, `☆ Favorite`, `No tags
+      yet.`, `No families yet. Add a tag, favorite or note to this project,
+      or import an organizer file.`, status `No tags, favorite or notes for
+      this family yet.`; Favorite → `★ Favorite`, `Saved in this browser:
+      favorite.`, `fontcraft.organize.v1` `{"B17 Test":{"favorite":true,
+      "tags":[],"note":"","at":…}}`; tag `condensed` (button) → `Saved in
+      this browser: favorite, 1 tag.`; tag `80s` (Enter) → `Saved in this
+      browser: favorite, 2 tags.`; `CONDENSED` → `That tag is already
+      there, or the list of 12 tags is full.`; remove `condensed` → 1 tag;
+      add it again; note `licensed for Client X only` → `Saved in this
+      browser: favorite, 2 tags, 26 characters of notes.`; search `CLIENT`
+      → 1 row, `zzz` → `No family matches these filters.`; tag list `['',
+      '80s', 'condensed']`; tag `80s` → 1 row; Favorites only → 1 row.
+      Export → `fontcraft-organize.json`, `{ app: 'fontcraft', kind:
+      'organize', version: 1, families: [{ family: 'B17 Test', favorite:
+      true, tags: ['80s', 'condensed'], note: 'licensed for Client X only',
+      at: … }] }`, status `Saved fontcraft-organize.json: 1 family.`
+      Import `b17_import.json` → `Merged 2 families from b17_import.json. 2
+      families in this browser.`, chips `80s condensed serif`, note `from
+      file`, rows `B17 Test` (★, tags, note) and `Zeta` (★, `mono`);
+      import `b17_bad.json` (`hello`) → `Not a FontCraft organizer file.`, 2
+      rows unchanged. Reload → `#org-fav` `★ Favorite`, chips, note and 2
+      rows still there, status `Saved in this browser: favorite, 3 tags, 9
+      characters of notes.`
+    - Font properties: Copy buttons on `Family` and `PostScript name` only;
+      Copy Family → clipboard `B17 Test`, note `Copied family: B17 Test.`;
+      Copy PostScript name → clipboard `B17Test-Regular`, note `Copied
+      postscript name: B17Test-Regular.` Source font table (after Import
+      font…): the same two Copy buttons, Licence type `SIL Open Font License
+      1.1`, Embedding `Editable embedding`, Family kind `Text and Display
+      (PANOSE 2 0 0 0 0 0 0 0 0 0)`.
+    - Compare fonts (3 backups of `B17 Test 3`, `B17 Test 2` and `B17 Test`
+      made before the source import, then the source TTF imported): picks 5
+      — `B17 Test · Regular · this project`, `B17 Test · Regular · source
+      font`, `B17 Test 3 · Regular · backup …`, `B17 Test 2 · Regular ·
+      backup …`, `B17 Test · Regular · backup …`; the first two checked,
+      none disabled; lanes 2 at 40 px, sample `A` (the picked glyph), note
+      `All 1 character of the sample is in this font.` on both, status
+      `Comparing 2 fonts at 40 px.`, text font family
+      `"FontCraftCompareN"`; sample `Abc 123` → `All 6 characters of the
+      sample are in this font.` on every lane; `AЖxz` → all 4; `⌘` → `None
+      of the 1 character of the sample is in this font.`; size 64 →
+      `#cmp-size-out` `64 px`, lanes `64px`, status `Comparing 4 fonts at 64
+      px.` after 2 more boxes; 4 lanes, 5th box disabled; unchecking source,
+      then the two backups → `Pick at least 2 fonts to compare (up to 4).`
+      and status `Pick at least 2 fonts to compare.`; source checked again →
+      2 lanes, all boxes enabled; Close → dialog closed, no
+      `FontCraftCompare` `FontFace` left in `document.fonts`.
+  - 600×900: the Organize dialog (favorite, one tag, a 71-character note)
+    and the Compare dialog (this project and one backup, lanes stacked in
+    one column) fit (width ≤ 568); screenshots viewed at 1280×800 and
+    600×900 (`tmp/b17_*.png`; the tmp files are not committed).
+  - Offline `file://`: 32 scripts, 0 modules, no network requests,
+    `#build-rev` ` · 18`, Build 17, new UI and globals present; Organize on
+    the blank font (`Untitled font · Regular`): Favorite + tag `test` →
+    `Saved in this browser: favorite, 1 tag.`, one row, saved in
+    `fontcraft.organize.v1`; Compare → one pick, `Pick at least 2 fonts to
+    compare (up to 4).`, status `Compare needs a second font. Import a .ttf
+    or .otf font, or make a backup in File › Backups…, then compare again.`;
+    Properties: Licence type `—`, Copy Family → clipboard `Untitled font`,
+    note `Copied family: Untitled font.`; no page errors or console errors.
 - Build 16 check (real Chromium in the VM on the local server, 1280×800 and
   600×900; `file://` offline; no page errors, no console errors): 31 checks
   pass.
@@ -780,7 +865,7 @@ site. `index.html` must stay at the repo root for Pages to find it.
   - Noto Sans Arabic Regular (1,711 glyphs) imported, U+0628 opened
     (3 shapes, 51 points), exported 155,596 bytes, Font check pass.
 
-## What the app is (Build 16)
+## What the app is (Build 17)
 
 FontCraft is an offline font studio and creation tool. The full spec and the
 short plan are in [SPEC.md](SPEC.md); export/import notes are in
@@ -958,6 +1043,36 @@ Built so far:
      fonts, watched folders, the Google Fonts catalog, collections,
      substitutions, desktop settings, its orthography data files and the
      Unicode name table.
+   - **ZFontManager organize and compare tools (Build 17):** from
+     ZFontManager (github.com/TheHolyOneZ/ZFontManager, GPL-3.0; no code
+     copied). **Organize** (`js/organize.js`, `FontCraftOrganize`;
+     View › `Organize…`, `#organize-dialog`): `loadOrganize` reads
+     `fontcraft.organize.v1` at start (map of family → `{ favorite, tags,
+     note, at }`); `renderOrganizeEditor` fills the editor of this project's
+     family (`#org-family`, `#org-fav`, `#org-tags` with `.org-tag-x`,
+     `#org-note`, status `#org-status`); `renderOrganizeList` fills
+     `#org-tag-filter` and `#org-list` from `Organize.filter` (`#org-search`,
+     `#org-tag-filter`, `#org-fav-only`); `toggleOrgFavorite`, `addOrgTag`,
+     `onOrgNote` change the map through `Organize.favorite` / `addTag` /
+     `removeTag` / `setNote` and save; `exportOrganize` saves
+     `fontcraft-organize.json` (`Organize.toJSON`); `importOrganize` merges
+     a file with `Organize.merge` (`Organize.fromJSON`). **Compare fonts**
+     (`js/compare.js`, `FontCraftCompare`; View › `Compare fonts…`,
+     `#compare-dialog`): `compareLanes` lists this project, the source font
+     (when connected) and the backups; `openCompare` picks the first two
+     (`Compare.defaultPick`); `renderComparePicks` draws the checkboxes
+     (at most `Compare.MAX`); `renderCompare` builds a `FontFace` per lane
+     (`FontCraftCompare<N>`; project with `TTF.buildTTF`, source bytes from
+     IndexedDB, backups with `Model.parseFont` + `TTF.buildTTF`), draws the
+     lanes in `#cmp-grid` with `Compare.coverageNote(Scripts.textStats(...))`
+     and deletes the faces on close or on a new pick. **Copy names**:
+     `addNameCopy` adds a Copy button to the Family and PostScript name rows
+     of `#prop-project` and `#prop-source`; `copyPropName` copies the value
+     and writes `#prop-copy-note`. Not from ZFontManager: installing or
+     activating fonts, watched folders, the online Google Fonts / Nerd Fonts
+     browser, variable axes, OpenType feature switches, collections,
+     interface languages, sounds, motion and scale settings, the tour, the
+     trash, bulk actions and the tray.
    - **Zoom and pan (Build 4):** `js/view.js` (`FontCraftView`) lays the glyph
      box on the canvas: zoom 1 = fit, 25%–800% in 25% steps, pan in font
      units. Zoom buttons, View menu, `Ctrl+=` / `Ctrl+−`; Fit = `F`, `Ctrl+0`,
@@ -1209,6 +1324,8 @@ saved in the project file.
     js/sourcecopy.js         copy characters from the source font (FontWizard): Latin range, plan, describe
     js/fontinfo.js           font info facts (Font Manager): licence type, embedding from OS/2 fsType, PANOSE family kind
     js/cmfind.js             character map search (Font Manager): parse a search, match, filter, status
+    js/organize.js           family organizer (ZFontManager): tags, favorites, notes, filters, export and import
+    js/compare.js            compare fonts (ZFontManager): lane pick, default pick, size limits, coverage note
     js/vendor/craft-polyclip.js  polygon-clipping 0.15.7 (MIT), from PluginsCraft
     js/vendor/brotli-encode.js   Brotli encoder + decoder from npm brotli 1.3.3 (MIT): window.FontCraftBrotli, FontCraftBrotliDecode
     js/craft-fonts.js       catalog of xoxide101/craft-fonts at a pinned commit
@@ -1239,6 +1356,8 @@ saved in the project file.
     test/sourcecopy.test.js 6 tests for js/sourcecopy.js
     test/fontinfo.test.js   8 tests for js/fontinfo.js
     test/cmfind.test.js     8 tests for js/cmfind.js
+    test/organize.test.js   8 tests for js/organize.js
+    test/compare.test.js    6 tests for js/compare.js
     test/view.test.js       7 tests for js/view.js (zoom, pan, layout)
     AGENTS.md               notes for coding agents (layout, rules, checks, ship)
     docs/SPEC.md            product spec and the short plan
@@ -1296,6 +1415,11 @@ the package's own decoder, and the bundle's decoder (`dec/*`,
   family, style, glyphs, chars, size, text }`, newest first, at most 3.
   `loadBackups` reads it at start and every change writes it back; the
   preflight report and the source copy plan stay in memory.
+- `fontcraft.organize.v1` — organizer data (Build 17): map of family →
+  `{ favorite, tags, note, at }` (at most 12 tags of 24 characters, 1000
+  characters of notes). `loadOrganize` reads it at start; every change in
+  the Organize dialog writes it back. The organizer filters, the compare
+  picks and lanes and the compare `FontFace`s stay in memory.
 - IndexedDB database `fontcraft`, object store `sources` — `key → Uint8Array`
   of each imported font (key = content hash from `Sfnt.keyFor`, about 20–25
   MB for the CFF CJK font, 4–8 MB for the Japanese fonts).
@@ -1314,7 +1438,7 @@ the package's own decoder, and the bundle's decoder (`dec/*`,
     open index.html                  # double-click works offline
     python3 -m http.server 8000      # or open http://localhost:8000/
     for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js js/view.js js/woff.js js/spacing.js js/zip.js js/starter.js js/send.js js/app.js; do node --check "$f"; done
-    npm test                         # node --test: 235 tests
+    npm test                         # node --test: 251 tests
 
 Optional external check of an exported file (fontTools):
 
@@ -1326,9 +1450,8 @@ The live repo root is the app folder.
 
 1. Make the change in this folder. If a script or stylesheet changed, bump its
    `?v=` mark in `index.html` (see the marks list under State of the work
-   above; Build 16 is `?v=16` for CSS, `fontinfo.js`, `cmfind.js` and
-   `app.js`, and `?v=4` for `sfnt.js`). `AGENTS.md` has the same notes in
-   short form.
+   above; Build 17 is `?v=17` for CSS, `organize.js`, `compare.js` and
+   `app.js`). `AGENTS.md` has the same notes in short form.
 2. Bump `"revision"` in `build.json`, add a line at the top of `VERSION`, and
    update `README.md` and `docs/SPEC.md` where the change is described.
 3. Run the checks above and `npm test`.
@@ -1377,6 +1500,8 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `eccde3f` | Build 15 fix: the Backups row and note use the singular "1 glyph" and "1 character" |
 | 16 | `097d13a` | Font Manager metadata, licence and character map search tools from Font Manager (`FontManager/font-manager`): licence type and extra source font facts in Font properties (`js/fontinfo.js`, `js/sfnt.js`), and the Find field of the character map (`js/cmfind.js`); `build.json` revision 17, build 16. Tests 235 |
 | docs | `b088c5e` | Build 16 row, the Build 16 checks and the docs for the Font Manager metadata tools |
+| 17 | `PENDING` | ZFontManager organize and compare tools from ZFontManager (`TheHolyOneZ/ZFontManager`): tags, favorite star and notes with Export / Import data (`js/organize.js`), the compare view of two to four fonts (`js/compare.js`), and Copy buttons for the family and PostScript names in Font properties; `build.json` revision 18, build 17. Tests 251 |
+| docs | `PENDING` | Build 17 row, the Build 17 checks and the docs for the organizer and compare view |
 
 ## Docs index
 
@@ -1412,7 +1537,10 @@ root git is a different repo: never stage or commit FontCraft there.
    first step toward collections. Build 16 added the licence type, the
    extra font facts and the character map search; next could be more
    licence entries (an SPDX list), a Unicode name table for the search, and
-   a click on a licence URL to open it.
+   a click on a licence URL to open it. Build 17 added the organizer, the
+   compare view and the name Copy buttons; next could be collections in the
+   organizer (folders of families), a bulk action on the listed families, a
+   compare lane height grip and a compare of two projects side by side.
 6. **Typestash tools, next steps:** more preview presets (a paragraph, a
    web-safe stack of sizes), a "fonts that have…" search over the character
    map, script coverage of the source font alone, generated glyphs for a
@@ -1443,7 +1571,7 @@ root git is a different repo: never stage or commit FontCraft there.
 ## First steps for a new session
 
 1. Read this page, then `README.md` and `docs/SPEC.md` as needed.
-2. Run `npm test` in `apps/fontcraft` to see the starting state (235 tests).
+2. Run `npm test` in `apps/fontcraft` to see the starting state (251 tests).
    `AGENTS.md` has the short version of these notes.
 3. Keep the repo root as the live site: `index.html` stays at the root.
 4. Keep `build.json`, `VERSION` and the `?v=` marks in step.

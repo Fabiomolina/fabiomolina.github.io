@@ -1,6 +1,6 @@
 # FontCraft — API map
 
-Last update: December 24, 2026 (Build 16).
+Last update: December 24, 2026 (Build 17).
 
 FontCraft keeps the font project in one plain object and loads its scripts as
 classic UMD-style files: in the browser each sets a `window.FontCraft*`
@@ -33,6 +33,8 @@ global; in Node `require('./js/…')` returns the same API.
 | `js/sourcecopy.js` | `window.FontCraftSourceCopy` | `require('./js/sourcecopy.js')` |
 | `js/fontinfo.js` | `window.FontCraftFontInfo` | `require('./js/fontinfo.js')` |
 | `js/cmfind.js` | `window.FontCraftCharmapFind` | `require('./js/cmfind.js')` |
+| `js/organize.js` | `window.FontCraftOrganize` | `require('./js/organize.js')` |
+| `js/compare.js` | `window.FontCraftCompare` | `require('./js/compare.js')` |
 | `js/palette.js` | `window.FontCraftPalette` | `require('./js/palette.js')` |
 | `js/specimen.js` | `window.FontCraftSpecimen` | `require('./js/specimen.js')` |
 | `js/style.js` | `window.FontCraftStyle` | `require('./js/style.js')` |
@@ -42,7 +44,7 @@ global; in Node `require('./js/…')` returns the same API.
 Script order in `index.html`: model, sfnt, ttf, vendor/craft-polyclip, vector,
 curve, trace, craft-fonts, view, vendor/brotli-encode, woff, spacing, zip,
 starter, send, fontlib, clean, snap, langs, palette, specimen, style,
-classify, scripts, backup, preflight, sourcecopy, fontinfo, cmfind, app.
+classify, scripts, backup, preflight, sourcecopy, fontinfo, cmfind, organize, compare, app.
 
 ## `js/model.js`
 
@@ -753,6 +755,57 @@ Browser global `window.FontCraftCharmapFind`; Node
   `Search "uni04" in Russian: 32 characters.` or
   `No character matches "zzz".` (`where` is the language name).
 
+## `js/organize.js`
+
+Family organizer (Build 17, from ZFontManager's tags, favorites, notes and
+library data export). Browser global `window.FontCraftOrganize`; Node
+`require('./js/organize.js')`.
+
+- `KEY` `'fontcraft.organize.v1'`, `MAX_TAGS` 12, `TAG_LEN` 24, `NOTE_LEN`
+  1000, `FAMILY_LEN` 80.
+- `cleanTag(v)` → one tag: spaces squeezed, trimmed, at most `TAG_LEN`.
+- `tagsFrom(input)` → tag list from an array or text split on commas: cleaned,
+  no doubles in any case, at most `MAX_TAGS`.
+- `entry(raw)`, `blank()` → `{ favorite, tags, note, at }` (`at` in
+  milliseconds, 0 when not known); `empty(raw)` → true when it carries no
+  favorite, no tags and an empty note.
+- `clean(raw)` → map of family → entry from an object or its JSON text; bad
+  values dropped, empty families left out.
+- `get(map, family)` → the entry of one family or a blank one; `set(map,
+  family, raw, at)` → new map (entry removed when empty); `favorite(map,
+  family, on, at)`, `addTag(map, family, tag, at)`, `removeTag(map, family,
+  tag, at)`, `setNote(map, family, note, at)` → new maps.
+- `merge(map, imported)` → new map: the favorite of either wins, tags unite,
+  an imported note replaces the note when it is not empty, the later `at` is
+  kept.
+- `list(map)` → `[{ family, favorite, tags, note, at }]` sorted by family;
+  `allTags(map)` → every tag once, sorted.
+- `filter(map, opts)` → the rows that pass `opts = { query, tag, favorites }`
+  (query: part of the family name, a tag or the note; `tag`: a tag on the
+  family; `favorites`: starred families only).
+- `toJSON(map)` → text of an organizer file `{ app: 'fontcraft', kind:
+  'organize', version: 1, families: [...] }`; `fromJSON(raw)` → map, throws
+  `Not a FontCraft organizer file.` or `This organizer file version is not
+  supported.`
+
+## `js/compare.js`
+
+Compare fonts side by side (Build 17, from ZFontManager's compare view).
+Browser global `window.FontCraftCompare`; Node `require('./js/compare.js')`.
+
+- `MIN` 2, `MAX` 4, `MIN_SIZE` 12, `MAX_SIZE` 96, `DEFAULT_SIZE` 40.
+- `clampSize(value)` → whole px from 12 to 96; `DEFAULT_SIZE` for a value
+  that is not a number (and for null, undefined, `''`, booleans).
+- `pick(lanes, ids)` → the lanes whose `id` is in `ids` (array or Set), in
+  lane order, at most `MAX`.
+- `enough(ids)` → true for 2 to 4 ids.
+- `defaultPick(lanes)` → the ids of the first `MIN` lanes (this project, then
+  the source font or the newest backup).
+- `coverageNote(have, total)` → `''` when the sample has no characters,
+  `All 6 characters of the sample are in this font.`, `This font has 3 of 35
+  characters of the sample (32 missing).` or `None of the 5 characters of
+  the sample are in this font.` (singular for one character).
+
 ## `js/palette.js`
 
 Command palette rules (Build 12, from ZFontManager's command palette). Browser
@@ -884,4 +937,10 @@ copy plan in `renderSourceCopy`; neither adds a key. Build 16 adds no key:
 `charmap.query` (the Find text of the character map), `charmap.found` (the
 matching code points) and `charmap.parsed` stay in memory; the licence type,
 embedding and family kind are computed from the project and the source font
-when Font properties opens.
+when Font properties opens. Build 17 adds `fontcraft.organize.v1`
+(`FontCraftOrganize.KEY`): a map of family → `{ favorite, tags, note, at }`;
+`loadOrganize` reads it at start and every change in the Organize dialog
+writes it back. The organizer filters (`org`), the compare lanes
+(`compare.lanes`, `compare.picked`, `compare.items`, `compare.key`) and the
+compare fonts (`FontCraftCompare<N>` `FontFace`s, deleted when the dialog
+closes or the lanes change) stay in memory.

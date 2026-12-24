@@ -55,6 +55,8 @@
   const SourceCopy = window.FontCraftSourceCopy;
   const FontInfo = window.FontCraftFontInfo;
   const CharmapFind = window.FontCraftCharmapFind;
+  const Organize = window.FontCraftOrganize;
+  const Compare = window.FontCraftCompare;
   const Trace = window.FontCraftTrace;
   const Catalog = window.FontCraftCatalog;
   const View = window.FontCraftView;
@@ -147,6 +149,7 @@
   let snapGuides = null; // { guideX, guideY } shown while a point snaps (this drag)
   let langPicked = 'en'; // picked language in the Languages dialog
   let backups = []; // Build 15: saved project backups (fontcraft.backups.v1)
+  let organize = {}; // Build 17: tags, favorites and notes by family (fontcraft.organize.v1)
   // Build 12: command palette, specimen sheet and character map (ZFontManager studio tools).
   const palette = { shown: [], active: -1 }; // the filtered entries and the picked row
   const specimen = { face: null, family: '', loading: false, name: '', ready: false, note: '' };
@@ -156,6 +159,9 @@
     face: null, family: '', sourceFace: null, sourceFamily: '', key: '', counter: 0,
     text: null, size: 36, align: 'left', guides: false, tab: 'tester', loading: false
   };
+  // Build 17: the organizer dialog state and the compare view (ZFontManager).
+  const org = { query: '', tag: '', favorites: false };
+  const compare = { text: null, size: 40, picked: [], lanes: [], items: [], faces: [], key: '', counter: 0, token: 0, loading: false };
   const SP_SIZE = 180; // px per em in the spacing strip
   const SP_HINT = 'Drag a gap handle. Arrow keys move it by 10 units (Shift: 1).';
   const spacing = {
@@ -463,6 +469,8 @@
         { label: 'Command palette…', keys: 'Ctrl+K', cmd: 'palette', hint: 'Type to find and run any command, tool or theme (ZFontManager command palette)' },
         { label: 'Character map…', cmd: 'charmap', hint: 'Every character in this font, drawn in the font; click to copy (ZFontManager Character map)' },
         { label: 'Font properties…', cmd: 'properties', hint: 'Metadata of this font and its source font, with the automatic categories (Font Manager Properties)' },
+        { label: 'Compare fonts…', cmd: 'compare', hint: 'Two to four fonts side by side with the same sample text: this project, its source font and backups (ZFontManager Compare)' },
+        { label: 'Organize…', cmd: 'organize', hint: 'Tags, favorite star and notes for each font family in this browser, with Export and Import data (ZFontManager tags, favorites and notes)' },
         { sep: true },
         { label: 'Zoom in', keys: 'Ctrl++', cmd: 'zoom-in' },
         { label: 'Zoom out', keys: 'Ctrl+−', cmd: 'zoom-out' },
@@ -618,6 +626,8 @@
       case 'specimen': openSpecimen(); break;
       case 'charmap': openCharmap(); break;
       case 'properties': openProperties(); break;
+      case 'compare': openCompare(); break;
+      case 'organize': openOrganize(); break;
       case 'languages': openLanguages(); break;
       case 'appearance': openAppearance(); break;
       case 'zoom-in': zoomBy(1); break;
@@ -4495,6 +4505,407 @@
     flash(note);
   }
 
+  // ---- organize: tags, favorites and notes (Build 17, ZFontManager) ----
+
+  function loadOrganize() {
+    try { organize = Organize.clean(localStorage.getItem(Organize.KEY)); } catch (err) { organize = {}; }
+  }
+
+  function saveOrganize() {
+    try { localStorage.setItem(Organize.KEY, JSON.stringify(organize)); return true; } catch (err) { return false; }
+  }
+
+  function currentFamily() {
+    return String(state.font.family || '').trim() || 'Untitled font';
+  }
+
+  function orgStatus(text) {
+    const el = $('org-status');
+    if (el) el.textContent = text;
+  }
+
+  function organizeSummary(e) {
+    const parts = [];
+    if (e.favorite) parts.push('favorite');
+    if (e.tags.length) parts.push(countWords(e.tags.length, 'tag', 'tags'));
+    if (e.note.trim()) parts.push(countWords(e.note.trim().length, 'character', 'characters') + ' of notes');
+    return parts.join(', ');
+  }
+
+  function orgStatusFor(family) {
+    const sum = organizeSummary(Organize.get(organize, family));
+    return sum ? 'Saved in this browser: ' + sum + '.' : 'No tags, favorite or notes for this family yet.';
+  }
+
+  function renderOrganizeEditor() {
+    const family = currentFamily();
+    const e = Organize.get(organize, family);
+    $('org-family').textContent = family + ' · ' + (state.font.style || 'Regular');
+    const fav = $('org-fav');
+    fav.setAttribute('aria-pressed', e.favorite ? 'true' : 'false');
+    fav.textContent = (e.favorite ? '★' : '☆') + ' Favorite';
+    const tags = $('org-tags');
+    tags.textContent = '';
+    if (!e.tags.length) {
+      const none = document.createElement('span');
+      none.className = 'hint org-no-tags';
+      none.textContent = 'No tags yet.';
+      tags.appendChild(none);
+    }
+    e.tags.forEach(function (t) {
+      const chip = document.createElement('span');
+      chip.className = 'org-tag';
+      const label = document.createElement('span');
+      label.className = 'org-tag-name';
+      label.textContent = t;
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'org-tag-x';
+      x.setAttribute('aria-label', 'Remove tag ' + t);
+      x.title = 'Remove tag ' + t;
+      x.textContent = '×';
+      x.addEventListener('click', function () {
+        organize = Organize.removeTag(organize, family, t, Date.now());
+        orgChange();
+      });
+      chip.appendChild(label);
+      chip.appendChild(x);
+      tags.appendChild(chip);
+    });
+    const note = $('org-note');
+    if (note.value !== e.note) note.value = e.note;
+  }
+
+  function renderOrganizeList() {
+    const list = $('org-list');
+    if (!list) return;
+    const filterSel = $('org-tag-filter');
+    const tags = Organize.allTags(organize);
+    let tag = org.tag;
+    let found = false;
+    tags.forEach(function (t) { if (t.toLowerCase() === tag.toLowerCase()) { tag = t; found = true; } });
+    if (tag && !found) { tag = ''; org.tag = ''; }
+    filterSel.textContent = '';
+    const all = document.createElement('option');
+    all.value = '';
+    all.textContent = 'All tags';
+    filterSel.appendChild(all);
+    tags.forEach(function (t) {
+      const o = document.createElement('option');
+      o.value = t;
+      o.textContent = t;
+      filterSel.appendChild(o);
+    });
+    filterSel.value = tag;
+    const rows = Organize.filter(organize, { query: org.query, tag: org.tag, favorites: org.favorites });
+    list.textContent = '';
+    if (!rows.length) {
+      const empty = document.createElement('p');
+      empty.className = 'org-empty';
+      empty.textContent = Organize.list(organize).length
+        ? 'No family matches these filters.'
+        : 'No families yet. Add a tag, favorite or note to this project, or import an organizer file.';
+      list.appendChild(empty);
+      return;
+    }
+    rows.forEach(function (row) {
+      const el = document.createElement('div');
+      el.className = 'org-row' + (row.family === currentFamily() ? ' current' : '');
+      el.setAttribute('role', 'listitem');
+      el.dataset.family = row.family;
+      const head = document.createElement('div');
+      head.className = 'org-row-head';
+      const star = document.createElement('span');
+      star.className = 'org-row-star' + (row.favorite ? ' on' : '');
+      star.textContent = row.favorite ? '★' : '☆';
+      star.title = row.favorite ? 'Favorite' : 'Not a favorite';
+      const name = document.createElement('b');
+      name.className = 'org-row-name';
+      name.textContent = row.family;
+      head.appendChild(star);
+      head.appendChild(name);
+      if (row.tags.length) {
+        const chips = document.createElement('span');
+        chips.className = 'org-row-tags';
+        row.tags.forEach(function (t) {
+          const c = document.createElement('span');
+          c.className = 'org-chip';
+          c.textContent = t;
+          chips.appendChild(c);
+        });
+        head.appendChild(chips);
+      }
+      el.appendChild(head);
+      if (row.note.trim()) {
+        const note = document.createElement('div');
+        note.className = 'org-row-note';
+        note.textContent = row.note;
+        el.appendChild(note);
+      }
+      list.appendChild(el);
+    });
+  }
+
+  function orgChange(message) {
+    const ok = saveOrganize();
+    renderOrganizeEditor();
+    renderOrganizeList();
+    orgStatus(ok ? (message || orgStatusFor(currentFamily())) : 'Browser storage is off; this organizer data stays until the page closes.');
+  }
+
+  function openOrganize() {
+    org.query = '';
+    org.tag = '';
+    org.favorites = false;
+    $('org-search').value = '';
+    $('org-fav-only').checked = false;
+    $('org-tag-input').value = '';
+    $('org-note').value = '';
+    renderOrganizeEditor();
+    renderOrganizeList();
+    orgStatus(orgStatusFor(currentFamily()));
+    openDialog('organize-dialog');
+  }
+
+  function toggleOrgFavorite() {
+    const family = currentFamily();
+    const e = Organize.get(organize, family);
+    organize = Organize.favorite(organize, family, !e.favorite, Date.now());
+    orgChange();
+  }
+
+  function addOrgTag() {
+    const input = $('org-tag-input');
+    if (!Organize.cleanTag(input.value)) {
+      orgStatus('Type a tag first.');
+      input.focus();
+      return;
+    }
+    const family = currentFamily();
+    const before = Organize.get(organize, family).tags.length;
+    organize = Organize.addTag(organize, family, input.value, Date.now());
+    const after = Organize.get(organize, family).tags.length;
+    input.value = '';
+    orgChange(after > before ? null : 'That tag is already there, or the list of ' + Organize.MAX_TAGS + ' tags is full.');
+    input.focus();
+  }
+
+  function onOrgNote() {
+    const family = currentFamily();
+    organize = Organize.setNote(organize, family, $('org-note').value, Date.now());
+    if (!saveOrganize()) {
+      orgStatus('Browser storage is off; the notes stay until the page closes.');
+      return;
+    }
+    renderOrganizeList();
+    orgStatus(orgStatusFor(family));
+  }
+
+  function exportOrganize() {
+    const count = Organize.list(organize).length;
+    downloadBlob(new Blob([Organize.toJSON(organize)], { type: 'application/json' }), 'fontcraft-organize.json');
+    orgStatus('Saved fontcraft-organize.json: ' + (count ? countWords(count, 'family', 'families') : 'no families yet') + '.');
+  }
+
+  async function importOrganize(file) {
+    if (!file) return;
+    let text = '';
+    try { text = await file.text(); } catch (err) { orgStatus('The file could not be read.'); return; }
+    let imported;
+    try { imported = Organize.fromJSON(text); } catch (err) { orgStatus(err.message); return; }
+    const old = organize;
+    organize = Organize.merge(organize, imported);
+    if (!saveOrganize()) {
+      organize = old;
+      orgStatus('Browser storage is off; the file was not imported.');
+      return;
+    }
+    renderOrganizeEditor();
+    renderOrganizeList();
+    orgStatus('Merged ' + countWords(Object.keys(imported).length, 'family', 'families') + ' from ' + file.name + '. ' + countWords(Organize.list(organize).length, 'family', 'families') + ' in this browser.');
+  }
+
+  // ---- compare fonts side by side (Build 17, ZFontManager) ----
+
+  function compareLanes() {
+    const font = state.font;
+    const lanes = [{ id: 'project', kind: 'project', label: (font.family || 'Untitled font') + ' · ' + (font.style || 'Regular') + ' · this project' }];
+    if (state.source) {
+      const src = state.source;
+      lanes.push({ id: 'source', kind: 'source', label: (src.family || font.family || 'Untitled font') + ' · ' + (src.style || 'Regular') + ' · source font' });
+    }
+    backups.slice(0, 3).forEach(function (b) {
+      lanes.push({ id: 'backup:' + b.id, kind: 'backup', entry: b, label: Backup.label(b) + ' · backup ' + backupWhen(b.at) });
+    });
+    return lanes;
+  }
+
+  function compareKey(lanes) {
+    return lanes.map(function (l) { return l.id; }).join('|') + '#' + Model.serializeFont(state.font) + '#' + (state.source ? state.source.key : '') + '#' + backups.map(function (b) { return b.id; }).join(',');
+  }
+
+  function releaseCompareFaces() {
+    compare.faces.forEach(function (face) { try { document.fonts.delete(face); } catch (err) { /* old face */ } });
+    compare.faces = [];
+  }
+
+  function renderComparePicks() {
+    const host = $('cmp-picks');
+    if (!host) return;
+    host.textContent = '';
+    const full = compare.picked.length >= Compare.MAX;
+    compare.lanes.forEach(function (lane) {
+      const label = document.createElement('label');
+      label.className = 'check cmp-pick';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'cmp-pick-box';
+      box.value = lane.id;
+      box.checked = compare.picked.indexOf(lane.id) >= 0;
+      box.disabled = !box.checked && full;
+      box.addEventListener('change', function () {
+        if (box.checked) {
+          if (compare.picked.indexOf(lane.id) < 0 && compare.picked.length < Compare.MAX) compare.picked.push(lane.id);
+        } else {
+          compare.picked = compare.picked.filter(function (x) { return x !== lane.id; });
+        }
+        renderComparePicks();
+        renderCompare();
+      });
+      const span = document.createElement('span');
+      span.textContent = lane.label;
+      label.appendChild(box);
+      label.appendChild(span);
+      host.appendChild(label);
+    });
+  }
+
+  function openCompare() {
+    compare.lanes = compareLanes();
+    if (compare.text === null) compare.text = preview.text || defaultSample();
+    $('cmp-sample').value = compare.text;
+    compare.size = Compare.clampSize(compare.size);
+    $('cmp-size').value = String(compare.size);
+    $('cmp-size-out').textContent = compare.size + ' px';
+    compare.picked = Compare.defaultPick(compare.lanes);
+    compare.key = '';
+    compare.items = [];
+    renderComparePicks();
+    $('cmp-status').textContent = '';
+    openDialog('compare-dialog');
+    renderCompare();
+  }
+
+  async function renderCompare() {
+    const grid = $('cmp-grid');
+    if (!grid) return;
+    const token = ++compare.token;
+    const lanes = Compare.pick(compare.lanes, compare.picked);
+    const text = compare.text || '';
+    const size = Compare.clampSize(compare.size);
+    if (!Compare.enough(lanes)) {
+      releaseCompareFaces();
+      compare.key = '';
+      compare.items = [];
+      grid.textContent = '';
+      const hint = document.createElement('p');
+      hint.className = 'hint cmp-empty';
+      hint.textContent = 'Pick at least ' + Compare.MIN + ' fonts to compare (up to ' + Compare.MAX + ').';
+      grid.appendChild(hint);
+      $('cmp-status').textContent = compare.lanes.length < Compare.MIN
+        ? 'Compare needs a second font. Import a .ttf or .otf font, or make a backup in File › Backups…, then compare again.'
+        : 'Pick at least ' + Compare.MIN + ' fonts to compare.';
+      return;
+    }
+    const key = compareKey(lanes);
+    if (key !== compare.key || compare.items.length !== lanes.length) {
+      compare.key = '';
+      $('cmp-status').textContent = 'Preparing ' + countWords(lanes.length, 'font', 'fonts') + '…';
+      const items = [];
+      let faces = [];
+      try {
+        if (typeof FontFace === 'undefined' || !document.fonts) throw new Error('this browser has no FontFace');
+        for (let i = 0; i < lanes.length; i++) {
+          const lane = lanes[i];
+          let bytes;
+          let cps;
+          if (lane.kind === 'project') {
+            bytes = TTF.buildTTF(state.font, { source: state.source || undefined });
+            cps = fontCodepoints();
+          } else if (lane.kind === 'source') {
+            const srcKey = state.font.source && state.font.source.key;
+            const data = srcKey ? await sourceGet(srcKey) : null;
+            if (!data) throw new Error('the source font bytes are not in this browser; import the file again');
+            bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+            cps = new Set(state.source.codepoints());
+          } else {
+            const parsed = Model.parseFont(lane.entry.text);
+            if (!parsed) throw new Error('the backup ' + Backup.label(lane.entry) + ' could not be read');
+            const set = new Set();
+            Object.keys(parsed.glyphs).forEach(function (n) {
+              const g = parsed.glyphs[n];
+              if (g && Number.isInteger(g.cp)) set.add(g.cp);
+            });
+            bytes = TTF.buildTTF(parsed);
+            cps = set;
+          }
+          items.push({ lane: lane, bytes: bytes, cps: cps, family: '' });
+        }
+        for (let j = 0; j < items.length; j++) {
+          compare.counter += 1;
+          const family = 'FontCraftCompare' + compare.counter;
+          const raw = items[j].bytes;
+          const copy = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+          const face = new FontFace(family, copy);
+          await face.load();
+          document.fonts.add(face);
+          faces.push(face);
+          items[j].family = family;
+        }
+      } catch (err) {
+        faces.forEach(function (face) { try { document.fonts.delete(face); } catch (e) { /* old face */ } });
+        if (token === compare.token) {
+          $('cmp-status').textContent = 'The compare could not be made: ' + (err && err.message ? err.message : 'unknown error') + '.';
+        }
+        return;
+      }
+      if (token !== compare.token) {
+        faces.forEach(function (face) { try { document.fonts.delete(face); } catch (e) { /* stale */ } });
+        return;
+      }
+      releaseCompareFaces();
+      compare.faces = faces;
+      compare.items = items;
+      compare.key = key;
+    }
+    grid.textContent = '';
+    compare.items.forEach(function (item) {
+      const st = Scripts.textStats(item.cps, text);
+      const laneEl = document.createElement('div');
+      laneEl.className = 'cmp-lane';
+      laneEl.dataset.id = item.lane.id;
+      const head = document.createElement('div');
+      head.className = 'cmp-head';
+      const name = document.createElement('b');
+      name.className = 'cmp-name';
+      name.textContent = item.lane.label;
+      head.appendChild(name);
+      laneEl.appendChild(head);
+      const body = document.createElement('div');
+      body.className = 'cmp-text';
+      body.style.fontFamily = '"' + item.family + '", serif';
+      body.style.fontSize = size + 'px';
+      body.textContent = text;
+      laneEl.appendChild(body);
+      const foot = document.createElement('div');
+      foot.className = 'cmp-note';
+      foot.textContent = Compare.coverageNote(st.have, st.total);
+      laneEl.appendChild(foot);
+      grid.appendChild(laneEl);
+    });
+    $('cmp-status').textContent = 'Comparing ' + countWords(compare.items.length, 'font', 'fonts') + ' at ' + size + ' px.';
+  }
+
   // ---- appearance: colour themes (Shift's Settings › Appearance) ----
 
   function systemDark() {
@@ -5052,9 +5463,47 @@
     });
   }
 
+  /* Build 17: Family and PostScript name rows get a Copy button (ZFontManager:
+   * click a font's name to copy it). The value sits in its own span. */
+  function addNameCopy(host, names) {
+    if (!host) return;
+    Array.from(host.querySelectorAll('tr')).forEach(function (tr) {
+      const th = tr.querySelector('th');
+      const td = tr.querySelector('td');
+      if (!th || !td || names.indexOf(th.textContent) < 0) return;
+      const value = td.textContent;
+      if (!value || value === '—') return;
+      const span = document.createElement('span');
+      span.className = 'prop-val';
+      span.textContent = value;
+      td.textContent = '';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'prop-copy';
+      btn.textContent = 'Copy';
+      btn.title = 'Copy the ' + th.textContent.toLowerCase() + ': ' + value;
+      btn.dataset.copy = th.textContent;
+      btn.addEventListener('click', function () { copyPropName(th.textContent, value); });
+      td.appendChild(span);
+      td.appendChild(btn);
+    });
+  }
+
+  function copyPropName(what, value) {
+    const note = $('prop-copy-note');
+    const kind = what.toLowerCase();
+    const done = function () { if (note) note.textContent = 'Copied ' + kind + ': ' + value + '.'; };
+    const failed = function () { if (note) note.textContent = 'Could not copy the ' + kind + '.'; };
+    const fallback = function () { if (legacyCopy(value)) done(); else failed(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(done, fallback);
+    else fallback();
+  }
+
   /* View › Font properties…: the metadata of this project and its source
    * font, and the automatic categories. Facts only: the font is not changed. */
   function openProperties() {
+    const copyNote = $('prop-copy-note');
+    if (copyNote) copyNote.textContent = '';
     const font = state.font;
     const glyphs = Object.keys(font.glyphs).map(function (name) { return font.glyphs[name]; });
     const named = glyphs.filter(function (g) { return g && Number.isInteger(g.cp); });
@@ -5090,6 +5539,8 @@
       ['Kerning pairs', pairs.toLocaleString('en-US')],
       ['Project size', size.toLocaleString('en-US') + ' characters of JSON']
     ]);
+    // Build 17: click a name to copy it (ZFontManager: click a font's name to copy it).
+    addNameCopy($('prop-project'), ['Family', 'PostScript name']);
     propRows($('prop-categories'), [
       ['Weight', cat.weight],
       ['Width', cat.width],
@@ -5129,6 +5580,7 @@
       srcRows.push(['File size', src.size.toLocaleString('en-US') + ' bytes']);
       srcRows.push(['Tables', (src.tables || []).join(', ') || '—']);
       propRows($('prop-source'), srcRows);
+      addNameCopy($('prop-source'), ['Family', 'PostScript name']);
     } else if (font.source) {
       propRows($('prop-source'), [
         ['Source', 'Not connected: ' + (font.source.file || 'source font') + ' (' + (font.source.glyphs || 0).toLocaleString('en-US') + ' glyphs)'],
@@ -5467,6 +5919,38 @@
   $('accent-color').addEventListener('input', function () { setAccent($('accent-color').value); });
   $('accent-reset').addEventListener('click', function () { setAccent(null); });
   $('ui-font').addEventListener('change', function () { setUiFont($('ui-font').value); });
+
+  // Build 17: organizer (tags, favorites, notes) and the compare view.
+  $('org-fav').addEventListener('click', toggleOrgFavorite);
+  $('org-tag-add').addEventListener('click', addOrgTag);
+  $('org-tag-input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addOrgTag(); }
+  });
+  $('org-note').addEventListener('input', onOrgNote);
+  $('org-search').addEventListener('input', function () { org.query = $('org-search').value; renderOrganizeList(); });
+  $('org-tag-filter').addEventListener('change', function () { org.tag = $('org-tag-filter').value; renderOrganizeList(); });
+  $('org-fav-only').addEventListener('change', function () { org.favorites = $('org-fav-only').checked; renderOrganizeList(); });
+  $('org-export').addEventListener('click', exportOrganize);
+  $('org-import').addEventListener('click', function () { $('org-file').click(); });
+  $('org-file').addEventListener('change', function () {
+    const file = $('org-file').files && $('org-file').files[0];
+    importOrganize(file);
+    $('org-file').value = '';
+  });
+  $('org-close').addEventListener('click', function () { $('organize-dialog').close(); });
+  $('cmp-sample').addEventListener('input', function () { compare.text = $('cmp-sample').value; renderCompare(); });
+  $('cmp-size').addEventListener('input', function () {
+    compare.size = Compare.clampSize($('cmp-size').value);
+    $('cmp-size-out').textContent = compare.size + ' px';
+    renderCompare();
+  });
+  $('cmp-close').addEventListener('click', function () { $('compare-dialog').close(); });
+  $('compare-dialog').addEventListener('close', function () {
+    compare.token += 1;
+    compare.key = '';
+    compare.items = [];
+    releaseCompareFaces();
+  });
 
   // Build 12: command palette.
   $('palette-btn').addEventListener('click', openPalette);
@@ -5953,6 +6437,7 @@
   const hadSaved = loadSaved();
   loadLibraryPrefs();
   loadBackups();
+  loadOrganize();
   loadTheme();
   $('cell-size').value = String(state.gridCols);
   setTab(state.tab);

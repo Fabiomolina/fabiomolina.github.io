@@ -26,6 +26,11 @@ characters from the source font) live in `js/backup.js`, `js/preflight.js`,
 16, from Font Manager: licence type and extra source font facts in Font
 properties, and the character map search by character, code point or glyph
 name) live in `js/fontinfo.js`, `js/cmfind.js`, `js/sfnt.js` and `js/app.js`.
+The ZFontManager organize and compare tools (Build 17, from ZFontManager:
+tags, favorite star and notes on each family with Export and Import data,
+the compare view for two to four fonts, and the Copy buttons for the family
+and PostScript names in Font properties) live in `js/organize.js`,
+`js/compare.js` and `js/app.js`.
 This file is the short guide for an agent that changes code here. Read
 [docs/HANDOFF.md](docs/HANDOFF.md) first for the state and history. The
 product spec is [docs/SPEC.md](docs/SPEC.md); the module API is
@@ -69,7 +74,7 @@ from the root. There is no build step — plain HTML, CSS and classic JavaScript
     for f in js/model.js js/sfnt.js js/ttf.js js/vector.js js/curve.js js/trace.js \
              js/craft-fonts.js js/fontlib.js js/clean.js js/snap.js js/langs.js \
              js/palette.js js/specimen.js js/style.js js/classify.js js/scripts.js \
-             js/backup.js js/preflight.js js/sourcecopy.js js/fontinfo.js js/cmfind.js \
+             js/backup.js js/preflight.js js/sourcecopy.js js/fontinfo.js js/cmfind.js js/organize.js js/compare.js \
              js/view.js js/woff.js \
              js/spacing.js js/zip.js js/starter.js js/send.js js/app.js; do node --check "$f"; done
     npm test
@@ -86,6 +91,7 @@ try the flow; in your report say what you checked and what you did not.
 - localStorage `fontcraft.theme.v1` — colour theme id: `system` (default) or `light`, `dark`, `solarized`, `dracula`, `nord`, `gruvbox`, `one-dark`
 - localStorage `fontcraft.appearance.v1` — accent colour and interface font: `{ accent: null | '#rrggbb', font: 'default' | 'serif' | 'mono' }` (Build 12)
 - localStorage `fontcraft.backups.v1` — project backups: array of `{ id, at, family, style, glyphs, chars, size, text }`, newest first, at most 3 (Build 15)
+- localStorage `fontcraft.organize.v1` — organizer data: map of family → `{ favorite, tags, note, at }` (at most 12 tags of 24 characters, 1000 characters of notes) (Build 17)
 - IndexedDB `fontcraft` → object store `sources` — imported source font bytes
 
 ## Ship

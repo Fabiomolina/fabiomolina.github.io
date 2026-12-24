@@ -7,7 +7,7 @@
 <meta name="description" content="FontCraft is an offline font studio in the browser: import TTF and OTF fonts, edit vector outlines, and export real TrueType fonts.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c2185b'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23fff'%3EA%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/fontcraft.css?v=16">
+<link rel="stylesheet" href="css/fontcraft.css?v=17">
 </head>
 <body>
 <div class="app" id="app">
@@ -23,7 +23,7 @@
     <div class="top-actions">
       <button class="btn top-cmd" type="button" id="palette-btn" title="Command palette (Ctrl+K): type to find and run any command or theme">Commands <kbd>Ctrl K</kbd></button>
       <span class="pill" title="The project stays in this browser">Offline</span>
-      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 17</span></span>
+      <span class="build-badge" title="The build number from build.json">FontCraft <b id="build-name">v1</b><span id="build-rev"> · 18</span></span>
     </div>
   </header>
 
@@ -218,7 +218,7 @@
       <button class="zbtn" type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
       <button class="zbtn zfit" type="button" id="zoom-fit" title="Fit the glyph box on screen (F)" aria-label="Fit the glyph box on screen">Fit</button>
     </div>
-    <span id="status-build">Build 16</span>
+    <span id="status-build">Build 17</span>
   </footer>
 </div>
 
@@ -258,8 +258,8 @@
 <dialog class="dialog" id="about-dialog" aria-labelledby="about-title">
   <form method="dialog">
     <h2 id="about-title">FontCraft</h2>
-    <p class="hint">An offline font studio and creation tool. Import <code>.ttf</code>, <code>.otf</code>, <code>.woff</code> and <code>.woff2</code> fonts, draw outlines with the Pen, Curve and point tools, trace a picture into outlines, set spacing and kerning by eye (with auto-spacing help), preview the font in words and at sizes, export <code>.ttf</code>, <code>.woff</code> and <code>.woff2</code> fonts with OpenType <code>GPOS</code> kerning, and send it to the Craft Fonts store. Like ZFontManager, it has a command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>), a specimen sheet PNG export, a character map, and an accent colour and interface font for the chosen theme. Like Font Manager, it sorts this font into <b>Categories</b> (Weight, Width, Slant, Spacing), lists its metadata in <b>Font properties</b>, names the <b>licence type</b>, shows the extra facts of an imported font (copyright, description, vendor, URLs, embedding, family kind), and filters and searches the character map by language, character, code point or glyph name. Like Typestash, it has <b>preview presets</b> with script samples, a <b>Scripts</b> coverage list, and glyph details in the character map. Like FontWizard, it keeps <b>Backups</b> of the project, runs preflight <b>Checks</b> before export, and copies characters from the source font into the project. The <b>Library…</b> dialog lists the fonts and emoji packs of the FontLib library (used by the FontCraft app for Android) with previews and downloads; a font opens for editing. The project stays in this browser.</p>
-    <p class="about-build" id="about-build">Build 16</p>
+    <p class="hint">An offline font studio and creation tool. Import <code>.ttf</code>, <code>.otf</code>, <code>.woff</code> and <code>.woff2</code> fonts, draw outlines with the Pen, Curve and point tools, trace a picture into outlines, set spacing and kerning by eye (with auto-spacing help), preview the font in words and at sizes, export <code>.ttf</code>, <code>.woff</code> and <code>.woff2</code> fonts with OpenType <code>GPOS</code> kerning, and send it to the Craft Fonts store. Like ZFontManager, it has a command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>), a specimen sheet PNG export, a character map, and an accent colour and interface font for the chosen theme; it also keeps <b>tags</b>, a <b>favorite</b> star and <b>notes</b> on each font family with Export and Import of that data, compares two to four fonts side by side, and copies a font name from Font properties. Like Font Manager, it sorts this font into <b>Categories</b> (Weight, Width, Slant, Spacing), lists its metadata in <b>Font properties</b>, names the <b>licence type</b>, shows the extra facts of an imported font (copyright, description, vendor, URLs, embedding, family kind), and filters and searches the character map by language, character, code point or glyph name. Like Typestash, it has <b>preview presets</b> with script samples, a <b>Scripts</b> coverage list, and glyph details in the character map. Like FontWizard, it keeps <b>Backups</b> of the project, runs preflight <b>Checks</b> before export, and copies characters from the source font into the project. The <b>Library…</b> dialog lists the fonts and emoji packs of the FontLib library (used by the FontCraft app for Android) with previews and downloads; a font opens for editing. The project stays in this browser.</p>
+    <p class="about-build" id="about-build">Build 17</p>
     <p class="hint">Fonts for the Craft apps live in <code>xoxide101/craft-fonts</code>. The plan is in <code>docs/SPEC.md</code>.</p>
     <menu><button class="btn" value="close">Close</button></menu>
   </form>
@@ -555,7 +555,52 @@
     <table class="prop-table prop-checks" id="prop-checks"><tbody></tbody></table>
     <p class="hint prop-checks-summary" id="prop-checks-summary" role="status"></p>
   </section>
+  <p class="hint prop-copy-note" id="prop-copy-note" role="status"></p>
   <menu><button class="btn" type="button" id="properties-close">Close</button></menu>
+</dialog>
+
+<dialog class="dialog dialog-wide" id="organize-dialog" aria-labelledby="organize-title">
+  <h2 id="organize-title">Organize</h2>
+  <p class="hint">Like the tags, favorites and notes of ZFontManager: keep labels, a star and a note on each font family in this browser, search and filter them, and save the list to a file. The data stays in this browser (<code>fontcraft.organize.v1</code>) until you export it.</p>
+  <div class="org-editor">
+    <div class="org-who"><span class="hint">This project</span> <b id="org-family">Untitled font · Regular</b>
+      <button class="btn org-fav" type="button" id="org-fav" aria-pressed="false" title="Mark this family as a favorite">☆ Favorite</button>
+    </div>
+    <div class="org-tags" id="org-tags"></div>
+    <div class="org-tag-row">
+      <label class="org-field"><span>Tag</span><input id="org-tag-input" type="text" maxlength="24" placeholder="80s, condensed, client-x" autocomplete="off" spellcheck="false" aria-label="Add a tag"></label>
+      <button class="btn" type="button" id="org-tag-add">Add tag</button>
+    </div>
+    <label class="org-note-field"><span>Note</span><textarea id="org-note" rows="2" maxlength="1000" placeholder="Notes for this family, for example: licensed for Client X only."></textarea></label>
+    <p class="hint org-status" id="org-status" role="status"></p>
+  </div>
+  <h3 class="org-h">Organized families</h3>
+  <div class="org-filters">
+    <label class="org-field"><span>Search</span><input id="org-search" type="search" placeholder="Family, tag or note" autocomplete="off" spellcheck="false" aria-label="Search organized families"></label>
+    <label class="org-field"><span>Tag</span><select id="org-tag-filter" aria-label="Filter by tag"><option value="">All tags</option></select></label>
+    <label class="check"><input id="org-fav-only" type="checkbox"><span>Favorites only</span></label>
+  </div>
+  <div class="org-list" id="org-list" role="list"></div>
+  <p class="hint org-export-note">Export data saves every family with its tags, favorite and notes to <code>fontcraft-organize.json</code>; Import merges one back in.</p>
+  <input type="file" id="org-file" accept=".json,application/json" hidden>
+  <menu>
+    <button class="btn" type="button" id="org-export" title="Save the organizer data as fontcraft-organize.json">Export data</button>
+    <button class="btn" type="button" id="org-import" title="Merge an organizer file into this browser">Import data…</button>
+    <button class="btn" type="button" id="org-close">Close</button>
+  </menu>
+</dialog>
+
+<dialog class="dialog dialog-wide" id="compare-dialog" aria-labelledby="compare-title">
+  <h2 id="compare-title">Compare fonts</h2>
+  <p class="hint">Like the compare view of ZFontManager: two to four fonts side by side with the same sample text. The fonts are this project, its source font (when connected) and the backups of File › Backups…. Each lane says how many characters of the sample that font has.</p>
+  <div class="pv-head">
+    <label class="pv-sample-field"><span>Sample</span><input id="cmp-sample" type="text" maxlength="120" value="Handgloves" autocomplete="off" spellcheck="false" aria-label="Sample text to compare"></label>
+    <label class="pv-ctl"><span>Size</span><input id="cmp-size" type="range" min="12" max="96" step="2" value="40" aria-label="Sample size in pixels"><output id="cmp-size-out" for="cmp-size">40 px</output></label>
+  </div>
+  <div class="cmp-pick-row" id="cmp-picks" role="group" aria-label="Fonts to compare"></div>
+  <div class="cmp-grid" id="cmp-grid"></div>
+  <p class="hint cmp-status" id="cmp-status" role="status"></p>
+  <menu><button class="btn" type="button" id="cmp-close">Close</button></menu>
 </dialog>
 
 <dialog class="dialog" id="backups-dialog" aria-labelledby="backups-title">
@@ -617,6 +662,8 @@
 <script src="js/sourcecopy.js?v=15"></script>
 <script src="js/fontinfo.js?v=16"></script>
 <script src="js/cmfind.js?v=16"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/organize.js?v=17"></script>
+<script src="js/compare.js?v=17"></script>
+<script src="js/app.js?v=17"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # FontCraft — product spec and short plan
 
-Status: concept v1.0, Build 16 (Font Manager metadata, licence and character map search tools), Build 15 (font set tools from FontWizard: project backups, preflight checks, copying characters from the source font), Build 14 (Typestash library tools: preview presets with script samples, Scripts coverage, glyph details in the character map), Build 13 (font manager utility tools from Font Manager) and Build 12 (font manager studio tools from ZFontManager), December 24, 2026.
+Status: concept v1.0, Build 17 (ZFontManager organize and compare tools), Build 16 (Font Manager metadata, licence and character map search tools), Build 15 (font set tools from FontWizard: project backups, preflight checks, copying characters from the source font), Build 14 (Typestash library tools: preview presets with script samples, Scripts coverage, glyph details in the character map), Build 13 (font manager utility tools from Font Manager) and Build 12 (font manager studio tools from ZFontManager), December 24, 2026.
 
 This is the short plan for an offline browser font studio. FontCraft is a font
 tool and a creation tool: you draw a typeface or open an existing `.ttf`/`.otf`
@@ -302,6 +302,26 @@ catalog, collections, font sources, substitutions, desktop settings, the 128
 orthography data files (FontCraft keeps its 22 languages), and the Unicode
 character name table (search uses glyph names).
 
+From **ZFontManager** again — the user gave `github.com/TheHolyOneZ/ZFontManager`
+again on Dec 24, 2026. Build 17 takes its organizer, its compare view and its
+copy-a-name action as fresh JavaScript (`js/organize.js`, `js/compare.js`,
+`js/app.js`; no code copied):
+
+- **Organize** — tags, a favorite star and a note on each font family in this
+  browser (`fontcraft.organize.v1`), a list with text, tag and favorites
+  filters, and Export / Import data (`fontcraft-organize.json`).
+- **Compare fonts** — two to four fonts side by side with one sample text and
+  size: this project, its source font and the backups, each drawn with its own
+  `FontFace` and a note of how many characters of the sample it has.
+- **Copy names** — the Family and PostScript name rows of Font properties copy
+  the name.
+
+Not taken from ZFontManager in Build 17: installing, activating or removing
+fonts on the computer, watched folders, the online Google Fonts / Nerd Fonts
+browser, variable font axes, OpenType feature switches, collections,
+interface languages, sounds, motion and interface scale settings, the
+first-launch tour, the trash, bulk multi-select actions and the tray.
+
 ## 3. What a font project holds
 
 One project is one font. The model lives in `js/model.js`.
@@ -555,6 +575,34 @@ canvas follows the accent (`theme()`).
   (registry, WinSxS, admin rights, restart), the style-slot weight cards,
   the Local Fonts folder, the Fetch Fonts cloud catalog and identity
   transplant.
+- **ZFontManager organize and compare tools (Build 17, from ZFontManager):**
+  `js/organize.js` (`FontCraftOrganize`): `KEY` `fontcraft.organize.v1`,
+  `MAX_TAGS` 12, `TAG_LEN` 24, `NOTE_LEN` 1000, `FAMILY_LEN` 80, `cleanTag`,
+  `tagsFrom`, `entry`, `blank`, `empty`, `clean`, `get`, `set`, `favorite`,
+  `addTag`, `removeTag`, `setNote`, `merge`, `list`, `allTags`, `filter`,
+  `toJSON`, `fromJSON`. View › Organize… opens `#organize-dialog`: the
+  editor of this project's family (`#org-family`, **☆/★ Favorite**
+  `#org-fav`, tag chips `#org-tags` with `.org-tag-x`, `#org-tag-input` +
+  `#org-tag-add`, note `#org-note` saved on input, status `#org-status`),
+  the list `#org-list` (`.org-row` with star, name, chips and note),
+  `#org-search`, `#org-tag-filter`, `#org-fav-only`, **Export data**
+  `#org-export` (`fontcraft-organize.json`) and **Import data…**
+  `#org-import` (`#org-file`, merge: favorite of either, tags united, an
+  imported note replaces the note when it is not empty, new families
+  added). `js/compare.js` (`FontCraftCompare`): `MIN` 2, `MAX` 4,
+  `MIN_SIZE` 12, `MAX_SIZE` 96, `DEFAULT_SIZE` 40, `clampSize`, `pick`,
+  `enough`, `defaultPick`, `coverageNote`. View › Compare fonts… opens
+  `#compare-dialog`: the lane checkboxes `#cmp-picks` (this project, the
+  source font when connected, up to 3 backups), `#cmp-sample`, `#cmp-size`
+  with `#cmp-size-out`, the lanes `#cmp-grid .cmp-lane` (name, sample in a
+  `FontFace`, coverage note) and `#cmp-status`; fewer than 2 picks shows
+  `Pick at least 2 fonts to compare (up to 4).`. Font properties adds a
+  **Copy** button (`.prop-copy`) to the Family and PostScript name rows and
+  the note `#prop-copy-note` (`Copied family: …`, `Copied postscript name:
+  …`). Not from ZFontManager: installing or activating fonts, watched
+  folders, the online catalog, variable axes, OpenType feature switches,
+  collections, interface languages, sounds, motion and scale settings, the
+  tour, the trash, bulk actions and the tray.
 - **Font Manager metadata, licence and character map search tools (Build
   16, from Font Manager):** `js/fontinfo.js` (`FontCraftFontInfo`):
   `LICENCES` (13 ordered entries `{ id, name, url, words }`),
@@ -732,6 +780,12 @@ Built in Builds 2–10 (marked ✓); the rest come in later builds.
     has a Find field for a character, a code point in decimal or hex, or a
     glyph name, with a status line and Enter to copy and pick the first
     match.
+33. ✓ **Organize, compare fonts and copy names (Build 17, from ZFontManager):**
+    tags, a favorite star and notes on each family in this browser, with
+    search, tag and favorites filters and Export / Import data; a compare
+    view of two to four fonts (this project, its source font, backups) with
+    one sample text, a size slider and a coverage note per lane; Copy
+    buttons for the Family and PostScript names in Font properties.
 
 ## 6. Export
 
@@ -804,7 +858,8 @@ glyphs are not in the font are skipped. No table when there are no pairs.
 | **13** | Font manager utility tools from Font Manager (`FontManager/font-manager`): automatic Categories (Weight, Width, Slant, Spacing) in the inspector, read-only Font properties dialog (project, categories, source font), character map language filter (22 languages with have / total counts) | A test project passes the Categories, Properties and character map language checks in the VM; the page still opens offline; 192 tests pass |
 | **14** | Typestash library tools from Typestash (`jatinkrmalik/typestash`): preview presets (Pangram, Alphabet, Numbers, Punctuation) with a Script list and a have / total note, the Scripts coverage list in the Languages dialog (12 writing systems, Complete / Partial / None), glyph details in the character map | A test project passes the preview preset, Scripts and glyph detail checks in the VM; the page still opens offline; 200 tests pass |
 | **15** | Font set tools from FontWizard (`karnyadavdev/FontWizard`): project Backups (3 kept in this browser, restore as one undo step, delete), preflight Checks in Font properties (Names, Designer and licence, Outlines, Kerning, Source font, Project size, with a summary), and Copy characters from the source font (all or the Latin range U+0020–U+2E7F, replace option, one undo step) | A test project and a source TTF pass the backup, preflight and source copy checks in the VM; the page still opens offline; 218 tests pass |
-| **16** (this build) | Font Manager metadata, licence and character map search tools from Font Manager (`FontManager/font-manager`): licence type of the project and the source font in Font properties, extra source font facts from the font file (name records, OS/2 fsType embedding bits, PANOSE family kind), and the Find field of the character map (decimal and hex code points, single character, glyph name; Enter copies and picks; works with the language filter) | A test project and a source TTF with extra records pass the licence, source fact and character map search checks in the VM; the page still opens offline; 235 tests pass |
+| **16** | Font Manager metadata, licence and character map search tools from Font Manager (`FontManager/font-manager`): licence type of the project and the source font in Font properties, extra source font facts from the font file (name records, OS/2 fsType embedding bits, PANOSE family kind), and the Find field of the character map (decimal and hex code points, single character, glyph name; Enter copies and picks; works with the language filter) | A test project and a source TTF with extra records pass the licence, source fact and character map search checks in the VM; the page still opens offline; 235 tests pass |
+| **17** (this build) | ZFontManager organize and compare tools from ZFontManager (`TheHolyOneZ/ZFontManager`): tags, favorite star and notes on each family with Export / Import data (`fontcraft.organize.v1`, `fontcraft-organize.json`); a compare view of two to four fonts (project, source font, backups) with sample text, size slider and coverage note per lane; Copy buttons for the Family and PostScript names in Font properties | A test project, source TTF and 3 backups pass the organizer, compare and name copy checks in the VM; the page still opens offline; 251 tests pass |
 
 ## 9. Open questions
 
