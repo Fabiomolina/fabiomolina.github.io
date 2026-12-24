@@ -1677,7 +1677,7 @@ root git is a different repo: never stage or commit FontCraft there.
 | docs | `15402f5` | Build 17 row, the Build 17 checks and the docs for the organizer and compare view |
 | 18 | `2d49dd3` | Font collection, category and feature tools from tuna-fonts (`atunfrito/tuna-fonts`): `.ttc` / `.otc` collections opened face by face (face list, Import face, broken faces disabled), the automatic category and the OpenType feature tags (GSUB) of the source font in Font properties, and dropping a font or a project on the window to open it |
 | docs | `aae18f1` | Build 18 row, the Build 18 checks and the docs for the collection, category and feature tools |
-| 19 | `PENDING` | Typestash pairing, compare views and metrics, and four more themes from Typestash (`jatinkrmalik/typestash`): pair a heading font with a body font (`js/pairing.js`, `#pair-dialog`, Suggest, Swap roles); compare views Side by side / Rows / Overlay with metric bars (`js/compare.js`); GitHub Light, Tokyo Night, Catppuccin Mocha and Rosé Pine Dawn themes (12 in all) |
+| 19 | `f69ad91` | Typestash pairing, compare views and metrics, and four more themes from Typestash (`jatinkrmalik/typestash`): pair a heading font with a body font (`js/pairing.js`, `#pair-dialog`, Suggest, Swap roles); compare views Side by side / Rows / Overlay with metric bars (`js/compare.js`); GitHub Light, Tokyo Night, Catppuccin Mocha and Rosé Pine Dawn themes (12 in all) |
 | docs | `PENDING` | Build 19 row, the Build 19 checks and the docs for pairing, the compare views and the themes |
 
 ## Docs index
